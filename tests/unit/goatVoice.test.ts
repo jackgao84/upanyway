@@ -63,6 +63,8 @@ const ALL_MOMENTS: GoatMoment[] = [
   'nervesMeter',
   'nervesExcited',
   'nervesBreath',
+  'windyLedge',
+  'windCalm',
   'aim',
   'aimBigLeap',
   'land',

@@ -380,7 +380,13 @@ and asking grown-ups for help. `[R]` = the owner's reject rules.
   (`character.bigLeapSpot`). Badge `excited` (stats.excited). Goat groups `nervesMeter`, `nervesExcited`,
   `nervesBreath`. REVIEW.md §4.1. Tests: engine (help lengthens only the line; the leap is identical step by
   step), badges. E2E comes with part 7 (`e2e/courage.spec.ts`).
-- [ ] 2. Windy ledges  - [ ] 3. Ranger station  - [ ] 4. Watchers
+- [x] **2. Windy ledges** (Decision 93). `content/windyLedges.ts` (one ledge on p01–p09 and p13–p15),
+  `game/render/windy.ts` (`WindyLedges`: gust rhythm on the real-time clock, streaks + leaves, `calm()`),
+  `screens/climb/windy.ts` (the Breathe card), `CharacterAnimator.standingWind` (she leans into it while
+  standing), play.ts `maybeWindy()` + a hook-slot stack (`addLayer`, so the Looks Scary set-piece, windy
+  ledges and later layers share the renderer's slots). Badge `calm-breath`. Goat `windyLedge`, `windCalm`.
+  REVIEW.md §4.2. Tests: `windyLedges.test.ts` (placement rules; rhythm; calm stays calm).
+- [ ] 3. Ranger station  - [ ] 4. Watchers
 - [ ] 5. The goat's stage fright  - [ ] 6. The Mountain Festival  - [ ] 7. REVIEW.md + checks + report
 
 ---
@@ -1330,6 +1336,17 @@ Test mode never writes stats, poses, badges, stones or attempts.
     (3.2 s) and any Fear Forecast. Validator untouched (the fraction is in `COURAGE`, not `TUNING`); an engine
     test proves the leap is step-for-step identical with the help on. Test mode: the help works; the badge's
     count isn't written.
+
+93. **Windy ledges (courage update, part 2) are looks and practice only.** The gusts are drawn and felt in her
+    pose, never by physics, the preview or the validator (no level data changed: the ledges are listed in
+    `content/windyLedges.ts`, outside the hashed level data). Because a gust that doesn't push would teach
+    the wrong thing about the gusts that do, there are none on pitches with real wind (Gusty Ridge p10–p12,
+    the summit p16); each windy ledge is an ordinary route ledge (never a camp, crumbly ledge, bridge, Big
+    Leap or Looks Scary spot). The rhythm runs on the real-time clock (`COURAGE.windyPeriod` 4.2 s, a 2.2 s
+    gust, eased in and out). Standing there, a card offers Breathe; the circle goes round until she leaps,
+    taps Done or Close; after the first whole breath that ledge's gusts ease away over 2 s and stay settled
+    for the rest of the climb, the goat says a `windCalm` line, and `stats.calmBreaths` counts it (the
+    badge; nothing written in test mode). No timer, nothing to fail.
 
 ## Known issues
 

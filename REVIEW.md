@@ -5,7 +5,7 @@ Every built-in idea card she can pick and everything the goat says, in one place
 - 49 brave ideas in 5 groups
 - 22 Oops Missions
 - 286 goat lines in 45 groups
-- the courage update (section 4): 13 more goat lines and 15 lines on screen, in 1 features
+- the courage update (section 4): 22 more goat lines and 24 lines on screen, in 2 features
 
 **This file is generated from the game’s content. Don’t edit it by hand.**
 
@@ -794,3 +794,47 @@ A whole breath:
 - I’m Excited! *(badge name)*
 - Your heart thumped before a big moment, and you called it excited. *(once earned)*
 - Before a Big Leap, when your heart thumps, tap “I’m excited!”. *(before it is earned: how to earn it)*
+
+### 4.2 Windy ledges
+
+One ordinary ledge on Pitch 1, Pitch 2, Pitch 3, Pitch 4, Pitch 5, Pitch 6, Pitch 7, Pitch 8, Pitch 9, Pitch 13, Pitch 14, Pitch 15 is windy: while she stands there, gusts sweep across it and she leans into them. Nothing can go wrong: the wind never moves her or changes a leap (and there are none on Gusty Ridge or the summit, where real gusts do). A card offers Breathe: the breathing circle goes round (in for 4 seconds, out for 6) until she leaps or taps Done, and after a whole breath that ledge’s gusts settle for the rest of the climb.
+
+#### On screen
+
+*When:* The card while she stands on a windy ledge (the breathing circle’s words are in 4.1).
+
+The card:
+
+- Windy ledge *(title)*
+- A windy ledge. The wind can’t move you. Breathe with the circle and it settles. *(label)*
+- Breathe *(breathe)*
+- The wind settled down. *(calm)*
+- Done *(done)*
+- Close *(close)*
+
+#### The goat
+
+*When:* She lands on a windy ledge (the first time on a climb); after her first whole breath there.
+
+Arriving:
+
+- Whoa, windy ledge! My fleece is flapping!
+- This wind wants to ruffle us. Breathe with me?
+- Hold on to your helmet! It’s gusty up here.
+- Wind in my ears! Slow breaths might help.
+- Woo, breezy! My ears are doing the flappy thing.
+
+A whole breath: the wind settles:
+
+- In… and out. The wind settled down with us.
+- Hear that? Quieter now. Ahh.
+- Ahh. The gusts got sleepy.
+- Calm air, calm knees. Ready when you are.
+
+#### Badge
+
+*When:* Her first whole breath on a windy ledge (not in test mode).
+
+- Breathing With the Wind *(badge name)*
+- On a windy ledge, you breathed in slowly and out even slower. *(once earned)*
+- On a windy ledge, tap Breathe and breathe with the circle. *(before it is earned: how to earn it)*

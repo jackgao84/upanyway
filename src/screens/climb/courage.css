@@ -171,3 +171,20 @@
     height: 72px;
   }
 }
+.windy__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--sky-deep);
+}
+.windy:not(.is-steady) .windy__icon {
+  animation: windy-sway 1.6s ease-in-out infinite;
+}
+@keyframes windy-sway {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .windy:not(.is-steady) .windy__icon { animation: none; }
+}

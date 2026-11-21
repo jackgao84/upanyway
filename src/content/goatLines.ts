@@ -78,6 +78,8 @@ export type GoatMoment =
   | 'nervesMeter'
   | 'nervesExcited'
   | 'nervesBreath'
+  | 'windyLedge'
+  | 'windCalm'
 
 export interface GoatLine {
   text: string
@@ -212,6 +214,8 @@ export const MOMENT_MOOD: Record<GoatMoment, GoatMood> = {
   nervesMeter: 'wobbly',
   nervesExcited: 'happy',
   nervesBreath: 'calm',
+  windyLedge: 'wobbly',
+  windCalm: 'calm',
 }
 
 const S = SCRIPTED
@@ -658,6 +662,23 @@ export const GOAT_LINES: Record<GoatMoment, GoatLine[]> = {
     { text: 'Slow breath done. Still scared, but steadier.' },
     { text: 'Ahh. My heart slowed down a little.' },
     { text: 'That breath was nice. My legs are less jelly.' },
+  ],
+
+  // She stands on a windy ledge: the gusts ruffle everything (no danger, nothing to fail).
+  windyLedge: [
+    { text: 'Whoa, windy ledge! My fleece is flapping!' },
+    { text: 'This wind wants to ruffle us. Breathe with me?' },
+    { text: "Hold on to your helmet! It's gusty up here." },
+    { text: 'Wind in my ears! Slow breaths might help.' },
+    { text: 'Woo, breezy! My ears are doing the flappy thing.' },
+  ],
+
+  // A whole breath with the circle on a windy ledge: the gusts settle.
+  windCalm: [
+    { text: 'In… and out. The wind settled down with us.' },
+    { text: 'Hear that? Quieter now. Ahh.' },
+    { text: 'Ahh. The gusts got sleepy.' },
+    { text: 'Calm air, calm knees. Ready when you are.' },
   ],
 }
 

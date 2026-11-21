@@ -32,3 +32,14 @@ export const NERVES_COPY = {
   done: 'Done',
   close: 'Close',
 } as const
+
+/** 2. Windy ledges: gusts that a breath settles. No timer, nothing to fail. */
+export const WINDY_COPY = {
+  title: 'Windy ledge',
+  label: 'A windy ledge. The wind can’t move you. Breathe with the circle and it settles.',
+  breathe: 'Breathe',
+  /** After a whole breath. */
+  calm: 'The wind settled down.',
+  done: 'Done',
+  close: 'Close',
+} as const

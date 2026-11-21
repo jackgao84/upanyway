@@ -15,7 +15,8 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { BADGES, type BadgeId } from '../../src/content/badges'
-import { BREATH_WORDS, NERVES_COPY } from '../../src/content/courage'
+import { BREATH_WORDS, NERVES_COPY, WINDY_COPY } from '../../src/content/courage'
+import { WINDY_LEDGES } from '../../src/content/windyLedges'
 import { FALL_POSES } from '../../src/content/fallPoses'
 import { GOAT_LINES, GOAT_MOMENTS, SCRIPTED, type GoatLine, type GoatMoment, type ScriptedKey } from '../../src/content/goatLines'
 import { IDEAS, IDEA_GROUPS, OOPS_INTRO } from '../../src/content/ideas'
@@ -493,9 +494,24 @@ function layoutGoat(placed: Placed): { sections: Section[]; courage: Feature[] }
     ],
   }
 
+  const windyWhere = (Object.keys(WINDY_LEDGES) as (keyof typeof WINDY_LEDGES)[]).map((id) => `Pitch ${Number(id.slice(1))}`).join(', ')
+  const windy: Feature = {
+    title: 'Windy ledges',
+    what: `One ordinary ledge on ${windyWhere} is windy: while she stands there, gusts sweep across it and she leans into them. Nothing can go wrong: the wind never moves her or changes a leap (and there are none on Gusty Ridge or the summit, where real gusts do). A card offers Breathe: the breathing circle goes round (in for 4 seconds, out for 6) until she leaps or taps Done, and after a whole breath that ledge’s gusts settle for the rest of the climb.`,
+    groups: [
+      { title: 'On screen', when: 'The card while she stands on a windy ledge (the breathing circle’s words are in 4.1).', parts: [wordsPart('The card', WINDY_COPY)] },
+      {
+        title: 'The goat',
+        when: 'She lands on a windy ledge (the first time on a climb); after her first whole breath there.',
+        parts: [goatPart('Arriving', 'windyLedge', 'climb'), goatPart('A whole breath: the wind settles', 'windCalm', 'climb')],
+      },
+      { title: 'Badge', when: 'Her first whole breath on a windy ledge (not in test mode).', parts: one(badgeWords('calm-breath')) },
+    ],
+  }
+
   return {
     sections: [firstRun, lesson, endOfSetup, climbing, looksScary, camp, skyLake],
-    courage: [nerves],
+    courage: [nerves, windy],
   }
 }
 

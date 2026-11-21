@@ -42,7 +42,11 @@ import { betaMapCard, type BetaMapCard } from './betaMap'
 import { badgeCards, CardQueue, flopCard, introduceWord, isNew, wordCard, type WordBook } from './cards'
 import { CLIMB_COPY } from './copy'
 import { forecastPrompt, reallyPrompt, sunsetLine, sunsetPrompt, type GoatInfo } from './prompts'
+import { windyLedgesOf } from '../../content/windyLedges'
+import { WindyLedges } from '../../game/render/windy'
+import type { Camera } from '../../game/camera'
 import { nervesMeter, type NervesMeter } from './nerves'
+import { windyCard, type WindyCard } from './windy'
 import { ClimbRecorder } from './record'
 import { ClimbStage, type KeepInView } from './stage'
 import { sunDial, type SunDial } from './sun'
@@ -150,6 +154,16 @@ export class ClimbPlay {
   // The nerves meter (courage update): at most one at a time, once per spot on a climb.
   private nerves: NervesMeter | null = null
   private readonly nervesShownAt = new Set<string>()
+  // Windy ledges (courage update): their gusts, and the Breathe card while she stands on one.
+  private readonly windy: WindyLedges
+  private windyCard: WindyCard | null = null
+  private readonly windyShownAt = new Set<string>()
+  /** Extra drawing on the canvas, in the renderer's hook slots (Looks Scary, windy ledges, …). */
+  private readonly layers: Record<'behind' | 'fog' | 'front', ((ctx: CanvasRenderingContext2D, camera: Camera, t: number) => void)[]> = {
+    behind: [],
+    fog: [],
+    front: [],
+  }
   /** When the climb opened: the meter waits for the pitch's title card to pass first. */
   private readonly openedAt = performance.now()
 
@@ -235,12 +249,15 @@ export class ClimbPlay {
       const rec = d.looksScary[this.level.zone]
       this.scary.setPhase(this.night || typeof rec?.really === 'number' ? 'revealed' : 'looming', this.stage.time)
       this.scary.onCue = (cue) => this.scaryCue(cue)
-      const r = this.stage.renderer
-      r.setHook('behind', (ctx, _s, camera, t) => this.scary.draw(ctx, camera, t))
-      r.setHook('fog', (ctx, _s, camera, t) => this.scary.drawOnFog(ctx, camera, t))
-      r.setHook('front', (ctx, _s, camera, t) => this.scary.drawFront(ctx, camera, t))
-      if (this.scary.kind === 'bridge') r.setBridgeGaps(() => this.scary.bridgeGaps())
+      this.addLayer('behind', (ctx, camera, t) => this.scary.draw(ctx, camera, t))
+      this.addLayer('fog', (ctx, camera, t) => this.scary.drawOnFog(ctx, camera, t))
+      this.addLayer('front', (ctx, camera, t) => this.scary.drawFront(ctx, camera, t))
+      if (this.scary.kind === 'bridge') this.stage.renderer.setBridgeGaps(() => this.scary.bridgeGaps())
     }
+
+    // Windy ledges: gusts you can see (never felt by physics) and a breath that settles them.
+    this.windy = new WindyLedges(this.level, windyLedgesOf(this.levelId))
+    if (this.windy.count) this.addLayer('front', (ctx, camera, t) => this.windy.draw(ctx, camera, t))
 
     setClimbDebug({
       state: () => this.session.snapshot(),
@@ -272,6 +289,15 @@ export class ClimbPlay {
   // -------------------------------------------------------------------------------------------
   // Housekeeping
 
+  /** Draw something extra in one of the renderer's hook slots (several can share a slot). */
+  private addLayer(slot: 'behind' | 'fog' | 'front', fn: (ctx: CanvasRenderingContext2D, camera: Camera, t: number) => void): void {
+    const list = this.layers[slot]
+    list.push(fn)
+    if (list.length === 1) this.stage.renderer.setHook(slot, (ctx, _s, camera, t) => {
+      for (const draw of list) draw(ctx, camera, t)
+    })
+  }
+
   private later(fn: () => void, ms: number): void {
     const id = setTimeout(() => {
       this.timers.delete(id)
@@ -298,6 +324,7 @@ export class ClimbPlay {
     this.prompt?.close()
     this.prompt = null
     this.nerves?.close()
+    this.windyCard?.close()
     this.map?.destroy()
     this.map = null
     ambient.stop()
@@ -337,6 +364,7 @@ export class ClimbPlay {
     on('aimCancel', () =>
       this.later(() => {
         this.nerves?.setAiming(false)
+        this.windyCard?.setAiming(false)
         const s = this.session
         if (s.phase === 'ready' && !s.aim && !s.frozen && !this.prompt && !this.map && !this.sunsetShown) this.offerBeta()
       }, 0),
@@ -366,6 +394,7 @@ export class ClimbPlay {
   private onAimStart(bigLeap: boolean): void {
     this.hideBeta()
     this.nerves?.setAiming(true)
+    this.windyCard?.setAiming(true)
     const spot = this.session.elementId
     if (bigLeap) {
       if (!this.bigLeapLineAt.has(spot)) {
@@ -389,6 +418,7 @@ export class ClimbPlay {
     this.hideBeta()
     // Leaping is always fine: the meter (if it was up) has done its job or wasn't needed.
     this.nerves?.close()
+    this.windyCard?.close()
     this.revealedThisFall = false
     sfx.whoosh(e.power)
     if (e.bigLeap && e.towardBigLeapTarget) {
@@ -513,7 +543,34 @@ export class ClimbPlay {
       }
     }
     this.maybeNerves()
+    this.maybeWindy()
     this.offerBeta()
+  }
+
+  // -------------------------------------------------------------------------------------------
+  // Windy ledges (courage update, part 2)
+
+  /** Standing on a windy ledge (still gusting): the Breathe card, once per ledge on this climb. */
+  private maybeWindy(): void {
+    const s = this.session
+    const spot = s.elementId
+    if (this.destroyed || this.windyCard || this.nerves || this.map || this.prompt || s.phase !== 'ready') return
+    if (!this.windy.has(spot) || this.windy.isCalm(spot) || this.windyShownAt.has(spot)) return
+    this.windyShownAt.add(spot)
+    const card = windyCard({
+      onBreath: (n) => {
+        if (n !== 1) return
+        this.windy.calm(spot, this.stage.time)
+        this.say(this.pick('windCalm'), BETA)
+        badgeCards(this.recorder.calmBreath(), this.cards)
+      },
+      onClose: () => {
+        if (this.windyCard === card) this.windyCard = null
+      },
+    })
+    this.windyCard = card
+    this.hud.appendChild(card.el)
+    this.say(this.pick('windyLedge', {}, { goatOut: this.goatOutside }), NORMAL)
   }
 
   // -------------------------------------------------------------------------------------------
@@ -796,6 +853,14 @@ export class ClimbPlay {
   private frame(dt: number): void {
     if (this.destroyed) return
     this.scary.update(dt, this.stage.camera, this.session.body)
+    if (this.windy.count) {
+      // Standing on a windy ledge: she leans into its gusts, with a soft whoosh as each one starts.
+      const s = this.session
+      const t = this.stage.time
+      const on = s.phase === 'ready' || s.phase === 'settling'
+      this.stage.animator.standingWind = on ? this.windy.strength(s.elementId, t) * 0.8 : 0
+      if (on && this.windy.gustStarting(s.elementId, t, dt)) sfx.gust(0.25)
+    }
     if (!this.session.frozen && document.visibilityState === 'visible') this.timeAcc += dt
     if (this.timeAcc >= 5) this.flushTime()
   }
@@ -821,6 +886,7 @@ export class ClimbPlay {
     this.sunsetShown = true
     this.hideBeta()
     this.nerves?.close()
+    this.windyCard?.close()
     this.bubble.hide()
     this.stage.setFrozen('sunset', true)
     this.stage.setFrozen('arrive', false)
@@ -866,6 +932,7 @@ export class ClimbPlay {
     if (this.destroyed || this.map) return
     this.bubble.hide()
     this.nerves?.close()
+    this.windyCard?.close()
     this.stage.setFrozen('map', true)
     const q = this.night ? '?night=1' : ''
     const next = this.nextPitch()

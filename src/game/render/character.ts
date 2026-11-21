@@ -592,6 +592,12 @@ export class CharacterAnimator {
   private goatAt: Pt | null = null
   private readonly tmp: Pt = { x: 0, y: 0 }
 
+  /**
+   * A windy ledge's gust while she stands on it (−1..1, set each frame by the climb screen; courage
+   * update): she leans into it like real wind. Looks only — physics never sees it.
+   */
+  standingWind = 0
+
   constructor(opts: CharacterOptions) {
     this.look = opts.look
     this.goatOutside = opts.goatOutside
@@ -896,7 +902,8 @@ export class CharacterAnimator {
 
   /** The gust where she is (see gustAt). */
   private windAt(s: ClimbSession): number {
-    return gustAt(s.level, s.body.x, s.body.y, s.t)
+    const standing = s.phase === 'ready' || s.phase === 'settling' ? this.standingWind : 0
+    return gustAt(s.level, s.body.x, s.body.y, s.t) + standing
   }
 
   /** 0..1 while the ledge under her is about to give way. */
