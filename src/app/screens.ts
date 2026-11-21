@@ -14,6 +14,7 @@
  *   goat's first time out of the pack is never skipped.
  */
 import { askScreen } from '../screens/ask'
+import { chapterScreen, storyScreen } from '../screens/story'
 import { cairnScreen } from '../screens/cairn'
 import { campScreen } from '../screens/camp'
 import { climbScreen } from '../screens/climb'
@@ -71,6 +72,8 @@ export const ROUTES: Route[] = [
   { pattern: '/wardrobe', screen: wardrobeScreen },
   { pattern: '/badges', screen: badgesScreen },
   { pattern: '/ask/:who', screen: askScreen },
+  { pattern: '/story', screen: storyScreen },
+  { pattern: '/story/:id', screen: chapterScreen },
   { pattern: '/finale', screen: finaleScreen, className: 'screen--fixed' },
   { pattern: '/parent', screen: gateScreen },
   { pattern: '/parent/:page', screen: parentScreen },

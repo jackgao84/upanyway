@@ -12,6 +12,7 @@ import { BADGES } from '../../src/content/badges'
 import { CHEER } from '../../src/content/cheer'
 import * as COURAGE_COPY from '../../src/content/courage'
 import { ASK, HELPERS, STEP_WORDS } from '../../src/content/helpers'
+import { CHAPTERS } from '../../src/content/goatStory'
 import { CAMP_COPY, GATE_COPY, RECOVERY_COPY, SETUP_COPY } from '../../src/content/copy'
 import { FALL_POSES } from '../../src/content/fallPoses'
 import { glossary } from '../../src/content/glossary'
@@ -60,6 +61,8 @@ const KID_NARRATOR = {
   HELPERS,
   ASK,
   STEP_WORDS,
+  // The story's scene lines and her choices (the goat's own lines are checked in goatStory.test.ts).
+  STORY_SCENES: CHAPTERS.map((ch) => ({ title: ch.title, blurb: ch.blurb, beats: ch.beats.map((b) => ('ask' in b ? { ask: b.ask, says: b.options.map((o) => o.says) } : 'who' in b && b.who !== 'goat' ? b.text : '')) })),
   SETUP_COPY,
   CAMP_COPY,
   CLIMB_COPY,

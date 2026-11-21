@@ -129,3 +129,66 @@ export const WATCHERS_COPY = {
   tallyReally: 'Really 0',
   tallyTotals: 'Guessed, all together: {n}. Really, all together: 0.',
 } as const
+
+/** 5. The goat's stage fright: the story screens around the chapters (content/goatStory.ts). */
+export const GOAT_STORY_COPY = {
+  /** Camp's tile and the story screen's title. */
+  title: '{goat}’s big song',
+  intro: '{goat} has been asked to sing at the Mountain Festival. It’s excited, and it’s scared.',
+  chapter: 'Chapter {n}',
+  read: 'Read it',
+  again: 'Read it again',
+  newTag: 'New!',
+  doneTag: 'Read',
+  notYet: 'This part of the story is still on its way.',
+  /** Camp's tile notes. */
+  tileNew: 'A new chapter!',
+  tileFestival: 'The festival is open!',
+  ownWay: 'Say it my own way',
+  ownLabel: 'Your words for {goat}',
+  ownHint: 'Type it here',
+  say: 'Tell {goat}',
+  breatheDone: 'Done',
+  closeTitle: 'End of chapter {n}',
+  next: 'Next chapter',
+  backToStory: 'Back to the story',
+  camp: 'Back to camp',
+  you: 'You',
+  sceneLabel: 'You at camp, with {goat} peeking out of the backpack beside you.',
+  /** Quoting her own words back (at the cairn after a brave thing, and before the festival). */
+  remember: 'Remember what you told {goat}?',
+} as const
+
+/**
+ * 6. The Mountain Festival: the goat sings, she taps the beat on a drum. No score of any kind: a missed
+ * beat costs nothing, nothing is counted, and the show only ends early if she stops it.
+ */
+export const FESTIVAL_COPY = {
+  title: 'The Mountain Festival',
+  blurb: '{goat} sings by the lake. You tap the beat.',
+  go: 'Go to the festival',
+  again: 'Sing again',
+  intro: 'Up on the stage by the lake, with all the goats watching. {goat} sings, and you tap the beat on your drum.',
+  start: 'Start the song',
+  tune: 'Tune the taps',
+  tuneTitle: 'Tune the taps',
+  tuneText: 'Tap the drum each time you hear a click. It helps the beat line up on this device.',
+  tuneStart: 'Start the clicks',
+  tuneAgain: 'Try again',
+  tuneDone: 'Tuned!',
+  tuneMissed: 'The clicks went by without enough taps. Try again any time.',
+  tuneNoSound: 'Turn the sound on to hear the clicks.',
+  tuneSkip: 'Not now',
+  pad: 'Tap the beat',
+  padLabel: 'The drum. Tap it in time with the music.',
+  countIn: 'Get ready…',
+  stop: 'Stop the show',
+  soundOff: 'The sound is off. Tap the speaker at the top to hear the song.',
+  endTitle: '{goat} sang the whole song!',
+  endText: 'You tapped along on your drum, up on the stage.',
+  stoppedTitle: 'The show stopped',
+  stoppedText: 'That’s allowed. The festival is still here.',
+  story: 'Back to the story',
+  camp: 'Back to camp',
+  sceneLabel: 'The festival stage by the lake: you with your drum, {goat} singing from the backpack, and goats watching.',
+} as const

@@ -18,7 +18,9 @@ import { goatAvatar, markWordSeen, now, save, update } from '../app/context'
 import type { Screen } from '../app/router'
 import { applyUpdateIfSafe, onUpdateReady, updateReady } from '../app/sw-register'
 import { CAMP_COPY } from '../content/copy'
-import { ASK_COPY } from '../content/courage'
+import { ASK_COPY, GOAT_STORY_COPY } from '../content/courage'
+import { fill } from '../content/copy'
+import { newChapter, refreshStory } from '../model/story'
 import { dayKey } from '../model/clock'
 import { goatVoice, scriptedLine, type SpokenLine } from '../model/goatVoice'
 import { placeWaitingStones, stoneOrder, unopenedLetters, waitingStones } from '../model/stones'
@@ -98,9 +100,15 @@ export const campScreen: Screen = (root, ctx) => {
     if (placed.length && before >= 0) unlockedNow = newlyUnlockedSince(before, save()).map((i) => i.name)
   }
 
+  // The goat's story: a part whose time has come opens now (never in test mode; camp isn't climbing).
+  update((draft) => {
+    refreshStory(draft, now())
+  })
   const d = save()
   const c = CAMP_COPY
   const s = CAMP_SCREEN_COPY
+  const fresh = newChapter(d)
+  const storyNote = fresh === 'festival' ? GOAT_STORY_COPY.tileFestival : fresh ? GOAT_STORY_COPY.tileNew : null
   const goatOut = isGoatOut(d)
   const firstVisit = !d.flags.firstCampVisit
   if (firstVisit) {
@@ -177,7 +185,18 @@ export const campScreen: Screen = (root, ctx) => {
     }),
     tile({ label: c.wardrobe, icon: 'wardrobe', tone: 'crumble', onClick: go('/wardrobe') }),
     tile({ label: c.badges, icon: 'badge', tone: 'summit', onClick: go('/badges') }),
-    // The courage update: the camp desk (ask a helper) — the goat's story tile joins it in part 5.
+    // The courage update: the goat's big song (a note when a new part is open) and the camp desk.
+    withNote(
+      tile({
+        label: fill(GOAT_STORY_COPY.title, { goat: d.profile.goatName || 'Goat' }),
+        icon: 'festival',
+        tone: 'coral',
+        onClick: go('/story'),
+        class: 'camp__story' + (storyNote ? ' has-news' : ''),
+        ariaLabel: storyNote ? `${fill(GOAT_STORY_COPY.title, { goat: d.profile.goatName || 'Goat' })}. ${storyNote}` : undefined,
+      }),
+      storyNote,
+    ),
     tile({ label: ASK_COPY.campDesk, icon: 'question', tone: 'leaf', onClick: go('/ask/desk'), class: 'camp__desk' }),
   )
 

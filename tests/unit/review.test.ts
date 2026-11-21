@@ -15,7 +15,8 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { BADGES, type BadgeId } from '../../src/content/badges'
-import { ASK_COPY, BREATH_WORDS, NERVES_COPY, TRAIL_COPY, WATCHERS_COPY, WINDY_COPY } from '../../src/content/courage'
+import { ASK_COPY, BREATH_WORDS, FESTIVAL_COPY, GOAT_STORY_COPY, NERVES_COPY, TRAIL_COPY, WATCHERS_COPY, WINDY_COPY } from '../../src/content/courage'
+import { CHAPTERS, FESTIVAL_GOAT, isBreathe, isCoach } from '../../src/content/goatStory'
 import { WATCHER_SETS } from '../../src/content/watchers'
 import { ASK, HELPERS, MIST_SECTIONS, sectionSteps } from '../../src/content/helpers'
 import { getLevel } from '../../src/game/levels'
@@ -587,9 +588,60 @@ function layoutGoat(placed: Placed): { sections: Section[]; courage: Feature[] }
     ],
   }
 
+  const chapterParts = (ch: (typeof CHAPTERS)[number]): Part[] => {
+    const bullets: Bullet[] = []
+    for (const b of ch.beats) {
+      if (isCoach(b)) {
+        bullets.push({ text: b.ask, notes: ['her turn: the question'] })
+        b.options.forEach((o, i) => {
+          bullets.push({ text: o.says, notes: [`she can say (${i + 1})`] })
+          bullets.push({ text: typeset(o.reply), notes: [`the goat answers (${i + 1})`] })
+        })
+        bullets.push({ text: typeset(b.own), notes: ['the goat answers her own words (kept and quoted back later)'] })
+      } else if (isBreathe(b)) {
+        bullets.push({ text: typeset(b.after), notes: ['the goat, after a whole breath with the circle (optional; Done any time)'] })
+      } else {
+        bullets.push({ text: b.who === 'goat' ? typeset(b.text) : b.text, notes: [b.who === 'goat' ? 'the goat' : b.who === 'helper' ? HELPERS.desk.name : 'the scene'] })
+      }
+    }
+    bullets.push({ text: typeset(ch.close), notes: ['the goat, closing the chapter'] })
+    return [{ bullets }]
+  }
+  const story: Feature = {
+    title: 'The goat’s stage fright',
+    what: 'A story in four chapters at camp (camp’s “{goat}’s big song” tile): the goat has been asked to sing at the Mountain Festival and is scared of all the other goats watching. At one turn in each chapter she coaches it: three things she could say, or her own words. Her own words are kept and quoted back to her at the cairn (after a brave thing, at most once a day) and before the festival: “Remember what you told {goat}?”. Nobody tells the goat not to be scared; it stays scared and goes anyway. Chapter 1 is open straight away; each later one opens with progress (stones added and pitches sent since the update) and at least a week after the one before. Until Sky Lake the goat stays in her backpack in every picture. {goat} is the name she gave it.',
+    groups: [
+      ...CHAPTERS.map((ch, i) => ({
+        title: `Chapter ${i + 1}: ${ch.title}`,
+        when: ch.blurb,
+        fills: '{goat} is the name she gave the goat.',
+        parts: chapterParts(ch),
+      })),
+      {
+        title: 'On screen',
+        when: 'The story screen, the chapter screens, camp’s tile and the cairn’s quote.',
+        fills: '{goat} is the goat’s name; {n} is a chapter number.',
+        parts: [wordsPart('The story’s screens', GOAT_STORY_COPY)],
+      },
+    ],
+  }
+
+  const festivalGoat = (Object.entries(FESTIVAL_GOAT) as [string, string | readonly string[]][]).flatMap(([k, v]) =>
+    (typeof v === 'string' ? [v] : v).map((t) => ({ text: typeset(t), notes: [k] })),
+  )
+  const festival: Feature = {
+    title: 'The Mountain Festival',
+    what: 'The story’s finale: up on a stage by the lake with goats watching, the goat sings an original song from her backpack while she taps the beat on a drum. A missed beat costs nothing, nothing is counted and there is no score of any kind; the show only ends early if she stops it. A tap-along tuning (“Tune the taps”) lines the beat up with this device. Once open it can be played as often as she likes.',
+    groups: [
+      { title: 'On screen', when: 'Before, during and after the song, and the tuning.', fills: '{goat} is the goat’s name.', parts: [wordsPart('The festival’s screens', FESTIVAL_COPY)] },
+      { title: 'The goat', when: 'Before the song (and before a replay), at the start, at the end, or when she stops the show.', parts: [{ bullets: festivalGoat }] },
+      { title: 'Badge', when: 'Her first show (started is enough; not in test mode).', fills: '{goat} is the goat’s name.', parts: one(badgeWords('festival')) },
+    ],
+  }
+
   return {
     sections: [firstRun, lesson, endOfSetup, climbing, looksScary, camp, skyLake],
-    courage: [nerves, windy, helpers, watchers],
+    courage: [nerves, windy, helpers, watchers, story, festival],
   }
 }
 

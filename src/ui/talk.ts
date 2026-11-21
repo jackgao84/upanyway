@@ -78,7 +78,7 @@ export function talk(opts: { label: string } = { label: 'Conversation' }): Talk 
       h(
         'div',
         { class: 'talk__bubble' },
-        h('span', { class: 'talk__name' }, speaker.name),
+        speaker.name ? h('span', { class: 'talk__name' }, speaker.name) : null,
         text === null ? h('span', { class: 'talk__dots', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')) : h('span', { class: 'talk__text' }, text),
       ),
     )

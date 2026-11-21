@@ -4,6 +4,8 @@
  * over SaveData (call them inside update()); unit-tested (tests/unit/parentRecords.test.ts).
  * Nothing here ever touches her brave things, stones or stats.
  */
+import { clearTestAsked } from '../../model/helpers'
+import { clearTestGuesses } from '../../model/watchers'
 import { pruneGear } from '../../game/art/gear'
 import { clearTestRuns } from '../../model/attempts'
 import { newId } from '../../model/ids'
@@ -40,6 +42,9 @@ export function stepToMinutes(step: number): number {
 export function applyTestMode(d: SaveData, on: boolean): void {
   d.testMode = on
   clearTestRuns(d)
+  // The courage update's test-mode memories (asked at a desk, watchers' guesses) start over too.
+  clearTestAsked()
+  clearTestGuesses()
   if (!on) d.profile.look.gear = pruneGear(d.profile.look.gear, new Set(unlockedGear(d).map((g) => g.id)))
 }
 

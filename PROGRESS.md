@@ -406,7 +406,16 @@ and asking grown-ups for help. `[R]` = the owner's reject rules.
   `watchers.test.ts`. A new game's moved trail is now Pitch 3's (watchers start on Pitch 2: one new thing at a
   time); the migration nudges the moved trail one pitch up if it would land on the watchers' first pitch.
   E2E: `answerPrompt` answers 'guess'; send-pitch1 answers it on Pitch 2; testmode counts every badge.
-- [ ] 5. The goat's stage fright  - [ ] 6. The Mountain Festival  - [ ] 7. REVIEW.md + checks + report
+- [x] **5. The goat's stage fright** (Decision 96). `content/goatStory.ts` (4 chapters of beats: scene / goat /
+  Fern / her coaching turn with 3 choices + her own words / a breath together; `FESTIVAL_GOAT`),
+  `screens/story.ts` (`#/story` list, `#/story/:id` a chapter as a conversation) + `story/story.css`,
+  `game/art/storyScene.ts` (her by the fire, the goat in the backpack set down beside her, a prop per
+  chapter), camp tile "{goat}'s big song" (note when a part is new; camp runs `refreshStory`), the cairn's
+  "Remember what you told {goat}?" (cairn.ts `rememberAdvice`, once a day after a brave thing lands),
+  `screens/parent/story.ts` (#/parent/story: parts, what the next waits for, "Open the next chapter now",
+  "Festival opens on", her advice). `applyTestMode` also clears the test-mode memories. REVIEW.md §4.5
+  (§4.6's festival words are in place for part 6). Tests: `goatStory.test.ts`.
+- [ ] 6. The Mountain Festival  - [ ] 7. REVIEW.md + checks + report
 
 ---
 
@@ -1402,6 +1411,23 @@ Test mode never writes stats, poses, badges, stones or attempts.
     the Beta Map. A run started before the watchers came has no guess: the card says "Nobody laughed." and
     nothing is tallied. *Weather Station:* "Guessed vs really", one row per pitch (newest first), totals;
     no score, nothing about right or wrong. Test mode: everything plays; nothing is written.
+
+96. **The goat's stage fright (courage update, part 5).** *Never solved by "don't be scared"* (the owner's
+    reject): none of her choices says it, every goat reply keeps the fear in the room ("Still a bit scared
+    too", "My ears are still pink"), each chapter closes still scared and going, and a test scans every
+    choice and line for "don't be scared" and its cousins. Her own typed words get a reply that thanks her
+    without judging what she wrote. *Saved and quoted:* only what she types is kept (`story.advice`, one
+    trimmed line ≤ 160 characters, never in test mode); the cairn quotes one back after a brave thing's stone
+    lands, at most once a day, taking turns (`adviceToQuote` / `markAdviceQuoted`), and the festival quotes
+    them before the song. *The goat stays in the pack until Sky Lake* (Decision 54): the story pictures show it
+    peeking out of her backpack set down by the fire; after the finale it sits beside her. *Chapter 3* is
+    asking a grown-up at a desk: Fern, helping at the festival desk, glad it asked. *Chapter 4* has the
+    breathing circle together (optional, Done any time). *Opening* (`model/story.ts`): chapter 1 at once;
+    each later part needs the one before read, progress (`COURAGE.chapterProgress` 3/6/9 and 12 for the
+    festival) and `chapterGapDays` (7) since the one before opened, plus the optional festival date; a part
+    opens (its time saved) the next time she visits camp or the story list with the rule holding. Grown-ups:
+    "Open the next chapter now" (no undo, said plainly), the date, and a read-only list of what she typed.
+    Read chapters can be read again. Camp: no climbing time is used.
 
 ## Known issues
 

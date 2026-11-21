@@ -1308,3 +1308,56 @@ textarea.pp-letter__input {
     position: relative;
   }
 }
+
+/* The goat's story (parent/story.ts). */
+.pp-story__parts,
+.pp-story__needs,
+.pp-story__quotes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pp-story__part {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-height: 44px;
+}
+.pp-story__needs li::before {
+  content: '• ';
+}
+.pp-story__open {
+  margin-top: var(--s-3);
+}
+.pp-story__hint {
+  font-size: var(--fs-sm);
+  color: var(--ink-soft);
+}
+.pp-story__date-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.pp-story__date {
+  font-size: 16px;
+  min-height: var(--tap-min);
+  max-width: 220px;
+}
+.pp-story__quotes li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--paper-2);
+}
+.pp-story__when {
+  font-size: var(--fs-sm);
+  color: var(--ink-soft);
+}

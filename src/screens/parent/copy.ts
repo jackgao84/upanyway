@@ -17,6 +17,7 @@ export const PARENT_COPY = {
       letter: { title: 'Write a Spotted! letter', text: 'A note about something brave you noticed.' },
       flop: { title: 'Grown-ups’ Wing', text: 'Hang one of your own flops in the Hall.' },
       ideas: { title: 'Idea cards', text: 'Add or hide ideas. They always choose.' },
+      story: { title: 'The goat’s story', text: 'Chapters, the festival date, what they told the goat.' },
       settings: { title: 'Settings', text: 'Climbing time, sound, names, test mode.' },
       data: { title: 'Backup and data', text: 'Save, restore or start over.' },
       pin: { title: 'Change PIN', text: 'New numbers for this door.' },
@@ -369,4 +370,45 @@ export const PARENT_COPY = {
       make: 'Make a new recovery code',
     },
   },
+} as const
+
+/**
+ * The goat's story for grown-ups (#/parent/story; courage update). Plain grown-up words; nothing here is
+ * ever shown to her.
+ */
+export const PARENT_STORY_COPY = {
+  title: 'The goat’s story',
+  lead:
+    'Your climber coaches their goat through stage fright in four short chapters at camp, then taps the beat while it sings at the Mountain Festival. Progress counts from when this update first loaded: each brave-thing stone and each pitch sent is one step.',
+  partsTitle: 'The chapters',
+  chapter: (n: number) => `Chapter ${n}`,
+  festival: 'The Mountain Festival',
+  stateOpen: (when: string) => `Open since ${when}`,
+  statePlayed: (when: string) => `Read ${when}`,
+  stateFestivalPlayed: (when: string) => `First show ${when}`,
+  stateWaiting: 'Not open yet',
+  nextTitle: 'What opens next',
+  nextAll: 'Everything is open. The festival can be played as often as they like.',
+  nextLead: (name: string) => `${name} opens when all of these are true:`,
+  needPlay: (prev: string) => `${prev} has been read`,
+  needProgress: (n: number) => (n === 1 ? '1 more step (a brave-thing stone or a pitch sent)' : `${n} more steps (brave-thing stones or pitches sent)`),
+  needDays: (n: number) => (n === 1 ? '1 more day (a week after the last chapter opened)' : `${n} more days (a week after the last chapter opened)`),
+  needDate: (day: string) => `the festival date you set: ${day}`,
+  ready: 'Ready: it opens the next time they visit camp.',
+  done: 'Done',
+  openNow: 'Open the next chapter now',
+  openNowHint: 'Skips the wait and the steps. Use it to bring things forward; there is no undo.',
+  openedNow: (name: string) => `${name} is open now.`,
+  dateTitle: 'Festival opens on',
+  dateLead: 'Optional. The festival waits for this day as well as the usual steps. Leave it empty for no date.',
+  dateLabel: 'Date',
+  dateSave: 'Save date',
+  dateClear: 'Clear date',
+  dateSaved: (day: string) => `Saved. The festival can open from ${day}.`,
+  dateCleared: 'Date cleared.',
+  dateBad: 'Choose a date, or clear it.',
+  adviceTitle: 'What they told the goat',
+  adviceLead: 'Advice they typed in their own words. The game quotes it back at the cairn and before the festival.',
+  adviceNone: 'Nothing typed yet. Choosing one of the ready-made lines is just as good.',
+  testNote: 'Test mode is on: every chapter and the festival are open, and nothing played there is saved.',
 } as const

@@ -5,7 +5,7 @@ Every built-in idea card she can pick and everything the goat says, in one place
 - 49 brave ideas in 5 groups
 - 22 Oops Missions
 - 286 goat lines in 45 groups
-- the courage update (section 4): 42 more goat lines and 170 lines on screen, in 4 features
+- the courage update (section 4): 42 more goat lines and 291 lines on screen, in 6 features
 
 **This file is generated from the game’s content. Don’t edit it by hand.**
 
@@ -1129,3 +1129,190 @@ A fall with watchers out:
 - Wheee! Over there, they’re still busy with their own stuff.
 - Rope caught us. I checked: no laughing anywhere. *(only when the rope catches her)*
 - A whipper with an audience! Still no laughing. Phew.
+
+### 4.5 The goat’s stage fright
+
+A story in four chapters at camp (camp’s “{goat}’s big song” tile): the goat has been asked to sing at the Mountain Festival and is scared of all the other goats watching. At one turn in each chapter she coaches it: three things she could say, or her own words. Her own words are kept and quoted back to her at the cairn (after a brave thing, at most once a day) and before the festival: “Remember what you told {goat}?”. Nobody tells the goat not to be scared; it stays scared and goes anyway. Chapter 1 is open straight away; each later one opens with progress (stones added and pitches sent since the update) and at least a week after the one before. Until Sky Lake the goat stays in her backpack in every picture. {goat} is the name she gave it.
+
+#### Chapter 1: The poster
+
+*When:* Something new on the camp notice board.
+
+*Filled in:* {goat} is the name she gave the goat.
+
+- A new poster is up on the camp notice board: MOUNTAIN FESTIVAL. Songs by the lake. Singers wanted! *(the scene)*
+- A festival! With singing! I LOVE singing. *(the goat)*
+- Wait. Singing means standing up there. With everyone looking. *(the goat)*
+- All those goats. All those eyes. My tummy is doing flips. *(the goat)*
+- I want to sing. I’m scared to sing. Both at once! *(the goat)*
+- What could help {goat} when it feels like everyone is looking? *(her turn: the question)*
+- Practise in front of just me first. *(she can say (1))*
+- Just you? I can do just you. Baa-la-la! *(the goat answers (1))*
+- Find one friendly face and sing to them. *(she can say (2))*
+- One friendly face. I’ll pick yours. Or a kind marmot. *(the goat answers (2))*
+- You can feel wobbly and still sing. *(she can say (3))*
+- Wobbly AND singing. My two best things. Okay! *(the goat answers (3))*
+- I’m keeping that in the backpack with me. Thank you. *(the goat answers her own words (kept and quoted back later))*
+- I’m still scared. But I’m going to sign up. Gulp! *(the goat)*
+- {goat} writes its name on the poster, very small, at the bottom. *(the scene)*
+- My name is on the poster. My knees know it. *(the goat, closing the chapter)*
+
+#### Chapter 2: The squeak
+
+*When:* Practice time, with an audience of marmots.
+
+*Filled in:* {goat} is the name she gave the goat.
+
+- Practice time by the fire. Three marmots wander over to listen. *(the scene)*
+- An audience already? Eek. Okay. Here goes. *(the goat)*
+- La la laaa, la la la-SQUEAK! *(the goat)*
+- I squeaked. Right in the middle. Everyone heard. *(the goat)*
+- My face is hot. I want to hide in the backpack. *(the goat)*
+- What could {goat} do after a squeak? *(her turn: the question)*
+- Say “oops” and keep singing. *(she can say (1))*
+- Oops! And… keep going. La la laaa. Still singing! *(the goat answers (1))*
+- Start that line again, nice and slow. *(she can say (2))*
+- Start again. Slowly. La… la… laaa. My knees liked that. *(the goat answers (2))*
+- Squeaks happen to everyone. Try the next bit. *(she can say (3))*
+- Next bit. La la LA! My ears are still pink. *(the goat answers (3))*
+- I’ll try that. My ears are still hot, though. *(the goat answers her own words (kept and quoted back later))*
+- The marmots are still munching. One of them claps a tiny paw. *(the scene)*
+- They didn’t even mind. I’m still scared of squeaking. *(the goat)*
+- I squeaked and kept singing. Scared the whole time. *(the goat, closing the chapter)*
+
+#### Chapter 3: The festival desk
+
+*When:* A question for the grown-up at the desk.
+
+*Filled in:* {goat} is the name she gave the goat.
+
+- The festival has a desk by the lake. Fern from the camp desk is helping out. *(the scene)*
+- I want to try the real stage before the festival. *(the goat)*
+- But I’d have to ask at the desk. A grown-up! *(the goat)*
+- What if Fern is busy? What if I say it wrong? *(the goat)*
+- What could {goat} say at the desk? *(her turn: the question)*
+- “Excuse me. Could I try the stage, please?” *(she can say (1))*
+- Excuse me… could I try the stage, please? I said it! *(the goat answers (1))*
+- “Hi! I’m singing at the festival. Can I practise up there?” *(she can say (2))*
+- Hi! I’m singing at the… can I practise up there? Phew. *(the goat answers (2))*
+- Wave hello first, then ask. *(she can say (3))*
+- Wave first. Hello! Um… could I try the stage? *(the goat answers (3))*
+- I’ll say it like you said. Here I go, knees and all. *(the goat answers her own words (kept and quoted back later))*
+- I’m so glad you asked! Lots of singers like a practice first. *(Fern)*
+- The stage is free after lunch. It’s all yours. *(Fern)*
+- Fern was glad I asked! My knees are still knocking. *(the goat)*
+- Asking was scary. Now I get a practice on the stage. *(the goat, closing the chapter)*
+
+#### Chapter 4: The night before
+
+*When:* The festival is tomorrow.
+
+*Filled in:* {goat} is the name she gave the goat.
+
+- The night before the festival. Stars over camp. Nobody is asleep yet. *(the scene)*
+- Festival tomorrow. My heart is going boom boom boom. *(the goat)*
+- Is that scared? Or excited? They feel the same! *(the goat)*
+- What could {goat} do with a boom-boom heart? *(her turn: the question)*
+- Call it excited. It’s singing power! *(she can say (1))*
+- EXCITED! Boom boom means ready. Still a bit scared too. *(the goat answers (1))*
+- Breathe with me: in slowly, out slower. *(she can say (2))*
+- Okay. Let’s breathe. You go first? *(the goat answers (2))*
+- Remember the squeak? You kept going. *(she can say (3))*
+- I squeaked and kept going. I can do that again. *(the goat answers (3))*
+- I’ll take that with me to the festival. *(the goat answers her own words (kept and quoted back later))*
+- In… and out. Heart still booming, just a bit slower. *(the goat, after a whole breath with the circle (optional; Done any time))*
+- Will you tap the beat for me tomorrow? Up on the stage? *(the goat)*
+- Tomorrow we sing. I’m scared. I’m going anyway. *(the goat, closing the chapter)*
+
+#### On screen
+
+*When:* The story screen, the chapter screens, camp’s tile and the cairn’s quote.
+
+*Filled in:* {goat} is the goat’s name; {n} is a chapter number.
+
+The story’s screens:
+
+- {goat}’s big song *(title)*
+- {goat} has been asked to sing at the Mountain Festival. It’s excited, and it’s scared. *(intro)*
+- Chapter {n} *(chapter)*
+- Read it *(read)*
+- Read it again *(again)*
+- New! *(newTag)*
+- Read *(doneTag)*
+- This part of the story is still on its way. *(notYet)*
+- A new chapter! *(tileNew)*
+- The festival is open! *(tileFestival)*
+- Say it my own way *(ownWay)*
+- Your words for {goat} *(ownLabel)*
+- Type it here *(ownHint)*
+- Tell {goat} *(say)*
+- Done *(breatheDone)*
+- End of chapter {n} *(closeTitle)*
+- Next chapter *(next)*
+- Back to the story *(backToStory)*
+- Back to camp *(camp)*
+- You *(you)*
+- You at camp, with {goat} peeking out of the backpack beside you. *(sceneLabel)*
+- Remember what you told {goat}? *(remember)*
+
+### 4.6 The Mountain Festival
+
+The story’s finale: up on a stage by the lake with goats watching, the goat sings an original song from her backpack while she taps the beat on a drum. A missed beat costs nothing, nothing is counted and there is no score of any kind; the show only ends early if she stops it. A tap-along tuning (“Tune the taps”) lines the beat up with this device. Once open it can be played as often as she likes.
+
+#### On screen
+
+*When:* Before, during and after the song, and the tuning.
+
+*Filled in:* {goat} is the goat’s name.
+
+The festival’s screens:
+
+- The Mountain Festival *(title)*
+- {goat} sings by the lake. You tap the beat. *(blurb)*
+- Go to the festival *(go)*
+- Sing again *(again)*
+- Up on the stage by the lake, with all the goats watching. {goat} sings, and you tap the beat on your drum. *(intro)*
+- Start the song *(start)*
+- Tune the taps *(tune)*
+- Tune the taps *(tuneTitle)*
+- Tap the drum each time you hear a click. It helps the beat line up on this device. *(tuneText)*
+- Start the clicks *(tuneStart)*
+- Try again *(tuneAgain)*
+- Tuned! *(tuneDone)*
+- The clicks went by without enough taps. Try again any time. *(tuneMissed)*
+- Turn the sound on to hear the clicks. *(tuneNoSound)*
+- Not now *(tuneSkip)*
+- Tap the beat *(pad)*
+- The drum. Tap it in time with the music. *(padLabel)*
+- Get ready… *(countIn)*
+- Stop the show *(stop)*
+- The sound is off. Tap the speaker at the top to hear the song. *(soundOff)*
+- {goat} sang the whole song! *(endTitle)*
+- You tapped along on your drum, up on the stage. *(endText)*
+- The show stopped *(stoppedTitle)*
+- That’s allowed. The festival is still here. *(stoppedText)*
+- Back to the story *(story)*
+- Back to camp *(camp)*
+- The festival stage by the lake: you with your drum, {goat} singing from the backpack, and goats watching. *(sceneLabel)*
+
+#### The goat
+
+*When:* Before the song (and before a replay), at the start, at the end, or when she stops the show.
+
+- Everyone’s here. All the goats. My knees are jelly. *(before)*
+- I’m going up anyway. Tap the beat with me? *(before)*
+- Here we go. Scared and singing! *(start)*
+- I sang! I was scared the whole song. I sang anyway! *(end)*
+- Did you hear them stomp? That means they liked it! *(end)*
+- We stopped. That’s allowed. The stage will still be here. *(stopped)*
+- Again? My knees are still a bit wobbly. Yes! *(again)*
+
+#### Badge
+
+*When:* Her first show (started is enough; not in test mode).
+
+*Filled in:* {goat} is the goat’s name.
+
+- On Stage *(badge name)*
+- You tapped the beat at the Mountain Festival. *(once earned)*
+- Tap the beat with {goat} at the Mountain Festival. *(before it is earned: how to earn it)*

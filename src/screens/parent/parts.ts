@@ -14,7 +14,7 @@ import { PARENT_COPY } from './copy'
 import { applyTestMode } from './records'
 
 /** Grown-ups' pages, by the last part of their path (#/parent/<page>). */
-export const PARENT_PAGES = ['home', 'cheer', 'cairn', 'letter', 'flop', 'ideas', 'settings', 'data', 'pin'] as const
+export const PARENT_PAGES = ['home', 'cheer', 'cairn', 'letter', 'flop', 'ideas', 'story', 'settings', 'data', 'pin'] as const
 export type ParentPage = (typeof PARENT_PAGES)[number]
 
 export function parentPath(page: ParentPage): string {

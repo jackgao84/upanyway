@@ -7,6 +7,7 @@
  * path). Leaving with test mode still on asks first, so a child isn't handed a game that records
  * nothing.
  */
+import { parentStoryScreen } from './story'
 import { save } from '../../app/context'
 import type { Screen, ScreenContext } from '../../app/router'
 import { versionLine } from '../../app/version'
@@ -44,6 +45,7 @@ const CHEER_CARDS: CardSpec[] = [
   { page: 'letter', icon: 'letter', tone: 'sun' },
   { page: 'flop', icon: 'flops', tone: 'plum' },
   { page: 'ideas', icon: 'idea', tone: 'summit' },
+  { page: 'story', icon: 'festival', tone: 'coral' },
 ]
 const KEEP_CARDS: CardSpec[] = [
   { page: 'settings', icon: 'settings', tone: 'sky' },
@@ -165,6 +167,7 @@ const SCREENS: Record<ParentPage, Screen> = {
   letter: letterScreen,
   flop: grownupFlopScreen,
   ideas: ideasScreen,
+  story: parentStoryScreen,
   settings: settingsScreen,
   data: dataScreen,
   pin: pinScreen,

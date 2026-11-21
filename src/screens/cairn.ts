@@ -14,6 +14,9 @@
  *   way to Pitch 5. Climb on to get there."). No comparisons, no streaks, nothing about fear numbers.
  * - After the summit, a stone that lands brings something new to camp: a small toast says what.
  */
+import { fill } from '../content/copy'
+import { GOAT_STORY_COPY } from '../content/courage'
+import { adviceToQuote, markAdviceQuoted } from '../model/story'
 import './cairn/cairn.css'
 import { goatAvatar, markWordSeen, now, save, update } from '../app/context'
 import type { Screen } from '../app/router'
@@ -124,6 +127,7 @@ export const cairnScreen: Screen = (root, ctx) => {
       if (fresh.length) speak()
       // Badges from the brave thing that just went on show once its stone has landed.
       releaseHeldBadges()
+      rememberAdvice()
     },
   })
 
@@ -136,6 +140,32 @@ export const cairnScreen: Screen = (root, ctx) => {
       return rec && 'status' in rec ? rec.text : undefined
     }
     return undefined
+  }
+
+  /**
+   * The courage update: a brave thing she just logged went on the cairn, and she has typed advice for
+   * the goat in its story: "Remember what you told {goat}?" with her own words (at most once a day,
+   * taking turns through what she typed).
+   */
+  let quoteTimer: ReturnType<typeof setTimeout> | null = null
+  function rememberAdvice(): void {
+    const braveLanded = fresh.some((id) => {
+      const rec = stoneRecord(d, id)
+      return onPile(id) && !!rec && 'status' in rec
+    })
+    if (!braveLanded) return
+    const quote = adviceToQuote(save(), now())
+    if (!quote) return
+    update((draft) => markAdviceQuoted(draft, now()))
+    quoteTimer = setTimeout(() => {
+      toast(`“${quote.text}”`, {
+        title: fill(GOAT_STORY_COPY.remember, { goat: d.profile.goatName || 'Goat' }),
+        icon: 'festival',
+        tone: 'coral',
+        place: 'bottom',
+        durationMs: 9000,
+      })
+    }, 1800)
   }
 
   // Like camp: the goat sits in the backpack beside her cairn.
@@ -266,6 +296,7 @@ export const cairnScreen: Screen = (root, ctx) => {
 
   return () => {
     if (hello) clearTimeout(hello)
+    if (quoteTimer) clearTimeout(quoteTimer)
     story?.close()
     scene.destroy()
     bubble.destroy()
