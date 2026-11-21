@@ -42,6 +42,7 @@ import { betaMapCard, type BetaMapCard } from './betaMap'
 import { badgeCards, CardQueue, flopCard, introduceWord, isNew, wordCard, type WordBook } from './cards'
 import { CLIMB_COPY } from './copy'
 import { forecastPrompt, reallyPrompt, sunsetLine, sunsetPrompt, type GoatInfo } from './prompts'
+import { nervesMeter, type NervesMeter } from './nerves'
 import { ClimbRecorder } from './record'
 import { ClimbStage, type KeepInView } from './stage'
 import { sunDial, type SunDial } from './sun'
@@ -145,6 +146,12 @@ export class ClimbPlay {
   private gustSoundAt = -1e9
   private hopCount = 0
   private attemptEnded = false
+
+  // The nerves meter (courage update): at most one at a time, once per spot on a climb.
+  private nerves: NervesMeter | null = null
+  private readonly nervesShownAt = new Set<string>()
+  /** When the climb opened: the meter waits for the pitch's title card to pass first. */
+  private readonly openedAt = performance.now()
 
   // Prompts, sunset, Looks Scary, Beta Map.
   private prompt: { id: PromptId; close(): void } | null = null
@@ -290,6 +297,7 @@ export class ClimbPlay {
     for (const off of this.unsubs.splice(0)) off()
     this.prompt?.close()
     this.prompt = null
+    this.nerves?.close()
     this.map?.destroy()
     this.map = null
     ambient.stop()
@@ -328,6 +336,7 @@ export class ClimbPlay {
     // A cancelled aim (a tap, a drag back onto her) brings back the beta buttons it hid.
     on('aimCancel', () =>
       this.later(() => {
+        this.nerves?.setAiming(false)
         const s = this.session
         if (s.phase === 'ready' && !s.aim && !s.frozen && !this.prompt && !this.map && !this.sunsetShown) this.offerBeta()
       }, 0),
@@ -356,6 +365,7 @@ export class ClimbPlay {
 
   private onAimStart(bigLeap: boolean): void {
     this.hideBeta()
+    this.nerves?.setAiming(true)
     const spot = this.session.elementId
     if (bigLeap) {
       if (!this.bigLeapLineAt.has(spot)) {
@@ -377,6 +387,8 @@ export class ClimbPlay {
   private onLaunch(e: EngineEvents['launch']): void {
     this.lastLaunch = e
     this.hideBeta()
+    // Leaping is always fine: the meter (if it was up) has done its job or wasn't needed.
+    this.nerves?.close()
     this.revealedThisFall = false
     sfx.whoosh(e.power)
     if (e.bigLeap && e.towardBigLeapTarget) {
@@ -500,7 +512,52 @@ export class ClimbPlay {
         if (this.revealMoment()) return
       }
     }
+    this.maybeNerves()
     this.offerBeta()
+  }
+
+  // -------------------------------------------------------------------------------------------
+  // The nerves meter (courage update, part 1)
+
+  /** A Big Leap's take-off, or the camp before a Looks Scary moment. Never an ordinary spot. */
+  private nervesSpot(id: string): boolean {
+    const l = this.level
+    return (l.bigLeaps ?? []).some((b) => b.from === id) || l.looksScary?.forecastAt === id
+  }
+
+  /** Fill the heart at a nerves spot she is ready on, once per spot on this climb. Never blocks. */
+  private maybeNerves(): void {
+    const s = this.session
+    const spot = s.elementId
+    if (this.destroyed || this.nerves || this.map || this.prompt || s.phase !== 'ready') return
+    if (!this.nervesSpot(spot) || this.nervesShownAt.has(spot)) return
+    // Just arrived on the climb: the pitch's title card is still showing at the top.
+    const wait = 3200 - (performance.now() - this.openedAt)
+    if (wait > 0) {
+      this.later(() => this.maybeNerves(), wait)
+      return
+    }
+    this.nervesShownAt.add(spot)
+    const meter = nervesMeter({
+      onExcited: () => {
+        s.steadyAt.set(spot, 'excited')
+        sfx.chime()
+        this.say(this.pick('nervesExcited'), BETA)
+        badgeCards(this.recorder.excited(), this.cards)
+      },
+      onBreathe: () => {
+        s.steadyAt.set(spot, 'calm')
+      },
+      onBreath: (n) => {
+        if (n === 1) this.say(this.pick('nervesBreath'), BETA)
+      },
+      onClose: () => {
+        if (this.nerves === meter) this.nerves = null
+      },
+    })
+    this.nerves = meter
+    this.hud.appendChild(meter.el)
+    this.say(this.pick('nervesMeter'), NORMAL)
   }
 
   /**
@@ -727,7 +784,10 @@ export class ClimbPlay {
     if (this.scary.phase === 'revealing') this.scary.setPhase('revealed', this.stage.time)
     this.stage.clearLook()
     this.stage.setFrozen('prompt', false)
-    this.later(() => this.offerBeta(), 300)
+    this.later(() => {
+      this.maybeNerves()
+      this.offerBeta()
+    }, 300)
   }
 
   // -------------------------------------------------------------------------------------------
@@ -760,6 +820,7 @@ export class ClimbPlay {
     if (this.sunsetShown || this.destroyed) return
     this.sunsetShown = true
     this.hideBeta()
+    this.nerves?.close()
     this.bubble.hide()
     this.stage.setFrozen('sunset', true)
     this.stage.setFrozen('arrive', false)
@@ -804,6 +865,7 @@ export class ClimbPlay {
   private openMap(failed: number[][], route: number[][], attempts: number): void {
     if (this.destroyed || this.map) return
     this.bubble.hide()
+    this.nerves?.close()
     this.stage.setFrozen('map', true)
     const q = this.night ? '?night=1' : ''
     const next = this.nextPitch()

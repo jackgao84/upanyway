@@ -1,0 +1,173 @@
+/* The climb's courage-update HUD pieces: the nerves meter (nerves.ts), the windy-ledge breath and the
+   "Ask" button (play.ts). They sit beside the play area at the top left, under the camp button; only
+   their own buttons take touches, so a drag can always start anywhere else. */
+.nerves,
+.climb-hud__ask,
+.windy {
+  position: absolute;
+  top: calc(var(--shell-top) + 68px);
+  left: calc(var(--safe-left) + 12px);
+  z-index: 1;
+  pointer-events: auto;
+}
+.nerves,
+.windy {
+  width: min(256px, calc(100vw - var(--safe-left) - var(--safe-right) - 120px));
+  padding: 12px 12px 10px;
+  border-radius: var(--r-lg);
+  background: rgba(255, 252, 246, 0.95);
+  box-shadow:
+    0 3px 0 rgba(201, 165, 130, 0.85),
+    0 14px 24px -14px rgba(80, 44, 24, 0.55);
+  animation: climb-pop 0.42s var(--ease-pop);
+  transition: opacity 0.25s ease;
+}
+.nerves.is-aiming,
+.windy.is-aiming {
+  opacity: 0.35;
+  pointer-events: none;
+}
+.nerves.is-closing,
+.windy.is-closing {
+  opacity: 0;
+  pointer-events: none;
+}
+.nerves__close,
+.windy__close {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+}
+.nerves__top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 44px;
+  min-height: 48px;
+}
+.nerves__title {
+  white-space: nowrap;
+  font-weight: 800;
+  font-size: var(--fs-md);
+  color: var(--coral-deep);
+}
+.nerves__heart {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--coral);
+  animation-name: nerves-thump;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+.nerves__heart .icon {
+  position: relative;
+}
+/* The meter: a warm fill rising inside the heart (clipped to its shape by the mask below). */
+.nerves__fill {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50% 50% 46% 46%;
+  background: linear-gradient(to top, var(--coral) 0 50%, transparent 50%);
+  background-size: 100% 200%;
+  background-position: 0 0;
+  animation: nerves-fill 2.6s ease-out forwards;
+  opacity: 0.55;
+}
+.nerves.is-excited .nerves__heart {
+  color: var(--sun-deep);
+  animation: nerves-pop 0.6s var(--ease-pop) both;
+}
+.nerves.is-steady .nerves__heart {
+  color: var(--sky-deep);
+  animation: none;
+}
+.nerves__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+.nerves__actions .btn,
+.nerves__done {
+  min-height: var(--tap-min);
+  width: 100%;
+}
+.nerves__note {
+  margin: 6px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--ink-soft);
+}
+.nerves__note:empty {
+  display: none;
+}
+.nerves .breath {
+  margin-top: 6px;
+}
+@keyframes nerves-thump {
+  0%, 100% { transform: scale(1); }
+  12% { transform: scale(1.14); }
+  24% { transform: scale(0.98); }
+  36% { transform: scale(1.08); }
+}
+@keyframes nerves-fill {
+  from { background-position: 0 0; }
+  to { background-position: 0 100%; }
+}
+@keyframes nerves-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.35) rotate(-6deg); }
+  100% { transform: scale(1.1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nerves__heart { animation: none; }
+}
+/* A phone on its side: the gutter beside the rock. */
+@media (max-height: 499px) and (orientation: landscape) {
+  .nerves,
+  .windy,
+  .climb-hud__ask {
+    top: calc(var(--shell-top) + 60px);
+    width: max(200px, calc(var(--climb-gutter, 50%) - var(--safe-left) - 24px));
+    max-height: calc(100vh - var(--shell-top) - 80px);
+    overflow-y: auto;
+  }
+}
+/* Phones held upright: a narrower card in the corner, so the rock and the next ledge stay in view. */
+@media (max-width: 599px) and (min-height: 500px) {
+  .nerves,
+  .windy {
+    width: 176px;
+    padding: 8px 8px 8px;
+  }
+  .nerves__top {
+    min-height: 40px;
+    gap: 6px;
+  }
+  .nerves__heart {
+    width: 34px;
+    height: 34px;
+  }
+  .nerves__heart .icon {
+    width: 32px;
+    height: 32px;
+  }
+  .nerves__title {
+    font-size: var(--fs-sm);
+    white-space: normal;
+  }
+  .nerves__top {
+    padding-right: 40px;
+  }
+  .nerves__actions .btn {
+    font-size: var(--fs-sm);
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .nerves .breath__ring {
+    width: 72px;
+    height: 72px;
+  }
+}

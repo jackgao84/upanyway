@@ -296,6 +296,16 @@ export function recordBigLeapTried(d: SaveData): void {
   if (!d.testMode) d.stats.bigLeapsTried++
 }
 
+/** The nerves meter: she tapped "I'm excited!" (the courage update; a badge trigger, never displayed). */
+export function recordExcited(d: SaveData): void {
+  if (!d.testMode) d.stats.excited++
+}
+
+/** A breath with the circle on a windy ledge (the courage update; a badge trigger, never displayed). */
+export function recordCalmBreath(d: SaveData): void {
+  if (!d.testMode) d.stats.calmBreaths++
+}
+
 /** She accepted a hint or tapped the ghost arc. */
 export function recordBetaAsked(d: SaveData): void {
   if (!d.testMode) d.stats.betaAsked++

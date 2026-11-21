@@ -36,6 +36,8 @@ export interface RenderFrame {
   aim: Aim | null
   /** session.previewPath(aim) while aiming, else null. */
   preview: number[] | null
+  /** The nerves meter's help at this spot tints the aiming line: warm (excited) or cool (a breath). */
+  previewTone?: 'excited' | 'calm' | null
   /** session.ghostPath(solution) while the ghost beta is showing, else null. */
   ghost: number[] | null
   /**
@@ -198,7 +200,7 @@ export class Renderer {
     // While a release would cancel (finger back on her, or a tiny drag) both are hidden.
     const aim = frame.aim
     if (!beta && !(aim && aim.cancel)) {
-      if (frame.preview && frame.preview.length >= 4) drawPreview(ctx, view, frame.preview, this.palette)
+      if (frame.preview && frame.preview.length >= 4) drawPreview(ctx, view, frame.preview, this.palette, frame.previewTone ?? null)
       if (aim) drawBand(ctx, view, view.x(session.body.x), view.y(session.body.y + CLIMBER_CENTER), aim, t)
     }
     // 8. Particles and wind.

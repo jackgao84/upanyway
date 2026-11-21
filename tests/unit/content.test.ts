@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { CAMP_COPY, GATE_COPY, SETUP_COPY, fill, joinNames } from '../../src/content/copy'
+import * as COURAGE_COPY from '../../src/content/courage'
 import { GOAT_LINES, GOAT_MOMENTS, MOMENT_MOOD, SCRIPTED, type GoatLine } from '../../src/content/goatLines'
 import { GLOSSARY_WORDS, glossary } from '../../src/content/glossary'
 import { GOAT_NAMES, MOUNTAIN_NAMES } from '../../src/content/names'
@@ -50,6 +51,7 @@ function goatLines(): [string, GoatLine][] {
 }
 
 const COPY = {
+  COURAGE_COPY,
   SETUP_COPY,
   GATE_COPY,
   CAMP_COPY,

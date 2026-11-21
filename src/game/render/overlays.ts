@@ -150,11 +150,18 @@ function previewDot(x: number, y: number, i: number, total: number): void {
 }
 
 /** The dotted preview: dots get smaller and fainter along the arc. No landing marker. */
-export function drawPreview(ctx: CanvasRenderingContext2D, view: View, path: number[], palette: ZonePalette): void {
+export function drawPreview(
+  ctx: CanvasRenderingContext2D,
+  view: View,
+  path: number[],
+  palette: ZonePalette,
+  tone: 'excited' | 'calm' | null = null,
+): void {
   view.applyScreen(ctx)
   previewCtx = ctx
   previewInk = rgba(palette.ink, 0.45)
-  previewFill = palette.night ? '#fff7e0' : '#ffffff'
+  // The nerves meter's help: a warm "jump power" line, or a cool steady one after a breath.
+  previewFill = tone === 'excited' ? '#ffd76e' : tone === 'calm' ? '#c9ecff' : palette.night ? '#fff7e0' : '#ffffff'
   walkDots(view, path, 15, previewDot)
   previewCtx = null
   ctx.globalAlpha = 1

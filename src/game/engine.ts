@@ -23,7 +23,7 @@ import {
   type WorldState,
 } from './physics'
 import { Emitter, type WhipperKind } from './events'
-import { TUNING } from './tuning'
+import { COURAGE, TUNING } from './tuning'
 import { WORLD_W, type Hold, type Ledge, type Level, type LevelElement, type StepSolution } from './types'
 
 export type Phase = 'ready' | 'flying' | 'settling' | 'roped' | 'flopped' | 'sent'
@@ -105,6 +105,13 @@ export class ClimbSession {
   aim: Aim | null = null
   /** Blocking prompt open or app hidden: nothing advances. */
   frozen = false
+
+  /**
+   * Spots where she used the nerves meter on this climb ("I'm excited!" or a breath): the aiming line
+   * there shows more of the leap (COURAGE.nervesPreviewFraction) and her knees stop knocking. Only
+   * information and looks: the leap itself, and every physics step, is exactly the same.
+   */
+  readonly steadyAt = new Map<string, 'excited' | 'calm'>()
 
   readonly crumbled = new Set<string>()
   readonly revealed = new Set<string>()
@@ -251,7 +258,8 @@ export class ClimbSession {
   /** Dotted preview: the first previewFraction of the reference flight, cut at first contact. */
   previewPath(angle: number, power: number): number[] {
     const big = this.bigLeapHere() !== null
-    const fraction = big ? TUNING.bigLeapPreviewFraction : TUNING.previewFraction
+    const base = big ? TUNING.bigLeapPreviewFraction : TUNING.previewFraction
+    const fraction = this.steadyAt.has(this.elementId) ? Math.max(base, COURAGE.nervesPreviewFraction) : base
     const maxTime = fraction * referenceFlightTime(angle, power)
     const r = simulateLeap(this.level, { fromId: this.elementId, t0: this.t }, angle, power, {
       world: this.world,
@@ -777,6 +785,7 @@ export class ClimbSession {
     y: number
     frozen: boolean
     bigLeap: boolean
+    steady: boolean
   } {
     return {
       phase: this.phase,
@@ -788,6 +797,7 @@ export class ClimbSession {
       y: this.body.y,
       frozen: this.frozen,
       bigLeap: this.bigLeapHere() !== null,
+      steady: this.steadyAt.has(this.elementId),
     }
   }
 }

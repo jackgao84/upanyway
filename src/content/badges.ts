@@ -14,8 +14,24 @@ export type BadgeId =
   | 'smaller-step'
   | 'beta'
   | 'stormy-5'
+  | 'excited'
+  | 'calm-breath'
+  | 'first-question'
+  | 'festival'
 
-export type BadgeIcon = 'whipper' | 'attempts' | 'bigleap' | 'oops' | 'stillhere' | 'smaller' | 'beta' | 'stormy'
+export type BadgeIcon =
+  | 'whipper'
+  | 'attempts'
+  | 'bigleap'
+  | 'oops'
+  | 'stillhere'
+  | 'smaller'
+  | 'beta'
+  | 'stormy'
+  | 'excitedheart'
+  | 'breath'
+  | 'question'
+  | 'festival'
 
 export interface Badge {
   id: BadgeId
@@ -88,6 +104,31 @@ export const BADGES: readonly Badge[] = [
     name: 'Stormy Forecasts ×5',
     description: 'Five times, the fear forecast was stormier than the real weather.',
     icon: 'stormy',
+  },
+  // The courage update: trying only (a tap, a breath, a question, a show), never how well.
+  {
+    id: 'excited',
+    name: 'I’m Excited!',
+    description: 'Your heart thumped before a big moment, and you called it excited.',
+    icon: 'excitedheart',
+  },
+  {
+    id: 'calm-breath',
+    name: 'Breathing With the Wind',
+    description: 'On a windy ledge, you breathed in slowly and out even slower.',
+    icon: 'breath',
+  },
+  {
+    id: 'first-question',
+    name: 'First Question',
+    description: 'You asked a helper at the desk where the way goes.',
+    icon: 'question',
+  },
+  {
+    id: 'festival',
+    name: 'On Stage',
+    description: 'You tapped the beat at the Mountain Festival.',
+    icon: 'festival',
   },
 ]
 

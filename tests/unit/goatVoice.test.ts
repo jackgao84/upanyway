@@ -59,6 +59,10 @@ const BRIEF_GROUPS: GoatMoment[] = [
 ]
 const HINT_GROUPS: GoatMoment[] = BRIEF_GROUPS.filter((m) => m.startsWith('hint'))
 const ALL_MOMENTS: GoatMoment[] = [
+  // The courage update.
+  'nervesMeter',
+  'nervesExcited',
+  'nervesBreath',
   'aim',
   'aimBigLeap',
   'land',

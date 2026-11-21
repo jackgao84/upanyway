@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BADGES, badgeById } from '../../src/content/badges'
-import { recordBetaAsked, recordBigLeapTried, recordSend, recordWhipper, startRun } from '../../src/model/attempts'
+import { recordBetaAsked, recordBigLeapTried, recordCalmBreath, recordExcited, recordSend, recordWhipper, startRun } from '../../src/model/attempts'
 import { earnedBadges, evaluateBadges, stormierForecasts } from '../../src/model/badges'
 import { addBraveThing, completeBraveThing, makeSmallerPlan, markNotToday } from '../../src/model/stones'
 import type { SaveData } from '../../src/storage/schema'
@@ -12,7 +12,7 @@ function whippers(d: SaveData, n: number): void {
 }
 
 describe('badge content', () => {
-  it('is exactly the ten badges from the plan', () => {
+  it('is exactly the ten badges from the plan, then the four from the courage update', () => {
     expect(BADGES.map((b) => b.id)).toEqual([
       'first-whipper',
       'attempts-10',
@@ -24,6 +24,10 @@ describe('badge content', () => {
       'smaller-step',
       'beta',
       'stormy-5',
+      'excited',
+      'calm-breath',
+      'first-question',
+      'festival',
     ])
     expect(BADGES.map((b) => b.name)).toEqual([
       'First Whipper',
@@ -36,6 +40,10 @@ describe('badge content', () => {
       'A Smaller Step',
       'Asked for Beta',
       'Stormy Forecasts ×5',
+      'I’m Excited!',
+      'Breathing With the Wind',
+      'First Question',
+      'On Stage',
     ])
     expect(badgeById('beta')?.icon).toBe('beta')
     expect(badgeById('nope')).toBeUndefined()
@@ -47,7 +55,9 @@ describe('badge content', () => {
       const text = `${b.name} ${b.description}`.toLowerCase().replace(/[’‘]/g, "'")
       expect(bannedIn(text), b.id).toEqual([])
       expect(text).not.toMatch(/fast|quick|streak|perfect|flawless|without falling/)
-      expect(['whipper', 'attempts', 'bigleap', 'oops', 'stillhere', 'smaller', 'beta', 'stormy']).toContain(b.icon)
+      expect(['whipper', 'attempts', 'bigleap', 'oops', 'stillhere', 'smaller', 'beta', 'stormy', 'excitedheart', 'breath', 'question', 'festival']).toContain(b.icon)
+      // Trying only: never how well, how many or how fast.
+      expect(text).not.toMatch(/score|stars?\b|grade|accura|in time|on the beat|every beat|right answer/)
     }
   })
 })
@@ -158,6 +168,23 @@ describe('badge triggers', () => {
     expect(evaluateBadges(d, DAY1)).toEqual(['oops', 'still-here'])
     d.testMode = false
     expect(evaluateBadges(d, DAY1)).toEqual(['first-whipper', 'attempts-10', 'attempts-50', 'attempts-100', 'big-leap', 'beta'])
+  })
+
+  it('the courage badges: trying once is enough, and test mode writes nothing', () => {
+    const d = fresh()
+    recordExcited(d)
+    expect(evaluateBadges(d, DAY1)).toEqual(['excited'])
+    recordCalmBreath(d)
+    d.stats.questions = 1
+    d.stats.festivals = 1
+    expect(evaluateBadges(d, DAY1)).toEqual(['calm-breath', 'first-question', 'festival'])
+
+    const t = fresh()
+    t.testMode = true
+    recordExcited(t)
+    recordCalmBreath(t)
+    expect(t.stats.excited + t.stats.calmBreaths).toBe(0)
+    expect(evaluateBadges(t, DAY1)).toEqual([])
   })
 
   it('earnedBadges lists what she has, in order, with the time', () => {

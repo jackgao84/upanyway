@@ -89,7 +89,7 @@ export class ClimbStage {
   private readonly opts: StageOptions
   private readonly probe: HTMLElement
   private readonly input: AimInput
-  private readonly frame: RenderFrame = { t: 0, dt: 0, aim: null, preview: null, ghost: null, betaMap: null }
+  private readonly frame: RenderFrame = { t: 0, dt: 0, aim: null, preview: null, previewTone: null, ghost: null, betaMap: null }
   private readonly freezes = new Set<string>()
   private readonly cleanups: (() => void)[] = []
   private raf = 0
@@ -115,6 +115,7 @@ export class ClimbStage {
   private previewPower = NaN
   private previewT = NaN
   private previewFrom = ''
+  private previewSteady = false
   private preview: number[] | null = null
 
   constructor(parent: HTMLElement, opts: StageOptions) {
@@ -285,6 +286,7 @@ export class ClimbStage {
     f.dt = dt
     f.aim = this.map ? null : aim
     f.preview = aim && !aim.cancel && !this.map ? this.previewFor(aim) : null
+    f.previewTone = s.steadyAt.get(s.elementId) ?? null
     f.ghost = this.map ? null : this.ghost
     f.betaMap = this.map
     this.renderer.draw(s, this.camera, f, this.animator)
@@ -294,7 +296,15 @@ export class ClimbStage {
     const s = this.session
     // The preview bends with live wind, so on windy pitches the clock matters too.
     const t = this.level.wind?.length ? s.t : 0
-    if (aim.angle !== this.previewAngle || aim.power !== this.previewPower || t !== this.previewT || s.elementId !== this.previewFrom) {
+    const steady = s.steadyAt.has(s.elementId)
+    if (
+      aim.angle !== this.previewAngle ||
+      aim.power !== this.previewPower ||
+      t !== this.previewT ||
+      s.elementId !== this.previewFrom ||
+      steady !== this.previewSteady
+    ) {
+      this.previewSteady = steady
       this.previewAngle = aim.angle
       this.previewPower = aim.power
       this.previewT = t

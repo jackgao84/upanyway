@@ -373,7 +373,14 @@ and asking grown-ups for help. `[R]` = the owner's reject rules.
   counts; `v3to4` migration + `courageStart()`; `model/story.ts` (progress, opening rule, advice, quote);
   `model/unlocks.herPitch`. Tests: `migrationV4.test.ts` (against `tests/unit/fixtures/save-v3.json`),
   `story.test.ts`; older migration/backup tests updated for v4.
-- [ ] 1. Nerves meter  - [ ] 2. Windy ledges  - [ ] 3. Ranger station  - [ ] 4. Watchers
+- [x] **1. Nerves meter** (Decision 92). `screens/climb/nerves.ts` + `courage.css`, `ui/breathGuide.ts` + `breath.css`;
+  play.ts `maybeNerves()` (a Big Leap's `from` or a Looks Scary `forecastAt`, once per spot per climb, after
+  the pitch card and any Fear Forecast); `ClimbSession.steadyAt` → `previewPath` uses
+  `COURAGE.nervesPreviewFraction`, the line tints warm/cool (`RenderFrame.previewTone`), knees stop knocking
+  (`character.bigLeapSpot`). Badge `excited` (stats.excited). Goat groups `nervesMeter`, `nervesExcited`,
+  `nervesBreath`. REVIEW.md §4.1. Tests: engine (help lengthens only the line; the leap is identical step by
+  step), badges. E2E comes with part 7 (`e2e/courage.spec.ts`).
+- [ ] 2. Windy ledges  - [ ] 3. Ranger station  - [ ] 4. Watchers
 - [ ] 5. The goat's stage fright  - [ ] 6. The Mountain Festival  - [ ] 7. REVIEW.md + checks + report
 
 ---
@@ -1310,6 +1317,19 @@ Test mode never writes stats, poses, badges, stones or attempts.
     (hashed into every level's solution), so the levels needed no re-validation. Progress counts every send
     (`stats.sends`, day and night; test-mode climbs record nothing). The e2e `climberSave()` turns watchers
     and the moved trail off so specs about other things aren't interrupted; the courage specs turn them on.
+
+92. **Nerves meter (courage update, part 1).** "Both give the same help" without touching physics: the help is
+    information, not force — from that spot the aiming line shows `COURAGE.nervesPreviewFraction` (0.5) of the
+    reference flight instead of 0.4 (a Big Leap's 0.18), which reaches the top of an upward leap's curve and
+    never past it, and her knees stop knocking (visual only, as before). "I'm excited!" tints the line warm
+    ("Jump power!"), Breathe tints it cool; the help comes with either tap, the breath's "Steady feet." after
+    one whole breath. Never blocking (the owner's reject): no freeze, no prompt; it sits in the top-left
+    corner under the camp button (a narrower card on phones), only its buttons take touches, it fades while
+    she aims and closes when she leaps, the Beta Map or sunset opens, or she taps Close. It appears only at a
+    Big Leap's take-off or a Looks Scary forecast camp, once per spot per climb, after the pitch title card
+    (3.2 s) and any Fear Forecast. Validator untouched (the fraction is in `COURAGE`, not `TUNING`); an engine
+    test proves the leap is step-for-step identical with the help on. Test mode: the help works; the badge's
+    count isn't written.
 
 ## Known issues
 

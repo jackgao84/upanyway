@@ -32,6 +32,10 @@ const TONES: Record<BadgeId, Tone> = {
   'smaller-step': 'crumble',
   beta: 'ridge',
   'stormy-5': 'hollow',
+  excited: 'coral',
+  'calm-breath': 'cloud',
+  'first-question': 'meadow',
+  festival: 'summit',
 }
 
 const ATTEMPTS: Partial<Record<BadgeId, number>> = { 'attempts-10': 10, 'attempts-50': 50, 'attempts-100': 100 }

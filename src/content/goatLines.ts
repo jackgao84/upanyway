@@ -74,6 +74,10 @@ export type GoatMoment =
   | 'betaOffer'
   | 'smaller'
   | 'planSaved'
+  // The courage update.
+  | 'nervesMeter'
+  | 'nervesExcited'
+  | 'nervesBreath'
 
 export interface GoatLine {
   text: string
@@ -205,6 +209,9 @@ export const MOMENT_MOOD: Record<GoatMoment, GoatMood> = {
   betaOffer: 'calm',
   smaller: 'happy',
   planSaved: 'happy',
+  nervesMeter: 'wobbly',
+  nervesExcited: 'happy',
+  nervesBreath: 'calm',
 }
 
 const S = SCRIPTED
@@ -624,6 +631,33 @@ export const GOAT_LINES: Record<GoatMoment, GoatLine[]> = {
     { text: "Later is a real time. It'll be right here.", mood: 'calm' },
     { text: 'Into Plans it goes. My knees say thank you.', mood: 'giggly' },
     { text: "Whenever you're ready, so is this plan.", mood: 'calm' },
+  ],
+
+  // --- The courage update -------------------------------------------------------------------
+
+  // The nerves meter fills: she stands at a Big Leap, or the camp before a Looks Scary moment.
+  nervesMeter: [
+    { text: "Hear that? My heart's going thump-thump. Yours too?" },
+    { text: "Big moment. My tummy's doing a drumroll." },
+    { text: 'Thump, thump, thump. Is that me or you?' },
+    { text: "My heart's racing like a bunny. Big moment ahead!" },
+    { text: 'Ooh, thumpy heart. Excited or scared? Maybe both!' },
+  ],
+
+  // She tapped "I'm excited!": the thumping becomes jump power.
+  nervesExcited: [
+    { text: 'Excited! My thumping heart is jump power now!' },
+    { text: 'Ooh, excited! My ears are fizzing.' },
+    { text: 'Same thump, new name: EXCITED. Wheee!' },
+    { text: "Excited and scared, both at once. Let's go!" },
+  ],
+
+  // A whole breath with the breathing circle, at a nerves-meter spot.
+  nervesBreath: [
+    { text: 'In… and out. My knees feel steadier.' },
+    { text: 'Slow breath done. Still scared, but steadier.' },
+    { text: 'Ahh. My heart slowed down a little.' },
+    { text: 'That breath was nice. My legs are less jelly.' },
   ],
 }
 

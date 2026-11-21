@@ -336,3 +336,40 @@ describe('the engine and simulateLeap step the very same flight (wind pitches)',
     expect(straddled, 'some leaps were in the air when the gust ended').toBeGreaterThan(2)
   })
 })
+
+describe('the nerves meter’s help (courage update)', () => {
+  // p02's Big Leap: its take-off is a camp, so a session can start there.
+  const level = getLevel('p02')!
+  const big = level.bigLeaps![0]
+  const sol = solutionsFor('p02')!.steps.find((st) => st.from === big.from)!
+
+  test('shows more of the leap from that spot, and only there', () => {
+    const plain = session(level, big.from).s
+    const steady = session(level, big.from).s
+    steady.steadyAt.set(big.from, 'excited')
+    const a = plain.previewPath(sol.angle, sol.power)
+    const b = steady.previewPath(sol.angle, sol.power)
+    expect(b.length).toBeGreaterThan(a.length)
+    // The longer line is the same curve, continued.
+    expect(b.slice(0, a.length - 2)).toEqual(a.slice(0, a.length - 2))
+    expect(steady.snapshot().steady).toBe(true)
+    // Help at another spot changes nothing here.
+    const elsewhere = session(level, big.from).s
+    elsewhere.steadyAt.set('somewhere-else', 'calm')
+    expect(elsewhere.previewPath(sol.angle, sol.power)).toEqual(a)
+  })
+
+  test('the leap itself is exactly the same, step for step', () => {
+    const plain = session(level, big.from)
+    const steady = session(level, big.from)
+    steady.s.steadyAt.set(big.from, 'calm')
+    for (const { s } of [plain, steady]) s.launch(sol.angle, sol.power)
+    for (let i = 0; i < 8 * 120; i++) {
+      plain.s.fixedStep()
+      steady.s.fixedStep()
+      expect([steady.s.body.x, steady.s.body.y, steady.s.phase]).toEqual([plain.s.body.x, plain.s.body.y, plain.s.phase])
+    }
+    expect(steady.log).toEqual(plain.log)
+    expect(steady.s.elementId).toBe(big.to)
+  })
+})

@@ -28,6 +28,8 @@ export interface ClimbSnapshot {
   y: number
   frozen: boolean
   bigLeap: boolean
+  /** She used the nerves meter at this spot (a longer aiming line, steady knees). */
+  steady: boolean
 }
 
 /** What a mounted climb provides (climb screen or lesson; a locked pitch has no climb, only its card). */

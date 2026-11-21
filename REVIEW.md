@@ -5,6 +5,7 @@ Every built-in idea card she can pick and everything the goat says, in one place
 - 49 brave ideas in 5 groups
 - 22 Oops Missions
 - 286 goat lines in 45 groups
+- the courage update (section 4): 13 more goat lines and 15 lines on screen, in 1 features
 
 **This file is generated from the game’s content. Don’t edit it by hand.**
 
@@ -729,3 +730,67 @@ The top of the mountain.
 - We went all the way up, and every flop came too.
 - I was scared at every single step. Best climb ever.
 - Sky Lake was so splashy. My ears are still wet!
+
+## 4. The courage update, by feature
+
+Everything new she sees and hears in the courage update, grouped by feature: the goat’s lines (counted with the goat’s lines above) and the words on its screens. Words on screen are shown with the key they sit under in the code. A grown-up opens later parts from Grown-ups → The goat’s story.
+
+### 4.1 Nerves meter
+
+A small heart in the corner of the climb fills up at a Big Leap’s take-off and at the camp before a Looks Scary moment (never on an ordinary move). She can tap “I’m excited!” (jump power) or Breathe (the breathing circle). Both give the same help: the aiming line from that spot shows more of the leap and her knees stop knocking; the leap itself is unchanged. It never stops a leap: leaping, Close or moving on puts it away.
+
+#### On screen
+
+*When:* In the meter, and around the breathing circle (the circle also shows on windy ledges and in the goat’s fourth chapter).
+
+The meter:
+
+- Thump, thump *(title)*
+- Your heart is thumping. You can leap whenever you like. *(label)*
+- I’m excited! *(excited)*
+- Breathe *(breathe)*
+- Jump power! *(excitedDone)*
+- Steady feet. *(calmDone)*
+- Your aiming line shows more of the leap. *(helpNote)*
+- Done *(done)*
+- Close *(close)*
+
+The breathing circle:
+
+- Breathe in… *(BREATH_WORDS.in)*
+- …and out *(BREATH_WORDS.out)*
+- A breathing circle. It grows as you breathe in and shrinks as you breathe out. *(BREATH_WORDS.label)*
+
+#### The goat
+
+*When:* As the heart fills; when she taps “I’m excited!”; after her first whole breath with the circle.
+
+The heart fills:
+
+- Hear that? My heart’s going thump-thump. Yours too?
+- Big moment. My tummy’s doing a drumroll.
+- Thump, thump, thump. Is that me or you?
+- My heart’s racing like a bunny. Big moment ahead!
+- Ooh, thumpy heart. Excited or scared? Maybe both!
+
+“I’m excited!”:
+
+- Excited! My thumping heart is jump power now!
+- Ooh, excited! My ears are fizzing.
+- Same thump, new name: EXCITED. Wheee!
+- Excited and scared, both at once. Let’s go!
+
+A whole breath:
+
+- In… and out. My knees feel steadier.
+- Slow breath done. Still scared, but steadier.
+- Ahh. My heart slowed down a little.
+- That breath was nice. My legs are less jelly.
+
+#### Badge
+
+*When:* The first time she taps “I’m excited!” (not in test mode).
+
+- I’m Excited! *(badge name)*
+- Your heart thumped before a big moment, and you called it excited. *(once earned)*
+- Before a Big Leap, when your heart thumps, tap “I’m excited!”. *(before it is earned: how to earn it)*

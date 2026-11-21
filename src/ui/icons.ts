@@ -107,6 +107,14 @@ const ICONS = {
     '<path class="fs" d="M4 27h24V8.5h-8v6h-8v6.2H4z"/><path class="s" stroke-width="1.8" d="M7.2 20.7V16M7.2 16l3 1.4-3 1.4"/>',
   beta:
     '<path class="fs" d="M6.5 5.5h19a3.2 3.2 0 0 1 3.2 3.2v11a3.2 3.2 0 0 1-3.2 3.2H14l-6.2 5v-5H6.5a3.2 3.2 0 0 1-3.2-3.2v-11a3.2 3.2 0 0 1 3.2-3.2z"/><path class="d" stroke-width="2.6" d="M8.5 18c1.6-5.6 7.2-8 12.2-4.6"/><circle class="k" cx="23" cy="15.6" r="1.8"/>',
+  excitedheart:
+    '<path class="fs" d="M16 27S5.5 20.8 5.5 13.4a5.4 5.4 0 0 1 10.5-1.6 5.4 5.4 0 0 1 10.5 1.6C26.5 20.8 16 27 16 27z"/><path class="s" stroke-width="2" d="M9.6 15.6h3l1.6-3.2 2.4 6 1.8-2.8h4"/><path class="s" stroke-width="1.8" d="M26.4 4.6l-1.2 2.6M29.4 8.2l-2.6 1M22.6 3.6l.2 2.4"/>',
+  breath:
+    '<circle class="f" cx="16" cy="16" r="12.5"/><circle class="s" stroke-width="1.8" stroke-dasharray="2 3" cx="16" cy="16" r="12.5"/><circle class="fs" cx="16" cy="16" r="7"/><path class="s" stroke-width="1.8" d="M4 22.5c3-1.6 5.4-1.6 8.4 0M19.6 9.5c3-1.6 5.4-1.6 8.4 0"/>',
+  question:
+    '<path class="fs" d="M4 22.5h24v5H4z"/><path class="fs" d="M8.5 5.5h15a3 3 0 0 1 3 3v6.5a3 3 0 0 1-3 3H17l-4.5 4v-4h-4a3 3 0 0 1-3-3V8.5a3 3 0 0 1 3-3z"/><path class="s" stroke-width="2.2" d="M13.6 9.6a2.6 2.6 0 1 1 3.2 2.6c-.6.2-.8.6-.8 1.2v.4"/><circle class="k" cx="16" cy="16.2" r="1.2"/>',
+  festival:
+    '<path class="fs" d="M3.5 27.5c1-4.6 4-7 12.5-7s11.5 2.4 12.5 7z"/><path class="s" stroke-width="1.6" d="M3 5.5c4.4 2.6 8.8 3.2 13 3.2s8.6-.6 13-3.2"/><path class="k" d="M7 7.4l1.2 3 1.6-2.6zM15 8.6l1 3.1 1.8-2.9zM23 7.6l.8 3 2-2.6z" fill-opacity="0.7"/><path class="s" stroke-width="2" d="M19 19.6v-6.4l4-1v6"/><circle class="k" cx="17.8" cy="19.6" r="1.6"/><circle class="k" cx="21.8" cy="18.2" r="1.6"/>',
   stormy:
     '<circle class="fs" cx="22.6" cy="10" r="4.4"/><path class="s" stroke-width="1.8" d="M22.6 2.6v1.4M29.6 10h-1.4M27.6 5l-1 1"/><path class="fs" d="M8.2 22.4h12.4a4.4 4.4 0 0 0 .4-8.8 6.2 6.2 0 0 0-11.9 1.4 3.7 3.7 0 0 0-.9 7.4z"/><path class="s" d="M13.2 22.4l-2.2 3.6h3.6l-1.8 3.6"/>',
 } as const
@@ -127,6 +135,10 @@ export const BADGE_ICONS: Record<string, IconName> = {
   'smaller-step': 'smaller',
   beta: 'beta',
   'stormy-5': 'stormy',
+  excited: 'excitedheart',
+  'calm-breath': 'breath',
+  'first-question': 'question',
+  festival: 'festival',
 }
 
 const GOAT = `

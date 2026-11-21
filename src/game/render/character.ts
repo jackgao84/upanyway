@@ -890,7 +890,8 @@ export class CharacterAnimator {
   }
 
   private bigLeapSpot(s: ClimbSession): boolean {
-    return s.bigLeapHere() !== null
+    // Steadied with the nerves meter (excited or a breath): no more knocking knees here.
+    return s.bigLeapHere() !== null && !s.steadyAt.has(s.elementId)
   }
 
   /** The gust where she is (see gustAt). */

@@ -10,6 +10,7 @@
 import { describe, expect, it } from 'vitest'
 import { BADGES } from '../../src/content/badges'
 import { CHEER } from '../../src/content/cheer'
+import * as COURAGE_COPY from '../../src/content/courage'
 import { CAMP_COPY, GATE_COPY, RECOVERY_COPY, SETUP_COPY } from '../../src/content/copy'
 import { FALL_POSES } from '../../src/content/fallPoses'
 import { glossary } from '../../src/content/glossary'
@@ -52,6 +53,8 @@ function strings(value: unknown, path: string, out: [string, string][] = []): [s
 
 /** What the narrator says to her (screens, cards, badges, the Hall, the finale, the map). */
 const KID_NARRATOR = {
+  // The courage update: every narrator string in content/courage.ts.
+  COURAGE_COPY,
   SETUP_COPY,
   CAMP_COPY,
   CLIMB_COPY,

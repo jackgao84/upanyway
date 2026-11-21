@@ -14,6 +14,8 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { BADGES, type BadgeId } from '../../src/content/badges'
+import { BREATH_WORDS, NERVES_COPY } from '../../src/content/courage'
 import { FALL_POSES } from '../../src/content/fallPoses'
 import { GOAT_LINES, GOAT_MOMENTS, SCRIPTED, type GoatLine, type GoatMoment, type ScriptedKey } from '../../src/content/goatLines'
 import { IDEAS, IDEA_GROUPS, OOPS_INTRO } from '../../src/content/ideas'
@@ -21,6 +23,7 @@ import type { WhipperKind } from '../../src/game/events'
 import { PITCHES } from '../../src/game/levels'
 import type { LooksScaryKind } from '../../src/game/types'
 import { typeset } from '../../src/model/goatVoice'
+import { BADGE_HOW } from '../../src/screens/flops/copy'
 import { LOG_COPY, PLANS_COPY } from '../../src/screens/log/copy'
 import { ZONE_NAMES } from '../../src/screens/map/copy'
 
@@ -110,7 +113,40 @@ function scriptedRefs(key: ScriptedKey): { ref: string; text: string }[] {
   return typeof v === 'string' ? [{ ref: `SCRIPTED.${key}`, text: v }] : v.map((text, i) => ({ ref: `SCRIPTED.${key}[${i}]`, text }))
 }
 
-function layoutGoat(placed: Placed): Section[] {
+/** One feature of the courage update: its own goat lines and the words on its screens, together. */
+interface Feature {
+  title: string
+  /** What it is and when it comes up, in plain words. */
+  what: string
+  groups: Group[]
+}
+
+/** Every string in a copy object, in order, with the key it sits under (`excitedDone`, `labels.in`). */
+function copyStrings(value: unknown, key = ''): { key: string; text: string }[] {
+  if (typeof value === 'string') return [{ key, text: value }]
+  if (Array.isArray(value)) return value.flatMap((v, i) => copyStrings(v, key ? `${key}[${i}]` : `[${i}]`))
+  if (value && typeof value === 'object') {
+    return Object.entries(value).flatMap(([k, v]) => copyStrings(v, key ? `${key}.${k}` : k))
+  }
+  return []
+}
+
+/** Words on screen as bullets, each noted with where it sits. */
+function screenWords(value: unknown, prefix = ''): Bullet[] {
+  return copyStrings(value).map(({ key, text }) => ({ text, notes: [`${prefix}${key}`] }))
+}
+
+/** A badge's card: its name, what it says once earned, and how to earn it (shown before). */
+function badgeWords(id: BadgeId): Bullet[] {
+  const b = BADGES.find((x) => x.id === id) as (typeof BADGES)[number]
+  return [
+    { text: b.name, notes: ['badge name'] },
+    { text: b.description, notes: ['once earned'] },
+    { text: BADGE_HOW[id], notes: ['before it is earned: how to earn it'] },
+  ]
+}
+
+function layoutGoat(placed: Placed): { sections: Section[]; courage: Feature[] } {
   const mark = (ref: string) => placed.set(ref, (placed.get(ref) ?? 0) + 1)
 
   /**
@@ -435,7 +471,32 @@ function layoutGoat(placed: Placed): Section[] {
     ],
   }
 
-  return [firstRun, lesson, endOfSetup, climbing, looksScary, camp, skyLake]
+  // --- The courage update, by feature: the goat's lines and the words on screen together ------------
+  const goatPart = (label: string, moment: GoatMoment, where: Where): Part => ({ label, bullets: lines(moment, where) })
+  const wordsPart = (label: string, value: unknown, prefix = ''): Part => ({ label, bullets: screenWords(value, prefix) })
+
+  const nerves: Feature = {
+    title: 'Nerves meter',
+    what: 'A small heart in the corner of the climb fills up at a Big Leap’s take-off and at the camp before a Looks Scary moment (never on an ordinary move). She can tap “I’m excited!” (jump power) or Breathe (the breathing circle). Both give the same help: the aiming line from that spot shows more of the leap and her knees stop knocking; the leap itself is unchanged. It never stops a leap: leaping, Close or moving on puts it away.',
+    groups: [
+      {
+        title: 'On screen',
+        when: 'In the meter, and around the breathing circle (the circle also shows on windy ledges and in the goat’s fourth chapter).',
+        parts: [wordsPart('The meter', NERVES_COPY), wordsPart('The breathing circle', BREATH_WORDS, 'BREATH_WORDS.')],
+      },
+      {
+        title: 'The goat',
+        when: 'As the heart fills; when she taps “I’m excited!”; after her first whole breath with the circle.',
+        parts: [goatPart('The heart fills', 'nervesMeter', 'climb'), goatPart('“I’m excited!”', 'nervesExcited', 'climb'), goatPart('A whole breath', 'nervesBreath', 'climb')],
+      },
+      { title: 'Badge', when: 'The first time she taps “I’m excited!” (not in test mode).', parts: one(badgeWords('excited')) },
+    ],
+  }
+
+  return {
+    sections: [firstRun, lesson, endOfSetup, climbing, looksScary, camp, skyLake],
+    courage: [nerves],
+  }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -457,12 +518,15 @@ function bulletLine(b: Bullet): string {
 
 function buildReview(): { markdown: string; placed: Placed; goat: Section[] } {
   const placed: Placed = new Map()
-  const goat = layoutGoat(placed)
+  const { sections: goat, courage } = layoutGoat(placed)
   const braveGroups = IDEA_GROUPS.filter((g) => g.id !== 'oops').map((g) => ({ title: g.title, ideas: IDEAS.filter((i) => i.group === g.id) }))
   const oopsGroup = IDEA_GROUPS.find((g) => g.id === 'oops')
   const oops = IDEAS.filter((i) => i.group === 'oops')
   const braveCount = braveGroups.reduce((n, g) => n + g.ideas.length, 0)
   const goatCount = goat.reduce((n, s) => n + countSection(s), 0)
+  const courageAll = courage.reduce((n, f) => n + f.groups.reduce((m, g) => m + countGroup(g), 0), 0)
+  const courageGoat = [...placed.values()].reduce((n, v) => n + v, 0) - goatCount
+  const courageWords = courageAll - courageGoat
   const goatGroups = goat.reduce((n, s) => n + s.groups.length, 0)
   const idea = (i: { text: string; id: string }) => `- ${md(i.text)} <sub>\`${i.id}\`</sub>`
 
@@ -477,6 +541,7 @@ function buildReview(): { markdown: string; placed: Placed; goat: Section[] } {
     `- ${plural(braveCount, 'brave idea', 'brave ideas')} in ${braveGroups.length} groups`,
     `- ${plural(oops.length, 'Oops Mission', 'Oops Missions')}`,
     `- ${plural(goatCount, 'goat line', 'goat lines')} in ${goatGroups} groups`,
+    `- the courage update (section 4): ${courageGoat} more goat lines and ${courageWords} lines on screen, in ${courage.length} features`,
   )
   para('**This file is generated from the game’s content. Don’t edit it by hand.**')
   para(
@@ -533,9 +598,27 @@ function buildReview(): { markdown: string; placed: Placed; goat: Section[] } {
     }
   })
 
+  para('## 4. The courage update, by feature')
+  para(
+    'Everything new she sees and hears in the courage update, grouped by feature: the goat’s lines (counted with the goat’s lines above) and the words on its screens. Words on screen are shown with the key they sit under in the code. A grown-up opens later parts from Grown-ups → The goat’s story.',
+  )
+  courage.forEach((f, fi) => {
+    para(`### 4.${fi + 1} ${f.title}`)
+    para(md(f.what))
+    for (const g of f.groups) {
+      para(`#### ${g.title}`)
+      para(`*When:* ${md(g.when)}`)
+      if (g.fills) para(`*Filled in:* ${md(g.fills)}`)
+      for (const p of g.parts) {
+        if (p.label) para(`${p.label}:`)
+        para(...p.bullets.map(bulletLine))
+      }
+    }
+  })
+
   // One trailing newline.
   while (out.length && out[out.length - 1] === '') out.pop()
-  return { markdown: out.join('\n') + '\n', placed, goat }
+  return { markdown: out.join('\n') + '\n', placed, goat: [...goat, ...courage.map((f) => ({ title: f.title, groups: f.groups }))] }
 }
 
 // ---------------------------------------------------------------------------------------------

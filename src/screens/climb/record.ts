@@ -15,6 +15,8 @@ import {
   markCrumbleFound,
   recordBetaAsked,
   recordBigLeapTried,
+  recordCalmBreath,
+  recordExcited,
   recordLanding,
   recordPose,
   recordRopeCatch,
@@ -188,6 +190,26 @@ export class ClimbRecorder {
     let badges: BadgeId[] = []
     this.deps.update((d) => {
       recordBigLeapTried(d)
+      badges = evaluateBadges(d, this.deps.now())
+    })
+    return badges
+  }
+
+  /** The nerves meter: "I'm excited!" (nothing is written in test mode). */
+  excited(): BadgeId[] {
+    let badges: BadgeId[] = []
+    this.deps.update((d) => {
+      recordExcited(d)
+      badges = evaluateBadges(d, this.deps.now())
+    })
+    return badges
+  }
+
+  /** A whole breath with the circle on a windy ledge (nothing is written in test mode). */
+  calmBreath(): BadgeId[] {
+    let badges: BadgeId[] = []
+    this.deps.update((d) => {
+      recordCalmBreath(d)
       badges = evaluateBadges(d, this.deps.now())
     })
     return badges

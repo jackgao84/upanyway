@@ -40,6 +40,14 @@ function triggered(d: SaveData, id: BadgeId): boolean {
       return d.stats.betaAsked >= 1
     case 'stormy-5':
       return stormierForecasts(d) >= 5
+    case 'excited':
+      return d.stats.excited >= 1
+    case 'calm-breath':
+      return d.stats.calmBreaths >= 1
+    case 'first-question':
+      return d.stats.questions >= 1
+    case 'festival':
+      return d.stats.festivals >= 1
   }
 }
 
