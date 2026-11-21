@@ -89,11 +89,18 @@ wait ten seconds on camp, and try again.
 
 ## 4. Updates
 
-When you push a change to `main`, the workflow publishes it in about two minutes. On the iPad, the
-app downloads the new version quietly the next time it is opened while online, and switches to it
-the next time it starts or she goes back to camp (never in the middle of a climb). So: open the app,
-wait a moment, close it, open it again. Grown-ups → **Backup and data** also shows **Update ready →
-Restart now** when a new version is waiting. Nothing she has saved is lost by an update.
+When you push a change to `main`, the workflow publishes it in about two minutes. On the iPad there
+is nothing to delete or re-add: whenever the Home Screen app is opened or comes back to the front
+while online, it checks for a new version and downloads it quietly. When it is ready, camp shows a
+small **New climbs have arrived!** button; a tap restarts the app into the new version in a second.
+It never restarts by itself in the middle of a climb. If the app was fully closed, the next launch
+may simply open the new version straight away. Grown-ups → **Backup and data** also shows **Update
+ready → Restart now** while one is waiting.
+
+To see which version the iPad is running, open **Grown-ups**: the bottom of that page says, for
+example, "Version 1.1.0 · build c65c177 · 2026-11-21". The build is the first seven characters of the
+commit on GitHub, so you can match it to the latest deploy. Nothing she has saved is lost by an
+update: her game lives in the app's own storage, and an update only replaces the app's files.
 
 ## 5. Backups
 

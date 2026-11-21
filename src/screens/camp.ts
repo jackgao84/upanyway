@@ -16,7 +16,7 @@
 import './camp.css'
 import { goatAvatar, markWordSeen, now, save, update } from '../app/context'
 import type { Screen } from '../app/router'
-import { applyUpdateIfSafe, onUpdateReady } from '../app/sw-register'
+import { applyUpdateIfSafe, onUpdateReady, updateReady } from '../app/sw-register'
 import { CAMP_COPY } from '../content/copy'
 import { dayKey } from '../model/clock'
 import { goatVoice, scriptedLine, type SpokenLine } from '../model/goatVoice'
@@ -25,7 +25,7 @@ import { isSunset } from '../model/climbTime'
 import { isGoatOut } from '../model/unlocks'
 import { newlyUnlockedSince, unlockedDecorations, unlockedItems } from '../model/unlockables'
 import type { SaveData } from '../storage/schema'
-import { button, screenLayout, tile, toast, type ToastHandle } from '../ui/components'
+import { button, screenLayout, setDisabled, tile, toast, type ToastHandle } from '../ui/components'
 import { h } from '../ui/dom'
 import { goatBubble } from '../ui/goatBubble'
 import { wordCard, type WordBook } from './climb/cards'
@@ -42,6 +42,8 @@ export const CAMP_SCREEN_COPY = {
   seeCairn: 'See the cairn',
   newAtCamp: (names: string[]) =>
     names.length === 1 ? `Something new came with it: ${names[0]}.` : `New things came with them: ${names.join(', ')}.`,
+  /** A new version of the app is waiting (Decision 90): a tap switches to it (a quick reload). */
+  update: 'New climbs have arrived!',
 } as const
 
 /** Each visit to camp is one camp arrival: the goat says at most one moral line per arrival. */
@@ -66,9 +68,21 @@ export function campDecorations(d: SaveData): Map<string, string | null> {
 }
 
 export const campScreen: Screen = (root, ctx) => {
-  // A safe moment for a waiting app update: the page reloads once into the new version.
-  applyUpdateIfSafe()
-  const offUpdate = onUpdateReady(() => applyUpdateIfSafe())
+  // A new version waiting (found on launch, back in the foreground or online): a small button she
+  // taps when she likes; the page then reloads once into it. Never applied without the tap here.
+  const updateButton = button(CAMP_SCREEN_COPY.update, {
+    icon: 'download',
+    variant: 'secondary',
+    class: 'camp__update-btn',
+    onClick: () => {
+      if (applyUpdateIfSafe()) setDisabled(updateButton, true)
+      else updateRow.hidden = !updateReady()
+    },
+  })
+  const updateRow = h('div', { class: 'camp__update', hidden: !updateReady() }, updateButton)
+  const offUpdate = onUpdateReady(() => {
+    updateRow.hidden = false
+  })
 
   // Stones that waited (over a day's cap) go on now if today has room.
   let placed: string[] = []
@@ -176,6 +190,7 @@ export const campScreen: Screen = (root, ctx) => {
           h(
             'div',
             { class: 'camp__right' },
+            updateRow,
             tiles,
             h('div', { class: 'camp__grownups' }, button(c.grownups, { variant: 'ghost', icon: 'grownups', onClick: go('/parent') })),
           ),

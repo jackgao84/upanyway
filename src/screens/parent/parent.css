@@ -303,6 +303,16 @@
   font-weight: 700;
   text-align: center;
 }
+.pp-home__version {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  text-align: center;
+  user-select: text;
+  -webkit-user-select: text;
+}
 .pp-test-note {
   align-items: flex-start;
 }

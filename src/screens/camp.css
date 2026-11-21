@@ -42,6 +42,18 @@
   grid-column: 1 / -1;
   justify-content: center;
 }
+.camp__update {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+.camp__update[hidden] {
+  display: none;
+}
+.camp__update-btn {
+  min-height: 48px;
+  font-size: var(--fs-md);
+}
 .camp__grownups {
   display: flex;
   justify-content: center;

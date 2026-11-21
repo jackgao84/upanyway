@@ -59,6 +59,14 @@
     now says exactly what is missing with a big Go to my cairn and two brave ideas. Checked: typecheck clean;
     check:stubs clean; vitest 594/594 in 44 files; Playwright (unlock, first-run, send-pitch1, camp-screens;
     all three projects) 33 passed. The whole suite runs with the update fix below.
+  - [x] **Updates reach the Home Screen app** (Decision 90). Checks for a new version on launch, back in the
+    foreground and back online; a waiting update shows "New climbs have arrived!" at camp and switches over
+    only on her tap (never mid-climb, never by itself at camp); parent mode's home shows the version
+    (1.1.0 · build · date). Saves untouched; only older `upanyway:` caches deleted. New `e2e/update.spec.ts`
+    (a real update against its own server) and `tests/unit/update.test.ts`. Checked at the end of both fixes:
+    typecheck clean; check:stubs clean; validate 21 + 17 passed; vitest 599/599 in 45 files; review 5/5,
+    REVIEW.md unchanged; Playwright (the whole suite, PW_WORKERS=2, all three projects) 97 passed + 2 skipped
+    (the phone-only sideways-keyboard test on the two iPad projects), zero console errors.
 - **Final verification (Stage 7):**
   - `npm run typecheck` — clean (both configs).
   - `npm run check:stubs` — clean (no unfinished-work markers, skipped tests or empty content lists).
@@ -857,6 +865,8 @@ Test mode never writes stats, poses, badges, stones or attempts.
 11. **Service worker without automatic skipWaiting.** An update installs in the background; a waiting
     worker is activated (skip-waiting + one reload) only at boot or while at camp, never mid-climb. Only
     `upanyway:` caches are ever deleted. DEPLOY.md explains how to force an update on the iPad.
+    (Decision 90: updates are also looked for on launch and back in the foreground, and camp switches over
+    only when she taps "New climbs have arrived!".)
 12. **The brief stays in `.brief/` (gitignored)**; this file carries the de-personalised checklist. No
     `author` in package.json; LICENSE holder "Up Anyway contributors"; fixtures use generic names.
 13. ~~**Forgot PIN = 3 s press-and-hold + a 2-digit × 2-digit product written in words.** A deterrent beyond
@@ -1203,6 +1213,24 @@ Test mode never writes stats, poses, badges, stones or attempts.
     map button asks "What opens Pitch N?"; the Beta Map says "1 more stone opens Pitch 3."; the cairn always has
     Log a brave thing (it had one only while empty); `#/log?idea=<id>` starts the log with that idea chosen.
     The rule itself is unchanged.
+90. **Updates reach the Home Screen app (owner follow-up after Stage 7; amends 11).** The Home Screen app is
+    often resumed from the background without loading a page, so the browser's own update check (on
+    navigation) can be missed for days. `sw-register.ts` now calls `registration.update()` on launch, on
+    `visibilitychange` to visible, on `pageshow` and on `online` — one check at a time, ignored offline. A
+    new version installs in the background and waits. Camp no longer switches over on arrival: it shows a
+    small "New climbs have arrived!" button (`.camp__update`) whenever an update is waiting, and the tap
+    switches over (`applyUpdateIfSafe` → skipWaiting → one reload). Boot still switches to an update that
+    was already waiting, except when the app opens straight into a climb, the finale or the lesson
+    (`busyRoute`); `applyUpdateIfSafe` refuses on those routes too, and a page that didn't ask for the switch
+    (another tab mid-climb) never reloads. A fully closed app may simply open the new version on its next
+    launch (the browser activates a waiting worker with no pages open). Saves are untouched (localStorage;
+    migrations as before); the new worker deletes only older `upanyway:` caches. Parent mode's home shows
+    "Version 1.1.0 · build <commit> · <date>" (`app/version.ts`; vite.config.ts defines
+    `import.meta.env.APP_VERSION/APP_BUILD/APP_BUILT` from package.json, GITHUB_SHA or the local commit,
+    and the UTC build date). `e2e/update.spec.ts` runs a real update against its own server (GitHub Pages'
+    max-age=600): back in the foreground → the button, nothing reloads by itself, a second tab mid-climb is
+    never reloaded, the tap switches over with only the old `upanyway:` cache gone, the other app's caches
+    and keys kept and her save unchanged; and on launch. Each check fails with its piece knocked out.
 
 ## Known issues
 

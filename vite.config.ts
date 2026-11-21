@@ -1,4 +1,5 @@
 import { defineConfig, type Plugin, type ResolvedConfig } from 'vite'
+import { execSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
@@ -11,6 +12,23 @@ import { CACHE_PREFIX, PREFIX, SW_SKIP_WAITING } from './src/storage/keys'
 function base(): string {
   const raw = (process.env.VITE_BASE || '/upanyway/').trim()
   return ('/' + raw + '/').replace(/\/{2,}/g, '/')
+}
+
+/**
+ * What parent mode shows as the app's version: package.json's version, the commit it was built from
+ * (GITHUB_SHA on the deploy workflow, else the local checkout) and the build date (UTC).
+ */
+function appVersion(): { version: string; build: string; built: string } {
+  const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }
+  let build = (process.env.GITHUB_SHA ?? '').slice(0, 7)
+  if (!build) {
+    try {
+      build = execSync('git rev-parse --short=7 HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()
+    } catch {
+      build = 'local'
+    }
+  }
+  return { version: pkg.version, build, built: new Date().toISOString().slice(0, 10) }
 }
 
 function walk(dir: string): string[] {
@@ -92,8 +110,15 @@ function serviceWorker(): Plugin {
   }
 }
 
+const VERSION = appVersion()
+
 export default defineConfig({
   base: base(),
+  define: {
+    'import.meta.env.APP_VERSION': JSON.stringify(VERSION.version),
+    'import.meta.env.APP_BUILD': JSON.stringify(VERSION.build),
+    'import.meta.env.APP_BUILT': JSON.stringify(VERSION.built),
+  },
   plugins: [serviceWorker()],
   build: {
     target: 'safari15',

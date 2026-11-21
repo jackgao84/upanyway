@@ -9,6 +9,7 @@
  */
 import { save } from '../../app/context'
 import type { Screen, ScreenContext } from '../../app/router'
+import { versionLine } from '../../app/version'
 import { hasRecoveryCode } from '../../model/recovery'
 import { unopenedLetters } from '../../model/stones'
 import { button, card, modal, toast, type Tone } from '../../ui/components'
@@ -151,6 +152,7 @@ export const homeScreen: Screen = (root, ctx) => {
       footer: [
         button(c.backToCamp, { icon: 'tent', size: 'big', variant: 'secondary', onClick: leave }),
         h('p', { class: 'pp-home__lock' }, c.lockNote),
+        h('p', { class: 'pp-home__version' }, versionLine()),
       ],
     }),
   )
