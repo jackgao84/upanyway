@@ -396,7 +396,16 @@ and asking grown-ups for help. `[R]` = the owner's reject rules.
   the camp under an unread stretch, goat `mistAhead`; climb.ts shows the Trail closed card (debug
   `pendingPrompt` 'moved'). Camp tile "Camp desk"; the Trail Map's footer "Ranger station". Badge
   `first-question`. REVIEW.md §4.3. Tests: `helpers.test.ts`.
-- [ ] 4. Watchers
+- [x] **4. Watchers + Guessed vs really** (Decision 95). `content/watchers.ts` (a crowd per zone; kinds,
+  what each can do, `DOING_GROUP`), `model/watchers.ts` (`hasWatchers`, `watchersOn` placement clear of the
+  route, guess, `recordWatchedSend`, tally; test-mode memory), `game/art/critters.ts` (marmot, bird, pika),
+  `game/render/watchers.ts` (`WatchersLayer` in the 'behind' slot, `drawWatcherFigure`, seeded climber
+  looks), `screens/climb/watchers.ts` (`guessPrompt`, `watchersReveal`); play.ts asks the guess on the first
+  ready with no guess (prompt 'guess'), the goat's `watchersFall` on the first fall, the reveal before the
+  Beta Map (prompt 'watchers'). Weather Station: "Guessed vs really". REVIEW.md §4.4. Tests:
+  `watchers.test.ts`. A new game's moved trail is now Pitch 3's (watchers start on Pitch 2: one new thing at a
+  time); the migration nudges the moved trail one pitch up if it would land on the watchers' first pitch.
+  E2E: `answerPrompt` answers 'guess'; send-pitch1 answers it on Pitch 2; testmode counts every badge.
 - [ ] 5. The goat's stage fright  - [ ] 6. The Mountain Festival  - [ ] 7. REVIEW.md + checks + report
 
 ---
@@ -1375,6 +1384,24 @@ Test mode never writes stats, poses, badges, stones or attempts.
     a fallen tree, the new way round by the waterfall, and a sketch. No progress is lost or reset. Test mode
     never blocks and writes nothing: what she asks there is remembered for the visit only. Camp, not climbing:
     no climbing time is used.
+
+95. **Watchers (courage update, part 4).** Never a laugh, a point or a frown (the owner's reject): watchers
+    only ever do one of three things, the whole climb long, and the reveal just shows it: their own climb
+    (a climber on a rope, inching up the wall, facing the rock, looking nervous), not looking (munching,
+    napping, preening, reading a map, turned away), or cheering (arms or wings up; after her fall the
+    cheering ones cheer harder, nobody else notices). The art has no laughing face for them at all (animals'
+    mouths are a line, a seed or a small "o"; climbers use the happy, nervous faces). Each zone has its own
+    crowd (4, the summit 5), each with at least one of each; their little ledges sit at the walls, placed
+    clear of the route's ledges and holds near that wall, behind the rock (decoration: physics never sees
+    them). *Which pitches:* "watchers start on the next pitch she opens" = `watchers.from` (the next pitch to
+    open when the update loaded), then every second pitch, so "some pitches"; by day only; test mode: all.
+    *The guess:* a blocking card on her first ready moment of a climb with watchers and no guess on record
+    ("If you fall, how many will laugh?", 0 to how many are out). It waits in the save for that pitch's send.
+    *After:* at the send, the guess goes into `watchers.tally` and a card shows each watcher's picture and
+    what it was doing, "Guessed 3. Really 0." (the Fear Forecast's own pattern) and the plain counts, then
+    the Beta Map. A run started before the watchers came has no guess: the card says "Nobody laughed." and
+    nothing is tallied. *Weather Station:* "Guessed vs really", one row per pitch (newest first), totals;
+    no score, nothing about right or wrong. Test mode: everything plays; nothing is written.
 
 ## Known issues
 

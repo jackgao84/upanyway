@@ -218,10 +218,15 @@ export function courageStart(save: SaveData, now: Date): Pick<SaveData, 'story' 
   // Her real trail, whatever test mode would show.
   const view = save.testMode ? { ...save, testMode: false } : save
   const here = herPitch(view)
+  const watchFrom = nextLockedPitch(view) ?? 'p01'
+  // The moved trail is where she is; never Pitch 1 (a new game climbs it straight after the first run)
+  // and, when that is where the watchers start, the pitch after it (one new thing at a time).
+  let moved: LevelId = here === 'p01' ? 'p02' : here
+  if (moved === watchFrom) moved = PITCH_IDS[Math.min(PITCH_IDS.length - 1, PITCH_IDS.indexOf(moved as (typeof PITCH_IDS)[number]) + 1)]
   return {
     story: defaultStory(now, totalStones(view), view.stats.sends),
-    watchers: { from: nextLockedPitch(view) ?? 'p01', guesses: {}, tally: [] },
-    helpers: { read: [], closedTrail: here === 'p01' ? 'p02' : here, trailAsked: null },
+    watchers: { from: watchFrom, guesses: {}, tally: [] },
+    helpers: { read: [], closedTrail: moved, trailAsked: null },
   }
 }
 

@@ -5,7 +5,7 @@ Every built-in idea card she can pick and everything the goat says, in one place
 - 49 brave ideas in 5 groups
 - 22 Oops Missions
 - 286 goat lines in 45 groups
-- the courage update (section 4): 30 more goat lines and 114 lines on screen, in 3 features
+- the courage update (section 4): 42 more goat lines and 170 lines on screen, in 4 features
 
 **This file is generated from the game’s content. Don’t edit it by hand.**
 
@@ -1013,3 +1013,119 @@ After asking:
 - First Question *(badge name)*
 - You asked a helper at the desk where the way goes. *(once earned)*
 - When you can’t see the way, ask at the ranger station or the camp desk. *(before it is earned: how to earn it)*
+
+### 4.4 Watchers
+
+On some pitches (from the next pitch to open when the update first loaded, then every second pitch; by day only), climbers and animals sit on little ledges at the walls. Before the pitch she guesses how many will laugh if she falls. None ever do: each is on their own climb, not looking, or cheering, and that is what they do the whole time (the cheering ones cheer a bit harder after she falls). After the send, a card shows what each was really doing, then the Beta Map. The Weather Station keeps a Guessed vs really tally. Nobody laughs, points or frowns, ever.
+
+#### On screen
+
+*When:* The guess card before the pitch, the reveal card after the send, and the Weather Station’s tally.
+
+*Filled in:* {n} is a number (her guess, a count, or a pitch).
+
+The cards and the tally:
+
+- Watchers! *(title)*
+- Climbers and animals are on the ledges nearby. If you fall, how many will laugh? *(intro)*
+- How many will laugh? *(guessLabel)*
+- Let’s climb *(go)*
+- What were they really doing? *(revealTitle)*
+- Guessed {n}. Really 0. *(compare)*
+- Nobody laughed. *(nobody)*
+- {n} on their own climbs *(own)*
+- 1 on their own climb *(ownOne)*
+- {n} not looking *(away)*
+- 1 not looking *(awayOne)*
+- {n} cheering for you *(cheer)*
+- 1 cheering for you *(cheerOne)*
+- Keep going *(keepGoing)*
+- Busy with their own climb *(doing.climbing)*
+- Reading a trail map. Not looking. *(doing.map)*
+- Munching a seed. Not looking. *(doing.munching)*
+- Fluffing its feathers. Not looking. *(doing.preening)*
+- Having a nap. Not looking. *(doing.napping)*
+- Cheering for you! *(doing.cheering)*
+- A climber *(kind.climber)*
+- A marmot *(kind.marmot)*
+- A bird *(kind.bird)*
+- A pika *(kind.pika)*
+- Guessed vs really *(tallyTitle)*
+- How many you guessed would laugh if you fell, and how many really did. *(tallyCaption)*
+- Climb a pitch with watchers out, and your guesses show up here. *(tallyEmpty)*
+- Pitch {n} *(tallyPitch)*
+- Guessed {n} *(tallyGuessed)*
+- Really 0 *(tallyReally)*
+- Guessed, all together: {n}. Really, all together: 0. *(tallyTotals)*
+
+#### Who is out, by zone
+
+*When:* The same crowd each visit to a zone’s watcher pitches; what each is doing, as the reveal says it.
+
+Meadow Slopes:
+
+- Busy with their own climb *(a climber, left wall)*
+- Munching a seed. Not looking. *(a marmot, right wall)*
+- Cheering for you! *(a bird, left wall)*
+- Reading a trail map. Not looking. *(a climber, right wall)*
+
+Firefly Hollow:
+
+- Busy with their own climb *(a climber, right wall)*
+- Having a nap. Not looking. *(a pika, left wall)*
+- Cheering for you! *(a climber, left wall)*
+- Munching a seed. Not looking. *(a marmot, right wall)*
+
+Crumble Cliffs:
+
+- Busy with their own climb *(a climber, left wall)*
+- Munching a seed. Not looking. *(a pika, right wall)*
+- Cheering for you! *(a marmot, right wall)*
+- Fluffing its feathers. Not looking. *(a bird, left wall)*
+
+Gusty Ridge:
+
+- Busy with their own climb *(a climber, right wall)*
+- Fluffing its feathers. Not looking. *(a bird, left wall)*
+- Cheering for you! *(a climber, left wall)*
+- Having a nap. Not looking. *(a marmot, right wall)*
+
+Cloud Steps:
+
+- Munching a seed. Not looking. *(a marmot, left wall)*
+- Busy with their own climb *(a climber, right wall)*
+- Cheering for you! *(a bird, right wall)*
+- Having a nap. Not looking. *(a pika, left wall)*
+
+The Summit:
+
+- Busy with their own climb *(a climber, left wall)*
+- Cheering for you! *(a climber, right wall)*
+- Munching a seed. Not looking. *(a marmot, left wall)*
+- Fluffing its feathers. Not looking. *(a bird, right wall)*
+- Having a nap. Not looking. *(a pika, left wall)*
+
+#### The goat
+
+*When:* On the guess card; on the reveal card; at her first fall on a climb with watchers out.
+
+Before:
+
+- Eek. Climbers and animals over there. An audience!
+- They’re all on their ledges. Will they watch us?
+- So many eyes nearby. My ears are hot.
+- Watchers! My knees noticed them first.
+
+After:
+
+- Huh. They were busy with their own things!
+- Nobody laughed. Not one. My ears can cool down.
+- They had their own stuff going on. Who knew?
+- Some cheered! The rest didn’t even look.
+
+A fall with watchers out:
+
+- Oof! I peeked at the watchers. Nobody’s laughing.
+- Wheee! Over there, they’re still busy with their own stuff.
+- Rope caught us. I checked: no laughing anywhere. *(only when the rope catches her)*
+- A whipper with an audience! Still no laughing. Phew.

@@ -46,6 +46,9 @@ import { ASK_COPY } from '../../content/courage'
 import { HELPERS } from '../../content/helpers'
 import { windyLedgesOf } from '../../content/windyLedges'
 import { MistLayer } from '../../game/render/mist'
+import { WatchersLayer } from '../../game/render/watchers'
+import { guessFor, hasWatchers, recordWatchedSend, setGuess, watchersOn, type Watcher } from '../../model/watchers'
+import { guessPrompt, watchersReveal } from './watchers'
 import { isSectionRead, sectionsOn, unreadSectionAbove } from '../../model/helpers'
 import { WindyLedges } from '../../game/render/windy'
 import type { Camera } from '../../game/camera'
@@ -55,7 +58,7 @@ import { ClimbRecorder } from './record'
 import { ClimbStage, type KeepInView } from './stage'
 import { sunDial, type SunDial } from './sun'
 
-export type PromptId = 'forecast' | 'really' | 'reveal' | 'betamap' | 'sunset'
+export type PromptId = 'forecast' | 'really' | 'reveal' | 'betamap' | 'sunset' | 'guess' | 'watchers'
 
 export interface PlayOptions {
   level: Level
@@ -158,6 +161,14 @@ export class ClimbPlay {
   // The nerves meter (courage update): at most one at a time, once per spot on a climb.
   private nerves: NervesMeter | null = null
   private readonly nervesShownAt = new Set<string>()
+  // Watchers (courage update): out on this pitch? Her guess is asked once, the reveal after the send.
+  private readonly watchers: Watcher[]
+  private readonly watchersLayer: WatchersLayer | null = null
+  private guessAsked = false
+  private watchersFallSaid = false
+  /** Her guess for this send, read (and cleared) when the pitch is sent. */
+  private sentGuess: number | null = null
+
   // Misty stretches (courage update): the mist itself, and the Ask button at the camp under one.
   private readonly mist: MistLayer
   private askBtn: HTMLButtonElement | null = null
@@ -263,6 +274,14 @@ export class ClimbPlay {
       this.addLayer('fog', (ctx, camera, t) => this.scary.drawOnFog(ctx, camera, t))
       this.addLayer('front', (ctx, camera, t) => this.scary.drawFront(ctx, camera, t))
       if (this.scary.kind === 'bridge') this.stage.renderer.setBridgeGaps(() => this.scary.bridgeGaps())
+    }
+
+    // Watchers on their little ledges, behind the route (some pitches, by day).
+    this.watchers = hasWatchers(d, this.levelId, this.night) ? watchersOn(this.levelId) : []
+    if (this.watchers.length) {
+      const layer = new WatchersLayer(this.watchers)
+      this.watchersLayer = layer
+      this.addLayer('behind', (ctx, camera, t) => layer.draw(ctx, camera, t))
     }
 
     // Misty stretches she hasn't asked about: the rock above that camp hides in the mist.
@@ -487,12 +506,17 @@ export class ClimbPlay {
     if (isNew(this.words, 'whipper')) this.cards.push(() => wordCard(this.words, 'whipper'))
     else if (isNew(this.words, 'chalk')) this.cards.push(() => wordCard(this.words, 'chalk'))
 
+    this.watchersLayer?.fell(this.stage.time)
     if (this.revealedThisFall) return // "Spotted a hold on the way down!" says it all
     const whipper = e.kind
     const big = this.lastLaunch?.bigLeap && this.lastLaunch.towardBigLeapTarget && e.launch !== null
     if (e.kind === 'rope' && !save().flags.ropeExplained && !save().testMode) {
       this.recorder.ropeExplained()
       this.say(scriptedLine('ropeFirst'), STORY, 6000)
+    } else if (this.watchers.length && !this.watchersFallSaid) {
+      // The first fall with watchers out: the goat peeks at them. Nobody's laughing.
+      this.watchersFallSaid = true
+      this.say(this.pick('watchersFall', {}, { whipper }), NORMAL)
     } else if (big) {
       this.say(this.pick('bigLeapMissed', {}, { whipper }), NORMAL)
     } else if (facts.fallsAtSpot >= 2 && facts.fallsAtSpot % 2 === 0) {
@@ -523,6 +547,12 @@ export class ClimbPlay {
 
   private onSend(): void {
     const facts = this.recorder.send()
+    if (this.watchers.length) {
+      // Her guess goes in the Weather Station's tally (test mode: nothing written).
+      update((d) => {
+        this.sentGuess = recordWatchedSend(d, this.levelId, now()).guess
+      })
+    }
     const attempts = facts.send.attempts
     this.hideBeta()
     sfx.chime()
@@ -532,7 +562,7 @@ export class ClimbPlay {
     // doesn't repeat it).
     introduceWord(this.words, 'send', this.cards)
     this.later(() => badgeCards(facts.badges, this.cards), 1800)
-    this.later(() => this.openMap(facts.send.failedArcs, facts.send.routeArcs, attempts), 1600)
+    this.later(() => this.afterSend(facts.send.failedArcs, facts.send.routeArcs, attempts), 1600)
   }
 
   // -------------------------------------------------------------------------------------------
@@ -549,6 +579,12 @@ export class ClimbPlay {
       return
     }
     this.attemptEnded = false
+    // Watchers out and no guess yet: "If you fall, how many will laugh?" before the climb goes on.
+    if (this.watchers.length && !this.guessAsked && guessFor(save(), this.levelId) === null && !onCrumbly) {
+      this.guessAsked = true
+      this.askGuess()
+      return
+    }
     const ls = this.level.looksScary
     if (ls && !onCrumbly) {
       if (here.id === ls.forecastAt && !this.forecastDone) {
@@ -563,6 +599,41 @@ export class ClimbPlay {
     this.maybeWindy()
     this.maybeAsk()
     this.offerBeta()
+  }
+
+  // -------------------------------------------------------------------------------------------
+  // Watchers (courage update, part 4)
+
+  private askGuess(): void {
+    this.hideBeta()
+    this.prompt = { id: 'guess', close: () => undefined }
+    this.stage.setFrozen('prompt', true)
+    const line = this.pick('watchersBefore')
+    sfx.bleat('nervous')
+    const p = guessPrompt(this.goat, line, this.watchers.length, (n) => {
+      update((d) => setGuess(d, this.levelId, n))
+      this.endPrompt()
+    })
+    if (this.prompt) this.prompt.close = p.close
+  }
+
+  /** After the send: the watchers' reveal (when they were out), then the Beta Map. */
+  private afterSend(failed: number[][], route: number[][], attempts: number): void {
+    if (this.destroyed || this.map) return
+    if (!this.watchers.length) {
+      this.openMap(failed, route, attempts)
+      return
+    }
+    this.bubble.hide()
+    this.stage.setFrozen('prompt', true)
+    this.prompt = { id: 'watchers', close: () => undefined }
+    const p = watchersReveal(this.goat, this.pick('watchersAfter'), this.watchers, this.sentGuess, () => {
+      if (this.destroyed) return
+      this.prompt = null
+      this.stage.setFrozen('prompt', false)
+      this.openMap(failed, route, attempts)
+    })
+    if (this.prompt) this.prompt.close = p.close
   }
 
   // -------------------------------------------------------------------------------------------

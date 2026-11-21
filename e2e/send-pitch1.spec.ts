@@ -5,6 +5,7 @@
  * introduces, the save, and Next pitch. A second climb takes a fall on the way, so the map counts 2.
  */
 import {
+  answerPrompt,
   checkScreen,
   climbState,
   completeFirstRun,
@@ -76,8 +77,13 @@ test('sends Pitch 1 by replaying its saved solution as touch drags', async ({ pa
   await tap(next)
   await expectRoute(page, '/climb/p02')
   await expect.poll(() => page.evaluate(() => window.__upanyway?.climb.levelId() ?? null)).toBe('p02')
+  // A new game's watchers start on Pitch 2 (courage update): the guess first, then she climbs.
+  expect(await waitClimbPause(page)).toBe('prompt')
+  expect(await pendingPrompt(page)).toBe('guess')
+  await answerPrompt(page, { guess: 2 })
   expect(await waitClimbPause(page)).toBe('ready')
   expect((await climbState(page))?.elementId).toBe('c0')
+  expect((await readSave(page)).watchers.guesses).toEqual({ p02: 2 })
   await expect(betaMap(page)).toHaveCount(0)
 })
 

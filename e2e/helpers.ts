@@ -474,6 +474,8 @@ export interface PromptAnswers {
   forecast?: number
   /** "How scary was it really?" (default 2). */
   really?: number
+  /** Watchers: "If you fall, how many will laugh?" (default 1). */
+  guess?: number
 }
 
 /**
@@ -490,6 +492,12 @@ export async function answerPrompt(page: Page, answers: PromptAnswers = {}, fore
   if (id === 'reveal') {
     // The sparkle and the goat's line come first; then "How scary was it really?".
     await expect.poll(() => pendingPrompt(page), { message: 'the reveal moves on', timeout: 10_000 }).not.toBe('reveal')
+    return id
+  }
+  if (id === 'guess') {
+    // The watchers' card (courage update): one tap on a number.
+    await tap(page.locator('.climb-prompt--watch .watch-guess__n', { hasText: new RegExp(`^${answers.guess ?? 1}$`) }))
+    await expect.poll(() => pendingPrompt(page), { message: 'the guess card closes' }).not.toBe('guess')
     return id
   }
   if (id !== 'forecast' && id !== 'really') return id
@@ -535,7 +543,7 @@ async function readyToLeap(page: Page, answers: PromptAnswers, label: string, lo
     const pause = await waitClimbPause(page)
     if (pause === 'ready') return (await climbState(page)) as ClimbSnapshot
     const id = await pendingPrompt(page)
-    if (pause === 'sent' || (id !== 'forecast' && id !== 'reveal' && id !== 'really')) {
+    if (pause === 'sent' || (id !== 'forecast' && id !== 'reveal' && id !== 'really' && id !== 'guess')) {
       throw new Error(`${label}: expected to stand ready, but the climb is ${pause === 'sent' ? 'sent' : `showing "${id}"`}`)
     }
     const answered = await answerPrompt(page, answers, log.forecastGiven)

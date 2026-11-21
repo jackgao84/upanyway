@@ -7,6 +7,7 @@
  * test mode, climbs and gear included.
  */
 import type { Page } from '@playwright/test'
+import { BADGES } from '../src/content/badges'
 import { HALL_COPY } from '../src/screens/flops/copy'
 import { MAP_COPY } from '../src/screens/map/copy'
 import { PARENT_COPY } from '../src/screens/parent/copy'
@@ -152,7 +153,7 @@ test('test mode opens everything, records nothing, and turning it off puts it al
   await checkScreen(page, 'hall: test mode')
   await page.goto('./#/badges')
   await expectRoute(page, '/badges')
-  await expect(page.locator('.badge-card.is-earned')).toHaveCount(10)
+  await expect(page.locator('.badge-card.is-earned')).toHaveCount(BADGES.length)
   await expect(page.locator('.badge-card.is-locked')).toHaveCount(0)
   await checkScreen(page, 'badges: test mode')
   expect(await readSave(page), 'showing them wrote nothing').toEqual(shown)

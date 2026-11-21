@@ -10,7 +10,9 @@
  *   maxDragPx()      drag length (CSS px) that means full power
  *   worldToClient()  a world point (units, y-up) in client px
  *   levelId()        'p01'… or 'lesson'
- *   pendingPrompt()  the open blocking prompt: 'forecast' | 'really' | 'reveal' | 'betamap' | 'sunset' | 'locked'
+ *   pendingPrompt()  the open blocking prompt: 'forecast' | 'really' | 'reveal' | 'betamap' | 'sunset' | 'locked',
+ *                    and from the courage update 'guess' | 'watchers' (the watchers' two cards) | 'moved'
+ *                    (the moved trail's card in place of the climb)
  *   scaryPhase()     the pitch's Looks Scary set-piece: 'looming' | 'revealing' | 'revealed' (null: none)
  *   goatOutside()    the goat climbs beside her (night climbs after Sky Lake) rather than in the pack
  */

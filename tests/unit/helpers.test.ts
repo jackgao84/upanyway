@@ -85,12 +85,12 @@ describe('asking', () => {
 
   it('the moved trail blocks its pitch until she asks at the desk where it went', () => {
     const d = fresh()
-    expect(d.helpers.closedTrail).toBe('p02')
-    expect(isTrailClosed(d, 'p02')).toBe(true)
-    expect(isTrailClosed(d, 'p01')).toBe(false)
-    expect(movedTrail(d)).toBe('p02')
-    recordAsk(d, { kind: 'trail', pitch: 'p02' }, DAY1)
+    expect(d.helpers.closedTrail, 'a new game: Pitch 3’s trail').toBe('p03')
+    expect(isTrailClosed(d, 'p03')).toBe(true)
     expect(isTrailClosed(d, 'p02')).toBe(false)
+    expect(movedTrail(d)).toBe('p03')
+    recordAsk(d, { kind: 'trail', pitch: 'p03' }, DAY1)
+    expect(isTrailClosed(d, 'p03')).toBe(false)
     expect(d.helpers.trailAsked).toBe(DAY1.toISOString())
     expect(movedTrail(d)).toBeNull()
   })
@@ -99,29 +99,29 @@ describe('asking', () => {
     const d = fresh()
     d.testMode = true
     const s = MIST_SECTIONS[0]
-    expect(isTrailClosed(d, 'p02'), 'never a block in test mode').toBe(false)
-    expect(movedTrail(d), 'still there to try at the desk').toBe('p02')
+    expect(isTrailClosed(d, 'p03'), 'never a block in test mode').toBe(false)
+    expect(movedTrail(d), 'still there to try at the desk').toBe('p03')
     recordAsk(d, { kind: 'mist', section: s, again: false }, DAY1)
-    recordAsk(d, { kind: 'trail', pitch: 'p02' }, DAY1)
+    recordAsk(d, { kind: 'trail', pitch: 'p03' }, DAY1)
     expect(isSectionRead(d, s.id)).toBe(true)
     expect(movedTrail(d)).toBeNull()
     expect(d.stats.questions).toBe(0)
-    expect(d.helpers).toEqual({ read: [], closedTrail: 'p02', trailAsked: null })
+    expect(d.helpers).toEqual({ read: [], closedTrail: 'p03', trailAsked: null })
     d.testMode = false
     expect(isSectionRead(d, s.id)).toBe(false)
-    expect(isTrailClosed(d, 'p02')).toBe(true)
+    expect(isTrailClosed(d, 'p03')).toBe(true)
   })
 
   it('each helper is asked only about their own things, on open pitches; the desk knows the trail', () => {
     const d = fresh()
-    // A new game: only Pitch 1 is open, so only Pitch 1's desk stretch (Pitch 2's trail waits until it opens).
+    // A new game: only Pitch 1 is open, so only Pitch 1's desk stretch (Pitch 3's trail waits until it opens).
     expect(topicsFor(d, 'desk').map((t) => (t.kind === 'trail' ? 'trail' : t.section.id))).toEqual(['p01:c2'])
     expect(topicsFor(d, 'ranger')).toEqual([])
     sendPitches(d, 1)
-    expect(topicsFor(d, 'desk').map((t) => (t.kind === 'trail' ? 'trail' : t.section.id))).toEqual(['trail', 'p01:c2'])
     expect(topicsFor(d, 'ranger').map((t) => (t.kind === 'mist' ? t.section.id : 'trail'))).toEqual(['p02:c3'])
     withStones(d, 1)
     sendPitches(d, 2)
+    expect(topicsFor(d, 'desk').map((t) => (t.kind === 'trail' ? 'trail' : t.section.id))).toEqual(['trail', 'p01:c2'])
     recordAsk(d, { kind: 'mist', section: MIST_SECTIONS.find((s) => s.id === 'p02:c3')!, again: false }, DAY1)
     // Asked before: still there, after the ones not asked yet.
     expect(topicsFor(d, 'ranger').map((t) => (t.kind === 'mist' ? `${t.section.id}${t.again ? '*' : ''}` : 'trail'))).toEqual(['p03:c3', 'p02:c3*'])
@@ -129,7 +129,7 @@ describe('asking', () => {
 
   it('links name a topic only the right helper can answer', () => {
     const d = fresh()
-    expect(topicFromParam(d, 'desk', 'trail')).toEqual({ kind: 'trail', pitch: 'p02' })
+    expect(topicFromParam(d, 'desk', 'trail')).toEqual({ kind: 'trail', pitch: 'p03' })
     expect(topicFromParam(d, 'ranger', 'trail')).toBeNull()
     expect(topicFromParam(d, 'ranger', 'p02:c3')?.kind).toBe('mist')
     expect(topicFromParam(d, 'desk', 'p02:c3'), 'the ranger’s stretch').toBeNull()

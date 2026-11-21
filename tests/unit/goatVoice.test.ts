@@ -67,6 +67,9 @@ const ALL_MOMENTS: GoatMoment[] = [
   'windCalm',
   'mistAhead',
   'askedHelper',
+  'watchersBefore',
+  'watchersAfter',
+  'watchersFall',
   'aim',
   'aimBigLeap',
   'land',
@@ -375,7 +378,7 @@ describe('goat lines: the voice rules', () => {
   it('puts tags only where the picker gets that context', () => {
     for (const [p, l] of LINES) {
       const m = p.split('[')[0]
-      if (l.whipper) expect(['fall', 'repeatFall', 'bigLeapMissed'], p).toContain(m)
+      if (l.whipper) expect(['fall', 'repeatFall', 'bigLeapMissed', 'watchersFall'], p).toContain(m)
       if (l.scary) expect(['looksScaryBefore', 'looksScaryAfter'], p).toContain(m)
       if (l.zone) expect(ZONES, p).toContain(l.zone)
       if (slotsOf(l.text).includes('pose')) expect(['fall', 'repeatFall', 'bigLeapMissed'], p).toContain(m)

@@ -15,7 +15,8 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { BADGES, type BadgeId } from '../../src/content/badges'
-import { ASK_COPY, BREATH_WORDS, NERVES_COPY, TRAIL_COPY, WINDY_COPY } from '../../src/content/courage'
+import { ASK_COPY, BREATH_WORDS, NERVES_COPY, TRAIL_COPY, WATCHERS_COPY, WINDY_COPY } from '../../src/content/courage'
+import { WATCHER_SETS } from '../../src/content/watchers'
 import { ASK, HELPERS, MIST_SECTIONS, sectionSteps } from '../../src/content/helpers'
 import { getLevel } from '../../src/game/levels'
 import { WINDY_LEDGES } from '../../src/content/windyLedges'
@@ -563,9 +564,32 @@ function layoutGoat(placed: Placed): { sections: Section[]; courage: Feature[] }
     ],
   }
 
+  const crowd = (Object.keys(WATCHER_SETS) as (keyof typeof WATCHER_SETS)[]).map((zone) => ({
+    label: ZONE_NAMES[zone],
+    bullets: WATCHER_SETS[zone].map((w) => ({ text: WATCHERS_COPY.doing[w.doing], notes: [`${WATCHERS_COPY.kind[w.kind].toLowerCase()}, ${w.side} wall`] })),
+  }))
+  const watchers: Feature = {
+    title: 'Watchers',
+    what: 'On some pitches (from the next pitch to open when the update first loaded, then every second pitch; by day only), climbers and animals sit on little ledges at the walls. Before the pitch she guesses how many will laugh if she falls. None ever do: each is on their own climb, not looking, or cheering, and that is what they do the whole time (the cheering ones cheer a bit harder after she falls). After the send, a card shows what each was really doing, then the Beta Map. The Weather Station keeps a Guessed vs really tally. Nobody laughs, points or frowns, ever.',
+    groups: [
+      {
+        title: 'On screen',
+        when: 'The guess card before the pitch, the reveal card after the send, and the Weather Station’s tally.',
+        fills: '{n} is a number (her guess, a count, or a pitch).',
+        parts: [wordsPart('The cards and the tally', WATCHERS_COPY)],
+      },
+      { title: 'Who is out, by zone', when: 'The same crowd each visit to a zone’s watcher pitches; what each is doing, as the reveal says it.', parts: crowd },
+      {
+        title: 'The goat',
+        when: 'On the guess card; on the reveal card; at her first fall on a climb with watchers out.',
+        parts: [goatPart('Before', 'watchersBefore', 'climb'), goatPart('After', 'watchersAfter', 'climb'), goatPart('A fall with watchers out', 'watchersFall', 'climb')],
+      },
+    ],
+  }
+
   return {
     sections: [firstRun, lesson, endOfSetup, climbing, looksScary, camp, skyLake],
-    courage: [nerves, windy, helpers],
+    courage: [nerves, windy, helpers, watchers],
   }
 }
 

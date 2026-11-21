@@ -8,6 +8,8 @@
  * - A timeline (cairn/weatherChart.ts) and the list of brave things, each with its pair of weather
  *   icons. Tapping either opens that brave thing's story (the same sheet as its cairn stone).
  * - A friendly empty state until there are 3, saying how many she has.
+ * - Guessed vs really (courage update): on each pitch she climbed with watchers out, how many she
+ *   guessed would laugh if she fell, and how many really did (always none). Plain facts, no score.
  */
 import './cairn/cairn.css'
 import './cairn/weather.css'
@@ -17,6 +19,11 @@ import { audio } from '../audio/audio'
 import { button, emptyState, pressable, screenLayout, type OverlayHandle } from '../ui/components'
 import { h } from '../ui/dom'
 import { icon, weatherIcon, weatherLabel } from '../ui/icons'
+import { fill } from '../content/copy'
+import { WATCHERS_COPY } from '../content/courage'
+import { pitchNumber } from '../model/unlocks'
+import { tallyTotals } from '../model/watchers'
+import type { SaveData } from '../storage/schema'
 import { WEATHER_COPY } from './cairn/copy'
 import { openStoneStory } from './cairn/story'
 import { weatherChart, type WeatherChart } from './cairn/weatherChart'
@@ -51,6 +58,36 @@ function row(e: WeatherEntry, t: Date, onPick: (id: string) => void): HTMLElemen
   pressable(el)
   el.addEventListener('click', () => onPick(e.id))
   return el
+}
+
+/** Guessed vs really: one row per pitch climbed with watchers out, newest first. */
+function watchTally(d: SaveData): HTMLElement {
+  const w = WATCHERS_COPY
+  const rows = [...d.watchers.tally].reverse()
+  const totals = tallyTotals(d)
+  return h(
+    'section',
+    { class: 'wx-card wx-watch' },
+    h('h2', { class: 'wx-list-title' }, w.tallyTitle),
+    h('p', { class: 'wx-watch__caption' }, w.tallyCaption),
+    rows.length
+      ? h(
+          'ul',
+          { class: 'wx-watch__list' },
+          ...rows.map((r) =>
+            h(
+              'li',
+              { class: 'wx-watch__row' },
+              h('span', { class: 'wx-watch__pitch' }, fill(w.tallyPitch, { n: String(pitchNumber(r.pitch)) })),
+              h('span', { class: 'wx-watch__pill wx-watch__pill--guess' }, fill(w.tallyGuessed, { n: String(r.guess) })),
+              h('span', { class: 'wx-row__arrow', 'aria-hidden': 'true' }, '→'),
+              h('span', { class: 'wx-watch__pill wx-watch__pill--really' }, w.tallyReally),
+            ),
+          ),
+        )
+      : h('p', { class: 'wx-watch__empty' }, w.tallyEmpty),
+    rows.length ? h('p', { class: 'wx-watch__totals' }, fill(w.tallyTotals, { n: String(totals.guessed) })) : null,
+  )
 }
 
 export const weatherScreen: Screen = (root, ctx) => {
@@ -128,6 +165,8 @@ export const weatherScreen: Screen = (root, ctx) => {
       ),
     )
   }
+
+  body.push(watchTally(d))
 
   root.appendChild(
     screenLayout({

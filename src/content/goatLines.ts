@@ -82,6 +82,9 @@ export type GoatMoment =
   | 'windCalm'
   | 'mistAhead'
   | 'askedHelper'
+  | 'watchersBefore'
+  | 'watchersAfter'
+  | 'watchersFall'
 
 export interface GoatLine {
   text: string
@@ -220,6 +223,9 @@ export const MOMENT_MOOD: Record<GoatMoment, GoatMood> = {
   windCalm: 'calm',
   mistAhead: 'calm',
   askedHelper: 'happy',
+  watchersBefore: 'scared',
+  watchersAfter: 'happy',
+  watchersFall: 'giggly',
 }
 
 const S = SCRIPTED
@@ -699,6 +705,30 @@ export const GOAT_LINES: Record<GoatMoment, GoatLine[]> = {
     { text: 'Asking was scary. Now we know the way!' },
     { text: 'We asked a grown-up! My ears are still pink.' },
     { text: "They said thanks for asking! I'm still a bit wobbly." },
+  ],
+
+  // Before a pitch with watchers out: the card asks how many will laugh if she falls.
+  watchersBefore: [
+    { text: 'Eek. Climbers and animals over there. An audience!' },
+    { text: "They're all on their ledges. Will they watch us?" },
+    { text: 'So many eyes nearby. My ears are hot.' },
+    { text: 'Watchers! My knees noticed them first.' },
+  ],
+
+  // After the pitch: what the watchers were really doing.
+  watchersAfter: [
+    { text: 'Huh. They were busy with their own things!' },
+    { text: 'Nobody laughed. Not one. My ears can cool down.' },
+    { text: 'They had their own stuff going on. Who knew?' },
+    { text: "Some cheered! The rest didn't even look." },
+  ],
+
+  // Her first fall on a climb with watchers out.
+  watchersFall: [
+    { text: "Oof! I peeked at the watchers. Nobody's laughing." },
+    { text: "Wheee! Over there, they're still busy with their own stuff." },
+    { text: 'Rope caught us. I checked: no laughing anywhere.', whipper: 'rope' },
+    { text: 'A whipper with an audience! Still no laughing. Phew.' },
   ],
 }
 

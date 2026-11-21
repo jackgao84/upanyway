@@ -87,3 +87,45 @@ export const TRAIL_COPY = {
   camp: 'Back to camp',
   label: 'A wooden sign across the path says Trail closed. A fallen tree lies behind it.',
 } as const
+
+/**
+ * 4. Watchers: the guess before the pitch, the reveal after it, and the Weather Station's tally.
+ * Nobody ever laughs, so "really" is always 0, and the words say so plainly.
+ */
+export const WATCHERS_COPY = {
+  title: 'Watchers!',
+  intro: 'Climbers and animals are on the ledges nearby. If you fall, how many will laugh?',
+  guessLabel: 'How many will laugh?',
+  go: 'Let’s climb',
+  revealTitle: 'What were they really doing?',
+  /** Like the Fear Forecast's "Forecast 7. Really 2." */
+  compare: 'Guessed {n}. Really 0.',
+  /** A pitch with watchers out and no guess on record (a run started before they came). */
+  nobody: 'Nobody laughed.',
+  own: '{n} on their own climbs',
+  ownOne: '1 on their own climb',
+  away: '{n} not looking',
+  awayOne: '1 not looking',
+  cheer: '{n} cheering for you',
+  cheerOne: '1 cheering for you',
+  keepGoing: 'Keep going',
+  /** What each one was doing (the reveal's labels). */
+  doing: {
+    climbing: 'Busy with their own climb',
+    map: 'Reading a trail map. Not looking.',
+    munching: 'Munching a seed. Not looking.',
+    preening: 'Fluffing its feathers. Not looking.',
+    napping: 'Having a nap. Not looking.',
+    cheering: 'Cheering for you!',
+  },
+  /** For screen readers: who each one is. */
+  kind: { climber: 'A climber', marmot: 'A marmot', bird: 'A bird', pika: 'A pika' },
+  /** The Weather Station's tally. */
+  tallyTitle: 'Guessed vs really',
+  tallyCaption: 'How many you guessed would laugh if you fell, and how many really did.',
+  tallyEmpty: 'Climb a pitch with watchers out, and your guesses show up here.',
+  tallyPitch: 'Pitch {n}',
+  tallyGuessed: 'Guessed {n}',
+  tallyReally: 'Really 0',
+  tallyTotals: 'Guessed, all together: {n}. Really, all together: 0.',
+} as const

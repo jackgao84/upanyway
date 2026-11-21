@@ -351,11 +351,12 @@ export function defaultSave(now: Date = new Date()): SaveData {
     looksScary: {},
     climbTime: { day: '', seconds: 0 },
     summit: { reached: false, finaleSeen: false },
-    // A new game starts with this update: nothing to count from, the next pitch to open is Pitch 2, and
-    // the trail that has moved is the one to Pitch 2 (Pitch 1 follows the first run straight away).
+    // A new game starts with this update: nothing to count from, watchers from the next pitch to open
+    // (Pitch 2), and the trail that has moved is the one to Pitch 3 (Pitch 1 follows the first run
+    // straight away, and Pitch 2 already brings the watchers: one new thing at a time).
     story: defaultStory(now, 0, 0),
     watchers: { from: 'p02', guesses: {}, tally: [] },
-    helpers: { read: [], closedTrail: 'p02', trailAsked: null },
+    helpers: { read: [], closedTrail: 'p03', trailAsked: null },
     festival: { latencyMs: null },
     flags: { ropeExplained: false, firstCampVisit: false, braveVsDangerousSeen: false, persistGranted: null },
     testMode: false,
