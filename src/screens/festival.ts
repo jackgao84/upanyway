@@ -60,6 +60,9 @@ export const festivalScreen: Screen = (root, ctx) => {
 
   // ----------------------------------------------------------------- the stage
   const canvas = h('canvas', { class: 'festival__stage', role: 'img', 'aria-label': fill(c.sceneLabel, vars) })
+  // The still part of the picture, painted once per size (an older iPad redraws only what moves).
+  let backdrop: HTMLCanvasElement | null = null
+  let backdropKey = ''
   const loop = animate(
     canvas,
     (t) => {
@@ -67,10 +70,24 @@ export const festivalScreen: Screen = (root, ctx) => {
       const g = canvas.getContext('2d')
       if (!size || !g) return
       const s = Math.min(size.w / FEST_W, size.h / FEST_H)
+      const fit = [size.dpr * s, 0, 0, size.dpr * s, (size.dpr * (size.w - FEST_W * s)) / 2, size.dpr * (size.h - FEST_H * s)] as const
+      const key = `${canvas.width}x${canvas.height}`
+      if (key !== backdropKey || !backdrop) {
+        backdropKey = key
+        backdrop ??= document.createElement('canvas')
+        backdrop.width = canvas.width
+        backdrop.height = canvas.height
+        const b = backdrop.getContext('2d')
+        if (b) {
+          b.fillStyle = '#9fcb7a'
+          b.fillRect(0, 0, backdrop.width, backdrop.height)
+          b.setTransform(...fit)
+          art.drawBackdrop(b)
+        }
+      }
       g.setTransform(1, 0, 0, 1, 0, 0)
-      g.fillStyle = '#9fcb7a'
-      g.fillRect(0, 0, canvas.width, canvas.height)
-      g.setTransform(size.dpr * s, 0, 0, size.dpr * s, (size.dpr * (size.w - FEST_W * s)) / 2, size.dpr * (size.h - FEST_H * s))
+      g.drawImage(backdrop, 0, 0)
+      g.setTransform(...fit)
       let note = 0
       let beatPhase = 0
       if (player && phase === 'singing') {
@@ -84,7 +101,7 @@ export const festivalScreen: Screen = (root, ctx) => {
       }
       art.draw(g, { t, look: d.profile.look, goatOut, phase, note, sinceTap: performance.now() / 1000 - lastTap, beatPhase })
     },
-    { fps: 60 },
+    { fps: 30 },
   )
 
   // ----------------------------------------------------------------- the goat and the words
@@ -246,6 +263,8 @@ export const festivalScreen: Screen = (root, ctx) => {
 
   // ----------------------------------------------------------------- tune the taps
   function openTune(then: (() => void) | null): void {
+    // Seen once this visit (from its button or from Start): Start won't offer it again.
+    offeredTune = true
     tuneSheet?.close()
     const status = h('p', { class: 'fest-tune__status', 'aria-live': 'polite' })
     const taps: number[] = []
@@ -351,6 +370,10 @@ export const festivalScreen: Screen = (root, ctx) => {
     offAudio()
     loop.stop()
     art.destroy()
+    if (backdrop) {
+      backdrop.width = 0
+      backdrop.height = 0
+    }
     bubble.destroy()
     cards.destroy()
     canvas.width = 0

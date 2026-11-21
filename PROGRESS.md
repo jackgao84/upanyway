@@ -6,11 +6,15 @@
 
 ## Status
 
-- **Courage update (owner follow-up, IN PROGRESS — see "Courage update" below for the requirements,
-  design and per-part status).** Parts: 0 foundation (schema v4) · 1 nerves meter · 2 windy ledges ·
-  3 ranger station + camp desk + closed trail · 4 watchers + Guessed vs really · 5 the goat's stage
-  fright · 6 the Mountain Festival · 7 REVIEW.md, every check, privacy scan, report. Nothing is pushed;
-  the owner says when.
+- **Courage update (owner follow-up): built, checked and committed; NOT pushed — waiting for the owner to
+  say push.** See "Courage update" below for the requirements, design and per-part status (parts 0–7 done).
+  Final checks (2026-11-22): typecheck clean (both configs); check:stubs clean (the one new "placeholder"
+  hit is the conversation field's input hint); validate 21 + 17 passed; vitest 661/661 in 52 files (review
+  5/5, REVIEW.md current); Playwright, the whole suite on all three projects with PW_WORKERS=2: 136 passed +
+  2 skipped (the phone-only sideways-keyboard test on the two iPad projects), zero console errors, including
+  `e2e/courage.spec.ts` (13 tests × 3 devices: the v3 → v4 migration, each feature in test mode, and what
+  test mode skips by design). Privacy scan (as Decision 88) of the tree and every new commit's message and
+  author/committer: clean.
 - **Done (before the courage update).** All seven stages are complete and committed. Ready to deploy (DEPLOY.md).
 - **Owner follow-ups (after Stage 7):**
   - [x] **Unlock rule: a pitch needs its stones and the pitch below sent** (Decision 5, amended). Pitch n opens
@@ -424,7 +428,13 @@ and asking grown-ups for help. `[R]` = the owner's reject rules.
   `screens/festival.ts` (#/festival) + `festival/festival.css`; `model/story.ts` `recordFestivalShow`,
   `festivalLatency`/`setFestivalLatency` (test-mode memory). Badge `festival` on the first show (started).
   REVIEW.md §4.6. Tests: `festival.test.ts`; `goatInPack.test.ts` allows the audience (other goats).
-- [ ] 7. REVIEW.md + checks + report
+- [x] **7. REVIEW.md, every check, privacy scan.** REVIEW.md §4 lists every new kid-facing line by
+  feature (generated; `review.test.ts`). `e2e/courage.spec.ts`. The festival pre-renders its still backdrop
+  once per size and draws at 30 fps (two festival pages side by side starved WebKit at 60 fps with a full
+  redraw). "Tune the taps" opened from its button counts as the one-time offer.
+- **Not checked here (needs the real iPad):** the festival's audio timing and the tap calibration on iPad
+  Safari (WebKit in Playwright may run without audio; the e2e accepts "turn the sound on"); how the singing
+  voice sounds through the iPad speaker; touch latency on the drum; the breathing circle's feel at 4 s / 6 s.
 
 ---
 
@@ -1468,6 +1478,12 @@ Test mode never writes stats, poses, badges, stones or attempts.
   (online play is unaffected, and so is the iPad's Home Screen app, whose storage is separate from Safari's); one that registers a
   root-scoped service worker can answer `/upanyway/` on a very first visit (DEPLOY.md §6). Storage quota is per origin and shared (write failures show on the grown-ups' data page);
   `navigator.storage.persist()` is granted per origin, so it covers both apps. Export backups are the safety net.
+- **Courage update, untested on a real iPad:** festival audio timing and "Tune the taps" (output-clock tap
+  timing via `getOutputTimestamp` exists on iPadOS 14.1+; the fallback uses `baseLatency + outputLatency`,
+  which older WebKit may report as 0, so calibration matters more there), the singing voice's sound, drum
+  touch latency, and Bluetooth headphones (their extra delay is what calibration is for). If the beat feels
+  off: Tune the taps once on that iPad (saved per device; a restore from another device brings its value,
+  re-tune then). `COURAGE.festivalWindow` (±0.24 s) can be widened in tuning.ts if needed.
 - **Checked in WebKit, not on a physical iPad:** the keyboard spec uses a stand-in `visualViewport` (iPad
   370/410 px, phone 336 px, phone sideways 200 px). The offline spec goes offline for real by stopping its own
   preview server (Playwright's WebKit can't navigate after `setOffline` or through request interception).

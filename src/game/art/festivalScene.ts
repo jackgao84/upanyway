@@ -81,7 +81,8 @@ export class FestivalArt {
     return c
   }
 
-  draw(ctx: CanvasRenderingContext2D, f: FestivalFrame): void {
+  /** Everything that never moves: the sky, the hills, the lake, the lanterns and the stage. */
+  drawBackdrop(ctx: CanvasRenderingContext2D): void {
     // Evening sky, far hills, the lake.
     const sky = ctx.createLinearGradient(0, 0, 0, FEST_H)
     sky.addColorStop(0, '#6f6aa8')
@@ -115,9 +116,7 @@ export class FestivalArt {
     for (let i = 1; i < 10; i++) {
       const x = (i / 10) * FEST_W
       const y = 18 + Math.sin((i / 10) * Math.PI) * 30
-      ctx.globalAlpha = 0.8 + 0.2 * Math.sin(f.t * 2 + i)
       paintShape(ctx, roundRectPath(x - 6, y, 12, 14, 5), colors[i % colors.length], 1, undefined, INK)
-      ctx.globalAlpha = 1
     }
 
     // The stage.
@@ -127,7 +126,10 @@ export class FestivalArt {
     }, INK)
     inkStroke(ctx, [{ x: 212, y: 190 }, { x: 212, y: 214 }], 6, '#8a5d38', 1, INK)
     inkStroke(ctx, [{ x: 378, y: 190 }, { x: 378, y: 214 }], 6, '#8a5d38', 1, INK)
+  }
 
+  /** What moves: her and her drum, the goat, the notes, the audience. Over drawBackdrop's picture. */
+  draw(ctx: CanvasRenderingContext2D, f: FestivalFrame): void {
     // Her, with a drum in front; her near arm swings down on each tap.
     ctx.save()
     ctx.translate(250, 168)
