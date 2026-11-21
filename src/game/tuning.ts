@@ -95,3 +95,46 @@ export const TUNING = {
 } as const
 
 export type Tuning = typeof TUNING
+
+/**
+ * The courage features (nerves meter, windy ledges, the goat's story, the Mountain Festival). Kept OUT
+ * of TUNING on purpose: TUNING is part of every level's hash (game/levels/solutions.ts), and none of
+ * these change physics or level geometry, so changing one never asks for the levels to be re-validated.
+ */
+export const COURAGE = {
+  /**
+   * Nerves meter: how long the heart takes to fill (s, visual only) and how much of the reference
+   * flight the aiming line shows once she has used it ("I'm excited!" or a breath). The usual line is
+   * TUNING.previewFraction (0.4; a Big Leap's 0.18). 0.5 reaches the top of an upward leap's curve and
+   * never past it. Purely information: the leap itself is exactly the same.
+   */
+  nervesFillTime: 2.6,
+  nervesPreviewFraction: 0.5,
+
+  /** The breathing guide: the circle grows for `breatheIn` s, then shrinks for `breatheOut` s. */
+  breatheIn: 4,
+  breatheOut: 6,
+
+  /** Windy ledges: seconds between the starts of two gusts while she stands there, and a gust's length. */
+  windyPeriod: 4.2,
+  windyGust: 2.2,
+
+  /**
+   * The goat's story. Progress = stones added + pitches sent since this update first loaded (the
+   * baseline saved by the v3 → v4 migration, or a new game). Chapter 1 is open straight away; each
+   * later chapter (and the festival) needs its progress AND at least `chapterGapDays` since the one
+   * before it opened. The festival also waits for the grown-ups' optional "festival opens on" date.
+   * Index 0 is chapter 1 (always 0); index 4 is the Mountain Festival.
+   */
+  chapterProgress: [0, 3, 6, 9, 12] as readonly number[],
+  chapterGapDays: 7,
+
+  /** The festival song: beats per minute, and how far (s) from a beat a tap still counts as on it. */
+  festivalBpm: 88,
+  festivalWindow: 0.24,
+  /** Tap-along calibration: clicks to tap with, the fewest matched taps that give a reading, and limits (ms). */
+  calibrateClicks: 8,
+  calibrateMinTaps: 5,
+  latencyMinMs: -80,
+  latencyMaxMs: 350,
+} as const

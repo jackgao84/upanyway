@@ -16,10 +16,15 @@ import { stonesBeforeSummitDay } from '../model/unlockables'
 import { dayKey } from '../model/clock'
 import { newId } from '../model/ids'
 import { isRecoveryRecord, noRecoveryCode } from '../model/recovery'
+import { totalStones } from '../model/stones'
+import { herPitch, nextLockedPitch } from '../model/unlocks'
 import { KEYS } from './keys'
 import {
+  CHAPTER_IDS,
   CURRENT_SCHEMA_VERSION,
   DEFAULT_DAILY_MINUTES,
+  MAX_ADVICE_CHARS,
+  defaultStory,
   MAX_STORED_ARCS,
   defaultLook,
   defaultSave,
@@ -35,6 +40,8 @@ import {
   type PitchRun,
   type SaveData,
   type SendRecord,
+  type StoryState,
+  type WatchTally,
 } from './schema'
 import type { StorageLike } from './store'
 
@@ -177,10 +184,52 @@ function v2to3(d: Obj): Obj {
   }
 }
 
-export const MIGRATIONS: Record<number, (d: Record<string, unknown>) => Record<string, unknown>> = {
+/**
+ * v3 → v4: the courage update (nerves meter, windy ledges, the ranger station, watchers, the goat's
+ * stage fright and the Mountain Festival). Nothing she has is changed or dropped; new parts are added:
+ * - `story`: progress toward the goat's chapters counts from NOW, so the baseline is the stones on her
+ *   cairn and her sends as they are at this load (chapter 1 opens straight away).
+ * - `watchers.from`: the next pitch to open on her trail (watchers start there); with the whole
+ *   mountain open already, they start on the next climb.
+ * - `helpers.closedTrail`: the pitch she is on (the Trail Map's "you are here"): that trail has moved
+ *   and she asks at the camp desk where it went. Pitch 1 never: Pitch 2 instead.
+ * - `festival.latencyMs` (not tuned yet) and four new counts in `stats` (all 0).
+ * Her progress is read with the game's own rules on a normalised copy (the migration's input is left
+ * as it is, apart from the new fields).
+ */
+function v3to4(d: Obj, now: Date): Obj {
+  const start = courageStart(normalize({ ...d, schemaVersion: 3, story: null, watchers: null, helpers: null }, now), now)
+  return {
+    ...d,
+    stats: { ...obj(d.stats), excited: 0, calmBreaths: 0, questions: 0, festivals: 0 },
+    ...start,
+    festival: { latencyMs: null },
+    schemaVersion: 4,
+  }
+}
+
+/**
+ * Where the courage update starts for a save as it is now (the migration, and normalize() for a file
+ * missing these parts): progress counts from its stones and sends; watchers from the next pitch to
+ * open (the next climb when the whole mountain is open); the moved trail is the pitch she is on
+ * (Pitch 2 instead of Pitch 1, which a new game climbs straight after the first run).
+ */
+export function courageStart(save: SaveData, now: Date): Pick<SaveData, 'story' | 'watchers' | 'helpers'> {
+  // Her real trail, whatever test mode would show.
+  const view = save.testMode ? { ...save, testMode: false } : save
+  const here = herPitch(view)
+  return {
+    story: defaultStory(now, totalStones(view), view.stats.sends),
+    watchers: { from: nextLockedPitch(view) ?? 'p01', guesses: {}, tally: [] },
+    helpers: { read: [], closedTrail: here === 'p01' ? 'p02' : here, trailAsked: null },
+  }
+}
+
+export const MIGRATIONS: Record<number, (d: Record<string, unknown>, now: Date) => Record<string, unknown>> = {
   0: v0to1,
   1: v1to2,
   2: v2to3,
+  3: v3to4,
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -430,6 +479,72 @@ function normalizeIdea(v: unknown, now: Date): CustomIdea | null {
   return { id: str(v.id), createdAt: isoOf(v.createdAt) ?? now.toISOString(), text, oops: bool(v.oops, false) }
 }
 
+const PITCH_SET: ReadonlySet<string> = new Set(PITCH_IDS)
+const pitchOr = <T>(v: unknown, fallback: T): LevelId | T => (typeof v === 'string' && PITCH_SET.has(v) ? (v as LevelId) : fallback)
+
+
+function normalizeStory(v: unknown, now: Date): StoryState | null {
+  if (!isObj(v)) return null
+  const since = isoOf(v.since) ?? now.toISOString()
+  const times = (r: unknown): Partial<Record<(typeof CHAPTER_IDS)[number], string>> => {
+    const o = obj(r)
+    const t: Partial<Record<(typeof CHAPTER_IDS)[number], string>> = {}
+    for (const id of CHAPTER_IDS) {
+      const at = isoOf(o[id])
+      if (at) t[id] = at
+    }
+    return t
+  }
+  const opened = times(v.opened)
+  // Chapter 1 is open from the start, always.
+  if (!opened.c1) opened.c1 = since
+  const advice: StoryState['advice'] = []
+  for (const a of Array.isArray(v.advice) ? v.advice : []) {
+    if (!isObj(a)) continue
+    const text = optStr(a.text)
+    const chapter = CHAPTER_IDS.find((c) => c === a.chapter)
+    if (!text || !chapter) continue
+    advice.push({ chapter, text: text.trim().slice(0, MAX_ADVICE_CHARS), at: isoOf(a.at) ?? now.toISOString() })
+  }
+  const opensOn = dayOf(v.festivalOpensOn)
+  const quotedOn = dayOf(v.quotedOn)
+  return {
+    since,
+    baseStones: count(v.baseStones),
+    baseSends: count(v.baseSends),
+    opened,
+    played: times(v.played),
+    advice,
+    festivalOpensOn: opensOn ?? '',
+    quotedOn: quotedOn ?? '',
+    quoteNext: count(v.quoteNext),
+  }
+}
+
+function normalizeWatchers(v: unknown, now: Date): SaveData['watchers'] | null {
+  if (!isObj(v)) return null
+  const guesses: SaveData['watchers']['guesses'] = {}
+  for (const [k, g] of Object.entries(obj(v.guesses))) {
+    const id = pitchOr(k, null)
+    const n = num(g, NaN, 0, 99, true)
+    if (id && Number.isFinite(n)) guesses[id] = n
+  }
+  const tally: WatchTally[] = []
+  for (const t of Array.isArray(v.tally) ? v.tally : []) {
+    if (!isObj(t)) continue
+    const pitch = pitchOr(t.pitch, null)
+    const guess = num(t.guess, NaN, 0, 99, true)
+    if (pitch && Number.isFinite(guess)) tally.push({ pitch, guess, at: isoOf(t.at) ?? now.toISOString() })
+  }
+  return { from: pitchOr(v.from, null), guesses, tally }
+}
+
+function normalizeHelpers(v: unknown): SaveData['helpers'] | null {
+  if (!isObj(v)) return null
+  const closedTrail = pitchOr(v.closedTrail, null)
+  return { read: strList(v.read), closedTrail, trailAsked: closedTrail ? (isoOf(v.trailAsked) ?? null) : null }
+}
+
 /**
  * Coerce anything into a valid, current SaveData: missing fields come from defaultSave(), wrong types
  * are replaced, numbers are clamped (forecasts 0–10, counts ≥ 0), broken list entries are dropped and
@@ -527,6 +642,10 @@ export function normalize(raw: unknown, now: Date = new Date()): SaveData {
       sends: count(stats.sends),
       bigLeapsTried: count(stats.bigLeapsTried),
       betaAsked: count(stats.betaAsked),
+      excited: count(stats.excited),
+      calmBreaths: count(stats.calmBreaths),
+      questions: count(stats.questions),
+      festivals: count(stats.festivals),
     },
     poses,
     brave: uniqueIds(list(r.brave).map((v) => normalizeBraveThing(v, now)), 'b'),
@@ -544,6 +663,11 @@ export function normalize(raw: unknown, now: Date = new Date()): SaveData {
       finaleSeen: bool(summit.finaleSeen, false),
       ...(Number.isFinite(stonesAt) ? { stonesAt } : {}),
     },
+    // Filled in just below, once her stones, sends and open pitches are known.
+    story: def.story,
+    watchers: def.watchers,
+    helpers: def.helpers,
+    festival: { latencyMs: Number.isFinite(num(obj(r.festival).latencyMs, NaN)) ? num(obj(r.festival).latencyMs, 0, -1000, 1000, true) : null },
     flags: {
       ropeExplained: bool(flags.ropeExplained, false),
       firstCampVisit: bool(flags.firstCampVisit, false),
@@ -552,6 +676,15 @@ export function normalize(raw: unknown, now: Date = new Date()): SaveData {
     },
     testMode: bool(r.testMode, false),
   }
+  // A part missing from the file (a hand-edited one; the migration always writes them) starts from
+  // where she is now, as the migration would: no progress from before is counted.
+  const story = normalizeStory(r.story, now)
+  const watchers = normalizeWatchers(r.watchers, now)
+  const helpers = normalizeHelpers(r.helpers)
+  const start = story && watchers && helpers ? null : courageStart(out, now)
+  out.story = story ?? (start as NonNullable<typeof start>).story
+  out.watchers = watchers ?? (start as NonNullable<typeof start>).watchers
+  out.helpers = helpers ?? (start as NonNullable<typeof start>).helpers
   // A summit reached before `stonesAt` was kept: the cairn size then, by the day rule, once.
   if (out.summit.reached && out.summit.stonesAt === undefined) out.summit.stonesAt = stonesBeforeSummitDay(out)
   return out
@@ -581,7 +714,7 @@ export function migrateToCurrent(raw: unknown, now: Date = new Date()): { data: 
   for (let v = fromVersion; v < CURRENT_SCHEMA_VERSION; v++) {
     const step = MIGRATIONS[v]
     if (!step) throw new Error(NOT_A_SAVE)
-    doc = step(doc)
+    doc = step(doc, now)
   }
   return { data: normalize(doc, now), fromVersion }
 }

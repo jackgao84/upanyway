@@ -9,7 +9,7 @@ import {
   migrateToCurrent,
   normalize,
 } from '../../src/storage/migrations'
-import { CURRENT_SCHEMA_VERSION, defaultSave } from '../../src/storage/schema'
+import { CURRENT_SCHEMA_VERSION, defaultSave, defaultStory } from '../../src/storage/schema'
 import { MemoryStorage, Store } from '../../src/storage/store'
 import { DAY1, at, richSave } from './fixtures'
 
@@ -54,9 +54,34 @@ function v0Fixture(): Record<string, unknown> {
  */
 function v2Fixture(): Record<string, unknown> & { parent: Record<string, unknown> } {
   const d = JSON.parse(JSON.stringify(richSave())) as Record<string, unknown> & { parent: Record<string, unknown> }
+  stripV4(d)
   delete d.parent.recoveryHash
   delete d.parent.recoverySalt
   d.schemaVersion = 2
+  return d
+}
+
+/** Take out what schema v4 added (the courage update), leaving a v3-shaped document. */
+function stripV4(d: Record<string, unknown>): void {
+  delete d.story
+  delete d.watchers
+  delete d.helpers
+  delete d.festival
+  const stats = d.stats as Record<string, unknown>
+  for (const k of ['excited', 'calmBreaths', 'questions', 'festivals']) delete stats[k]
+}
+
+/**
+ * The rich save as an older save comes out of the v3 → v4 migration at DAY1: progress toward the goat's
+ * story counts from its 2 stones (b-1 and the letter) and 3 sends; Pitch 3 is the next to open (Pitch 2
+ * isn't sent), so watchers start there; she is on Pitch 1 (a run waits there), so the moved trail is
+ * Pitch 2's.
+ */
+function asMigrated<T extends ReturnType<typeof richSave>>(d: T): T {
+  d.story = defaultStory(DAY1, 2, 3)
+  d.watchers = { from: 'p03', guesses: {}, tally: [] }
+  d.helpers = { read: [], closedTrail: 'p02', trailAsked: null }
+  d.festival = { latencyMs: null }
   return d
 }
 
@@ -73,7 +98,7 @@ function v1Fixture(): Record<string, unknown> {
 
 /** The rich save as a v1 or v2 save comes out: every idea card showing (v1) and no recovery code. */
 function richWithoutCode(): ReturnType<typeof richSave> {
-  const d = richSave()
+  const d = asMigrated(richSave())
   d.parent.recoveryHash = ''
   d.parent.recoverySalt = ''
   return d
@@ -124,7 +149,7 @@ describe('loadSave', () => {
     expect(d.profile.mountainName).toBe('Big Blue')
     expect(d.profile.look.hairStyle).toBe('bun')
     expect(d.profile.look.skinTone).toBe(defaultSave().profile.look.skinTone)
-    expect(d.stats).toEqual({ whippers: 7, sends: 2, bigLeapsTried: 0, betaAsked: 0 })
+    expect(d.stats).toEqual({ whippers: 7, sends: 2, bigLeapsTried: 0, betaAsked: 0, excited: 0, calmBreaths: 0, questions: 0, festivals: 0 })
     expect(d.brave).toHaveLength(2)
     const [done, planned] = d.brave
     expect(done).toMatchObject({
@@ -142,7 +167,9 @@ describe('loadSave', () => {
     expect(Object.keys(d.badges)).toEqual(['first-whipper'])
     expect(Object.keys(d.poses).sort()).toEqual(['pancake', 'starfish'])
     expect(d.hiddenIdeas, 'v0 → v1 → v2: every idea card shows').toEqual([])
-    expect(d.schemaVersion, 'v0 → … → v3').toBe(3)
+    expect(d.schemaVersion, 'v0 → … → v4').toBe(4)
+    // Its one stone and two sends are where the goat's story counts from.
+    expect(d.story).toMatchObject({ baseStones: 1, baseSends: 2, since: DAY1.toISOString() })
     expect('somethingElse' in d).toBe(false)
   })
 
@@ -158,14 +185,14 @@ describe('loadSave', () => {
     expect(r.data).toStrictEqual({ ...richWithoutCode(), hiddenIdeas: [] })
   })
 
-  it('a v2 save migrates to v3: no recovery code yet, and nothing else changes', () => {
+  it('a v2 save migrates: no recovery code yet, and nothing else changes', () => {
     const storage = new MemoryStorage()
     const raw = JSON.stringify(v2Fixture())
     storage.setItem(KEYS.save, raw)
     const r = loadSave(storage, DAY1)
     expect(r.info).toEqual({ kind: 'migrated', fromVersion: 2, message: LOAD_MESSAGES.migrated })
     expect(storage.getItem(KEYS.backup), 'the v2 text is kept as the backup').toBe(raw)
-    expect(r.data.schemaVersion).toBe(3)
+    expect(r.data.schemaVersion).toBe(CURRENT_SCHEMA_VERSION)
     expect(r.data.parent.recoveryHash).toBe('')
     expect(r.data.parent.recoverySalt).toBe('')
     expect(r.data.parent.pinHash, 'the PIN is kept').toBe(richSave().parent.pinHash)
@@ -270,7 +297,7 @@ describe('migrateToCurrent', () => {
 
   it('v1 → v2 adds an empty hidden-cards list and the new version, and only that', () => {
     const v1 = v1Fixture()
-    const v2 = MIGRATIONS[1](v1)
+    const v2 = MIGRATIONS[1](v1, DAY1)
     expect(v2.schemaVersion).toBe(2)
     expect(v2.hiddenIdeas).toEqual([])
     const { hiddenIdeas: _h, schemaVersion: _v2, ...rest } = v2
@@ -280,14 +307,13 @@ describe('migrateToCurrent', () => {
 
   it('v1 → v2 keeps a list a v1 file already had, for normalize to check', () => {
     const v1 = { ...v1Fixture(), hiddenIdeas: ['oops-odd-socks', 'not-a-card', 'oops-odd-socks'] }
-    expect(MIGRATIONS[1](v1).hiddenIdeas).toEqual(['oops-odd-socks', 'not-a-card', 'oops-odd-socks'])
+    expect(MIGRATIONS[1](v1, DAY1).hiddenIdeas).toEqual(['oops-odd-socks', 'not-a-card', 'oops-odd-socks'])
     expect(migrateToCurrent(v1, DAY1).data.hiddenIdeas).toEqual(['oops-odd-socks'])
   })
 
   it('v2 → v3 adds an empty recovery code to the grown-ups and the new version, and only that', () => {
     const v2 = v2Fixture()
-    const v3 = MIGRATIONS[2](v2) as Record<string, unknown> & { parent: Record<string, unknown> }
-    expect(CURRENT_SCHEMA_VERSION).toBe(3)
+    const v3 = MIGRATIONS[2](v2, DAY1) as Record<string, unknown> & { parent: Record<string, unknown> }
     expect(v3.schemaVersion).toBe(3)
     expect(v3.parent.recoveryHash).toBe('')
     expect(v3.parent.recoverySalt).toBe('')
@@ -352,7 +378,7 @@ describe('normalize', () => {
     )
     expect(d.parent.dailyClimbMinutes).toBe(240)
     expect(d.parent.names).toEqual(['A', 'B', 'C', 'D'])
-    expect(d.stats).toEqual({ whippers: 0, sends: 3, bigLeapsTried: 3, betaAsked: 0 })
+    expect(d.stats).toEqual({ whippers: 0, sends: 3, bigLeapsTried: 3, betaAsked: 0, excited: 0, calmBreaths: 0, questions: 0, festivals: 0 })
     expect(d.climbTime).toEqual({ day: '', seconds: 0 })
     expect(d.brave.map((b) => b.forecast)).toEqual([10, 0, 7, 5, 4])
     expect(d.brave[4].really).toBe(10)

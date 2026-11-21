@@ -764,6 +764,10 @@ export function climberSave(now = new Date()): SaveData {
   d.lessonDone = true
   d.flags = { ropeExplained: true, firstCampVisit: true, braveVsDangerousSeen: true, persistGranted: null }
   d.glossarySeen = ['pitch', 'whipper', 'beta', 'send', 'cairn', 'chalk', 'hold']
+  // The courage update's interruptions stay out of the way of specs about other things: no watchers'
+  // guess before a pitch and no moved trail. The courage specs (e2e/courage-*.spec.ts) turn them on.
+  d.watchers.from = null
+  d.helpers.closedTrail = null
   return d
 }
 
@@ -1044,7 +1048,7 @@ export function richSave(opts: { stones?: number; summit?: boolean; now?: Date }
   d.customIdeas.push({ id: 'idea-1', createdAt: iso(5), text: 'Order a new ice-cream flavour', oops: false })
   d.hiddenIdeas = ['school-assembly', 'oops-worst-joke']
   d.poses = { starfish: { firstAt: iso(12), count: 3 }, pancake: { firstAt: iso(6), count: 1 } }
-  d.stats = { whippers: 9, sends: 3, bigLeapsTried: 1, betaAsked: 1 }
+  d.stats = { ...d.stats, whippers: 9, sends: 3, bigLeapsTried: 1, betaAsked: 1 }
   d.badges = { 'first-whipper': iso(12), 'attempts-10': iso(6), 'still-here': iso(9), oops: iso(10), 'smaller-step': iso(2) }
   const sent = opts.summit ? 16 : 3
   for (let i = 1; i <= sent; i++) {

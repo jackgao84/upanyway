@@ -5,7 +5,7 @@
 import type { DayKey } from '../model/clock'
 import type { LevelId, ZoneId } from '../game/types'
 
-export const CURRENT_SCHEMA_VERSION = 3
+export const CURRENT_SCHEMA_VERSION = 4
 
 /** Flattened [x0, y0, x1, y1, …] world units, rounded to integers, ≤ ARC_POINTS points. */
 export type Arc = number[]
@@ -150,6 +150,47 @@ export interface LooksScaryRecord {
   at: string
 }
 
+/** The goat's story: chapters 1–4, then the Mountain Festival (content/goatStory.ts). */
+export type ChapterId = 'c1' | 'c2' | 'c3' | 'c4' | 'festival'
+export const CHAPTER_IDS: readonly ChapterId[] = ['c1', 'c2', 'c3', 'c4', 'festival']
+
+/** Advice she typed for the goat in her own words (quoted back at the cairn and before the festival). */
+export interface StoryAdvice {
+  chapter: ChapterId
+  text: string
+  at: string
+}
+
+/**
+ * The goat's story (schema v4). Progress toward each chapter counts from `since`: stones added and
+ * pitches sent after it (model/story.ts). Times are ISO strings.
+ */
+export interface StoryState {
+  /** When this update first loaded on this device (the v3 → v4 migration), or the new game started. */
+  since: string
+  /** Placed stones and sends (stats.sends) at `since`. */
+  baseStones: number
+  baseSends: number
+  /** When each chapter opened (c1 = `since`). */
+  opened: Partial<Record<ChapterId, string>>
+  /** When she first finished each chapter (the festival: its first show). */
+  played: Partial<Record<ChapterId, string>>
+  /** What she typed for the goat, oldest first. */
+  advice: StoryAdvice[]
+  /** Grown-ups' optional date the festival can open from ('' = no date). */
+  festivalOpensOn: DayKey | ''
+  /** The day the cairn last quoted her advice back (at most once a day), and which one is next. */
+  quotedOn: DayKey | ''
+  quoteNext: number
+}
+
+/** One pitch where watchers were out: how many she guessed would laugh if she fell (none ever do). */
+export interface WatchTally {
+  pitch: LevelId
+  guess: number
+  at: string
+}
+
 export interface SaveData {
   schemaVersion: number
   createdAt: string
@@ -193,6 +234,11 @@ export interface SaveData {
     sends: number
     bigLeapsTried: number
     betaAsked: number
+    /** v4: taps on "I'm excited!" (nerves meter), breaths on windy ledges, questions to a helper, festival shows. */
+    excited: number
+    calmBreaths: number
+    questions: number
+    festivals: number
   }
   /** Fall poses collected for the Hall of Flops. */
   poses: Record<string, { firstAt: string; count: number }>
@@ -217,6 +263,22 @@ export interface SaveData {
    * placed after those unlocks a camp treasure (model/unlockables.ts).
    */
   summit: { reached: boolean; at?: string; finaleSeen: boolean; stonesAt?: number }
+  /** v4: the goat's stage fright and the Mountain Festival. */
+  story: StoryState
+  /**
+   * v4: watchers on some pitches. `from`: the first pitch they are out on (the next pitch to open when
+   * this update first loaded); null = never (they then never appear). `guesses`: her guess for the run
+   * in progress on a pitch, until its send. `tally`: one entry per send with watchers out.
+   */
+  watchers: { from: LevelId | null; guesses: Partial<Record<LevelId, number>>; tally: WatchTally[] }
+  /**
+   * v4: the ranger station and the camp desk. `read`: misty sections she has asked about (their beta
+   * shows). `closedTrail`: the pitch whose trail has moved (null = none), `trailAsked` when she asked
+   * where it went (null = not yet).
+   */
+  helpers: { read: string[]; closedTrail: LevelId | null; trailAsked: string | null }
+  /** v4: the festival's tap-along calibration on this device (ms her taps land after the beat; null = not tuned). */
+  festival: { latencyMs: number | null }
   flags: {
     ropeExplained: boolean
     firstCampVisit: boolean
@@ -228,6 +290,8 @@ export interface SaveData {
 }
 
 export const MAX_STORED_ARCS = 200
+/** The longest advice for the goat that is kept (she types one line; anything longer is cut, never dropped). */
+export const MAX_ADVICE_CHARS = 160
 export const ARC_POINTS = 16
 export const DEFAULT_DAILY_MINUTES = 20
 
@@ -259,6 +323,12 @@ export function defaultPitchProgress(): PitchProgress {
   }
 }
 
+/** The story as it starts: chapter 1 open now, progress counted from these stones and sends. */
+export function defaultStory(now: Date, baseStones: number, baseSends: number): StoryState {
+  const since = now.toISOString()
+  return { since, baseStones, baseSends, opened: { c1: since }, played: {}, advice: [], festivalOpensOn: '', quotedOn: '', quoteNext: 0 }
+}
+
 export function defaultSave(now: Date = new Date()): SaveData {
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
@@ -269,7 +339,7 @@ export function defaultSave(now: Date = new Date()): SaveData {
     profile: { look: defaultLook(), goatName: '', mountainName: '' },
     lessonDone: false,
     pitches: {},
-    stats: { whippers: 0, sends: 0, bigLeapsTried: 0, betaAsked: 0 },
+    stats: { whippers: 0, sends: 0, bigLeapsTried: 0, betaAsked: 0, excited: 0, calmBreaths: 0, questions: 0, festivals: 0 },
     poses: {},
     brave: [],
     letters: [],
@@ -281,6 +351,12 @@ export function defaultSave(now: Date = new Date()): SaveData {
     looksScary: {},
     climbTime: { day: '', seconds: 0 },
     summit: { reached: false, finaleSeen: false },
+    // A new game starts with this update: nothing to count from, the next pitch to open is Pitch 2, and
+    // the trail that has moved is the one to Pitch 2 (Pitch 1 follows the first run straight away).
+    story: defaultStory(now, 0, 0),
+    watchers: { from: 'p02', guesses: {}, tally: [] },
+    helpers: { read: [], closedTrail: 'p02', trailAsked: null },
+    festival: { latencyMs: null },
     flags: { ropeExplained: false, firstCampVisit: false, braveVsDangerousSeen: false, persistGranted: null },
     testMode: false,
   }

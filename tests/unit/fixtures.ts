@@ -100,7 +100,7 @@ export function richSave(): SaveData {
       foundCrumbles: [],
     },
   }
-  d.stats = { whippers: 12, sends: 3, bigLeapsTried: 1, betaAsked: 2 }
+  d.stats = { whippers: 12, sends: 3, bigLeapsTried: 1, betaAsked: 2, excited: 0, calmBreaths: 0, questions: 0, festivals: 0 }
   d.poses = { starfish: { firstAt: at(2026, 9, 1).toISOString(), count: 4 } }
   d.brave = [
     {

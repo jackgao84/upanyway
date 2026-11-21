@@ -1,0 +1,260 @@
+{
+  "schemaVersion": 3,
+  "createdAt": "2026-09-01T10:00:00.000Z",
+  "setup": {
+    "parentDone": true,
+    "lookDone": true,
+    "complete": true
+  },
+  "parent": {
+    "pinHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pinSalt": "salt123",
+    "recoveryHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "recoverySalt": "rsalt456",
+    "names": [
+      "Mum",
+      "Dad"
+    ],
+    "dailyClimbMinutes": 25
+  },
+  "settings": {
+    "muted": true,
+    "music": false
+  },
+  "profile": {
+    "look": {
+      "hairStyle": "bun",
+      "hairColor": "#222222",
+      "skinTone": "#e8b48f",
+      "outfit": "tee",
+      "outfitColor": "#e2725b",
+      "helmet": "classic",
+      "helmetColor": "#f2c14e",
+      "backpack": "roll-top",
+      "backpackColor": "#5b8c85",
+      "gear": [
+        "gear-scarf",
+        "deco-lantern~sky-blue"
+      ]
+    },
+    "goatName": "Pip",
+    "mountainName": "Big Blue"
+  },
+  "lessonDone": true,
+  "pitches": {
+    "p01": {
+      "sends": 2,
+      "nightSends": 1,
+      "totalAttempts": 9,
+      "firstSentAt": "2026-09-02T10:00:00.000Z",
+      "run": {
+        "startedAt": "2026-09-05T10:00:00.000Z",
+        "lastCampId": "c1",
+        "lastCampRouteIndex": 2,
+        "whippers": 3,
+        "failedArcs": [
+          [
+            10,
+            20,
+            30,
+            40
+          ],
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        ],
+        "routeArcs": [
+          [
+            0,
+            0,
+            5,
+            5
+          ],
+          [
+            5,
+            5,
+            9,
+            9
+          ]
+        ],
+        "routePath": [
+          "c0",
+          "a",
+          "c1"
+        ],
+        "fallsBySpot": {
+          "c1": 3
+        },
+        "lastMissBySpot": {
+          "c1": {
+            "kind": "rope",
+            "launch": {
+              "angle": 70,
+              "power": 0.6
+            },
+            "bumped": false,
+            "gusted": true,
+            "arc": [
+              10,
+              20,
+              30,
+              40
+            ]
+          }
+        },
+        "highestRouteIndex": 3,
+        "night": false
+      },
+      "nightRun": null,
+      "lastSend": {
+        "at": "2026-09-04T10:00:00.000Z",
+        "attempts": 4,
+        "failedArcs": [
+          [
+            1,
+            1,
+            2,
+            2
+          ]
+        ],
+        "routeArcs": [
+          [
+            0,
+            0,
+            1,
+            1
+          ]
+        ],
+        "night": false
+      },
+      "revealedHolds": [
+        "h9"
+      ],
+      "foundCrumbles": []
+    }
+  },
+  "stats": {
+    "whippers": 12,
+    "sends": 3,
+    "bigLeapsTried": 1,
+    "betaAsked": 2
+  },
+  "poses": {
+    "starfish": {
+      "firstAt": "2026-09-01T10:00:00.000Z",
+      "count": 4
+    }
+  },
+  "brave": [
+    {
+      "id": "b-1",
+      "createdAt": "2026-09-01T10:00:00.000Z",
+      "text": "Ordered food by myself",
+      "ideaId": "order-food",
+      "oops": false,
+      "forecast": 7,
+      "worry": "I might say it wrong",
+      "status": "done",
+      "notTodayCount": 1,
+      "doneAt": "2026-09-01T12:00:00.000Z",
+      "really": 2,
+      "whatHappened": "The lady smiled",
+      "outcome": "nailed",
+      "learned": "It was quick",
+      "stoneDay": "2026-09-01"
+    },
+    {
+      "id": "b-2",
+      "createdAt": "2026-09-02T10:00:00.000Z",
+      "text": "Jump in the deep end",
+      "oops": false,
+      "forecast": 9,
+      "status": "planned",
+      "notTodayCount": 2,
+      "stoneDay": null
+    },
+    {
+      "id": "b-3",
+      "createdAt": "2026-09-03T10:00:00.000Z",
+      "text": "Sit on the edge first",
+      "oops": false,
+      "forecast": 5,
+      "status": "planned",
+      "notTodayCount": 0,
+      "smallerOf": "b-2",
+      "afterNotToday": true,
+      "stoneDay": null
+    }
+  ],
+  "letters": [
+    {
+      "id": "l-1",
+      "createdAt": "2026-09-02T10:00:00.000Z",
+      "from": "Dad",
+      "text": "Spotted! You asked for help.",
+      "openedAt": "2026-09-02T18:00:00.000Z",
+      "stoneDay": "2026-09-02"
+    }
+  ],
+  "grownupFlops": [
+    {
+      "id": "f-1",
+      "createdAt": "2026-09-02T10:00:00.000Z",
+      "who": "Mum",
+      "what": "Burnt the toast",
+      "learned": "Set a timer"
+    }
+  ],
+  "customIdeas": [
+    {
+      "id": "i-1",
+      "createdAt": "2026-09-02T10:00:00.000Z",
+      "text": "Say hi to the bus driver",
+      "oops": false
+    }
+  ],
+  "hiddenIdeas": [
+    "school-assembly",
+    "oops-worst-joke"
+  ],
+  "badges": {
+    "first-whipper": "2026-09-01T10:00:00.000Z",
+    "attempts-10": "2026-09-03T10:00:00.000Z"
+  },
+  "glossarySeen": [
+    "pitch",
+    "whipper"
+  ],
+  "looksScary": {
+    "meadow": {
+      "forecast": 8,
+      "really": 3,
+      "at": "2026-09-02T10:00:00.000Z"
+    },
+    "hollow": {
+      "forecast": 6,
+      "really": null,
+      "at": "2026-09-03T10:00:00.000Z"
+    }
+  },
+  "climbTime": {
+    "day": "2026-09-05",
+    "seconds": 312.5
+  },
+  "summit": {
+    "reached": false,
+    "finaleSeen": false
+  },
+  "flags": {
+    "ropeExplained": true,
+    "firstCampVisit": true,
+    "braveVsDangerousSeen": true,
+    "persistGranted": true
+  },
+  "testMode": false
+}

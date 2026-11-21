@@ -6,7 +6,12 @@
 
 ## Status
 
-- **Done.** All seven stages are complete and committed. Ready to deploy (DEPLOY.md).
+- **Courage update (owner follow-up, IN PROGRESS — see "Courage update" below for the requirements,
+  design and per-part status).** Parts: 0 foundation (schema v4) · 1 nerves meter · 2 windy ledges ·
+  3 ranger station + camp desk + closed trail · 4 watchers + Guessed vs really · 5 the goat's stage
+  fright · 6 the Mountain Festival · 7 REVIEW.md, every check, privacy scan, report. Nothing is pushed;
+  the owner says when.
+- **Done (before the courage update).** All seven stages are complete and committed. Ready to deploy (DEPLOY.md).
 - **Owner follow-ups (after Stage 7):**
   - [x] **Unlock rule: a pitch needs its stones and the pitch below sent** (Decision 5, amended). Pitch n opens
     when the cairn holds n − 2 stones AND Pitch n − 1 has been sent; the hidden-trail words name whichever is
@@ -315,6 +320,61 @@ can read her cairn to cheer her on. Then Pitch 1.
 ### Done means
 Installed on an iPad, set up in < 3 minutes, playable offline from Meadow Slopes to
 Sky Lake with real brave things opening the way, every check above passing.
+
+---
+
+## Courage update (owner follow-up after Stage 7)
+
+The owner's brief for this lives in `.brief/COURAGE.md` (gitignored: family context). This is the
+de-personalised, committed version. Purpose: practise being watched (and maybe judged), performing,
+and asking grown-ups for help. `[R]` = the owner's reject rules.
+
+### Requirements
+1. **Nerves meter.** Before Big Leaps and Looks Scary moments a heart meter fills. "I'm excited!" turns it
+   into jump power, or she follows the breathing guide to steady her climber. Both give the same help;
+   ignoring it is fine. [R] the meter blocking a jump, or appearing on ordinary moves.
+2. **Windy ledges.** Gusts that the breathing guide calms: a circle that grows 4 s (in) and shrinks 6 s
+   (out). No timer, no fail state.
+3. **Ranger station.** Some sections can't be read from the ground; the beta comes from asking the ranger
+   at the station or the helper at the camp desk, choosing or typing what to say. A closed-trail scene:
+   the trail she expected has moved and she asks where it went. Every helper is kind and glad she asked.
+   [R] strangers on the trail: helpers are staff at a desk or station.
+4. **Watchers.** On some pitches climbers and animals watch from nearby ledges. Before the pitch she
+   guesses how many will laugh if she falls; afterwards the game shows what they were really doing (their
+   own climbs, not looking, or cheering). A "Guessed vs really" tally on the Weather Station.
+   [R] any watcher who laughs, points or frowns, even gently.
+5. **The goat's stage fright.** A story in 3–4 chapters at camp: the goat (her name for it) has to sing at
+   the Mountain Festival and is scared of the other goats watching. She coaches it by choosing or typing
+   advice. What she types is saved and quoted back at the cairn when she logs a brave thing and before
+   the festival ("Remember what you told <goat>?"). [R] the goat's fear solved by being told not to be scared.
+6. **The Mountain Festival** (the story's finale). A short rhythm section, an original melody synthesised in
+   Web Audio: the goat sings, she taps the beat. A missed beat costs nothing; the show only ends early if
+   she stops. Generous timing windows and a tap-along latency calibration. [R] accuracy percentages,
+   stars, grades or any score.
+- **Unlocking.** Progress = stones added + pitches sent since this update first loaded on the device.
+  Straight away: 1, 2, 3 and chapter 1. Watchers start on the next pitch she opens. Each later chapter
+  needs a progress threshold AND ≥ 7 days since the previous chapter opened; the festival also waits for
+  an optional "festival opens on" date (parent mode). Thresholds + day gap in tuning.ts. The festival
+  replays freely once open. Parent mode: "Open the next chapter now". Test mode unlocks everything.
+  Climbing still counts against the daily sun; camp does not.
+- **Badges, trying only:** first "I'm excited", first calm breath on a windy ledge, first question at the
+  ranger station, first festival.
+- **Storage:** schema bump + migration from v3, tested against a fixture built from the v3 schema with
+  made-up data (never a real save). Never reset or drop progress; every new storage key `upanyway:`.
+- **Privacy:** no name, age or personal detail in code, tests, docs or commit messages; the same privacy
+  scan as Decision 88 before any push.
+- **REVIEW.md:** every new kid-facing line, grouped by feature.
+- **Checks:** typecheck, stub search, validator, unit, Playwright (migration test, an e2e run through each
+  new feature in test mode). Stop before pushing.
+
+### Part status
+- [x] **0. Foundation: schema v4** (Decision 91). `COURAGE` constants in `game/tuning.ts` (outside `TUNING`,
+  which is hashed into every level). `SaveData.story / watchers / helpers / festival` + four new `stats`
+  counts; `v3to4` migration + `courageStart()`; `model/story.ts` (progress, opening rule, advice, quote);
+  `model/unlocks.herPitch`. Tests: `migrationV4.test.ts` (against `tests/unit/fixtures/save-v3.json`),
+  `story.test.ts`; older migration/backup tests updated for v4.
+- [ ] 1. Nerves meter  - [ ] 2. Windy ledges  - [ ] 3. Ranger station  - [ ] 4. Watchers
+- [ ] 5. The goat's stage fright  - [ ] 6. The Mountain Festival  - [ ] 7. REVIEW.md + checks + report
 
 ---
 
@@ -1231,6 +1291,25 @@ Test mode never writes stats, poses, badges, stones or attempts.
     max-age=600): back in the foreground → the button, nothing reloads by itself, a second tab mid-climb is
     never reloaded, the tap switches over with only the old `upanyway:` cache gone, the other app's caches
     and keys kept and her save unchanged; and on launch. Each check fails with its piece knocked out.
+
+91. **Schema v4: the courage update's save (owner follow-up after Stage 7).** Every new field lives inside the
+    one save document (`upanyway:save`; its backup `upanyway:save:backup`), so no new storage key was needed
+    and the prefix rule is unchanged; the key-prefix scan still covers everything. New: `story` (since +
+    baselines, chapter open/played times, her typed advice, the festival date, the cairn's quote turn),
+    `watchers` (from, the guess for a run in progress, the tally), `helpers` (misty sections read, the moved
+    trail and when she asked), `festival.latencyMs`, and `stats.excited / calmBreaths / questions /
+    festivals` (badge triggers, never displayed). **Migration v3 → v4** only adds: it reads her progress with
+    the game's own rules on a normalised copy (`courageStart`): `story` baselines = her placed stones and
+    `stats.sends` at this load (so nothing from before counts; a later load keeps them), chapter 1 opened
+    now; `watchers.from` = the next pitch to open (`nextLockedPitch`; with everything open, Pitch 1, i.e. the
+    next climb); `helpers.closedTrail` = the pitch she is on (`herPitch`, the Trail Map's "you are here"),
+    Pitch 2 instead of Pitch 1. Test mode is ignored for those starting points. A new game: baselines 0,
+    watchers from Pitch 2, the moved trail Pitch 2's (Pitch 1 follows the first run at once).
+    `normalize()` fills a current file missing any of the three the same way. Migration functions now take
+    `now` (`MIGRATIONS[v](doc, now)`). The courage constants are `COURAGE` in tuning.ts, not in `TUNING`
+    (hashed into every level's solution), so the levels needed no re-validation. Progress counts every send
+    (`stats.sends`, day and night; test-mode climbs record nothing). The e2e `climberSave()` turns watchers
+    and the moved trail off so specs about other things aren't interrupted; the courage specs turn them on.
 
 ## Known issues
 

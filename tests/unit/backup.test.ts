@@ -2,9 +2,27 @@ import { describe, expect, it } from 'vitest'
 import { IMPORT_ERRORS, applyImport, backupFileName, exportJson, parseImport } from '../../src/storage/backup'
 import { KEYS } from '../../src/storage/keys'
 import { NEWER_VERSION } from '../../src/storage/migrations'
-import { CURRENT_SCHEMA_VERSION, defaultSave } from '../../src/storage/schema'
+import { CURRENT_SCHEMA_VERSION, defaultSave, defaultStory, type SaveData } from '../../src/storage/schema'
 import { MemoryStorage, Store } from '../../src/storage/store'
 import { DAY1, at, richSave } from './fixtures'
+
+
+/** Take out what schema v4 added (the courage update), leaving an older-shaped document. */
+function stripV4(d: Record<string, unknown>): void {
+  for (const k of ['story', 'watchers', 'helpers', 'festival']) delete d[k]
+  const stats = d.stats as Record<string, unknown>
+  for (const k of ['excited', 'calmBreaths', 'questions', 'festivals']) delete stats[k]
+}
+
+/** What the v3 → v4 step gives the rich save at DAY1 (2 stones, 3 sends, Pitch 3 next to open, on Pitch 1). */
+function migratedV4(): Pick<SaveData, 'story' | 'watchers' | 'helpers' | 'festival'> {
+  return {
+    story: defaultStory(DAY1, 2, 3),
+    watchers: { from: 'p03', guesses: {}, tally: [] },
+    helpers: { read: [], closedTrail: 'p02', trailAsked: null },
+    festival: { latencyMs: null },
+  }
+}
 
 describe('export', () => {
   it('writes pretty JSON with the app marker and export time', () => {
@@ -50,9 +68,10 @@ describe('import', () => {
     delete v1.hiddenIdeas
     delete v1.parent.recoveryHash
     delete v1.parent.recoverySalt
+    stripV4(v1)
     v1.schemaVersion = 1
     const r = parseImport(JSON.stringify({ app: 'upanyway', exportedAt: DAY1.toISOString(), schemaVersion: 1, data: v1 }), DAY1)
-    expect(r.ok && r.data).toStrictEqual({ ...richSave(), parent: { ...richSave().parent, recoveryHash: '', recoverySalt: '' }, hiddenIdeas: [] })
+    expect(r.ok && r.data).toStrictEqual({ ...richSave(), ...migratedV4(), parent: { ...richSave().parent, recoveryHash: '', recoverySalt: '' }, hiddenIdeas: [] })
   })
 
   it('carries the recovery code (its hash, never the code), and a backup from before codes (v2) restores with none', () => {
@@ -64,9 +83,10 @@ describe('import', () => {
     const v2 = JSON.parse(JSON.stringify(richSave())) as Record<string, unknown> & { parent: Record<string, unknown> }
     delete v2.parent.recoveryHash
     delete v2.parent.recoverySalt
+    stripV4(v2)
     v2.schemaVersion = 2
     const old = parseImport(JSON.stringify({ app: 'upanyway', exportedAt: DAY1.toISOString(), schemaVersion: 2, data: v2 }), DAY1)
-    expect(old.ok && old.data).toStrictEqual({ ...richSave(), parent: { ...richSave().parent, recoveryHash: '', recoverySalt: '' } })
+    expect(old.ok && old.data).toStrictEqual({ ...richSave(), ...migratedV4(), parent: { ...richSave().parent, recoveryHash: '', recoverySalt: '' } })
   })
 
   it('round-trips a brand-new save too', () => {

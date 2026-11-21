@@ -107,3 +107,16 @@ export function trailReach(d: SaveData, stones = totalStones(d)): TrailReach {
   while (open < PITCH_IDS.length && reasonWith(d, PITCH_IDS[open], stones) === null) open++
   return { open, stones: Math.min(PITCH_IDS.length, Math.max(0, Math.floor(stones)) + 2) }
 }
+
+/**
+ * The day pitch she is on (the Trail Map's "you are here", map/trail.ts): the lowest open pitch with a
+ * run in progress or not sent yet, else the highest open pitch.
+ */
+export function herPitch(d: SaveData): LevelId {
+  const open = openPitches(d)
+  const at = open.find((id) => {
+    const p = d.pitches[id]
+    return !p || p.sends === 0 || p.run !== null
+  })
+  return at ?? open[open.length - 1] ?? PITCH_IDS[0]
+}
