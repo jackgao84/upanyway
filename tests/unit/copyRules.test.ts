@@ -11,6 +11,7 @@ import { describe, expect, it } from 'vitest'
 import { BADGES } from '../../src/content/badges'
 import { CHEER } from '../../src/content/cheer'
 import * as COURAGE_COPY from '../../src/content/courage'
+import { ASK, HELPERS, STEP_WORDS } from '../../src/content/helpers'
 import { CAMP_COPY, GATE_COPY, RECOVERY_COPY, SETUP_COPY } from '../../src/content/copy'
 import { FALL_POSES } from '../../src/content/fallPoses'
 import { glossary } from '../../src/content/glossary'
@@ -55,6 +56,10 @@ function strings(value: unknown, path: string, out: [string, string][] = []): [s
 const KID_NARRATOR = {
   // The courage update: every narrator string in content/courage.ts.
   COURAGE_COPY,
+  // The helpers talk to her too: no morals from them either.
+  HELPERS,
+  ASK,
+  STEP_WORDS,
   SETUP_COPY,
   CAMP_COPY,
   CLIMB_COPY,

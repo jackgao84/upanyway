@@ -42,7 +42,11 @@ import { betaMapCard, type BetaMapCard } from './betaMap'
 import { badgeCards, CardQueue, flopCard, introduceWord, isNew, wordCard, type WordBook } from './cards'
 import { CLIMB_COPY } from './copy'
 import { forecastPrompt, reallyPrompt, sunsetLine, sunsetPrompt, type GoatInfo } from './prompts'
+import { ASK_COPY } from '../../content/courage'
+import { HELPERS } from '../../content/helpers'
 import { windyLedgesOf } from '../../content/windyLedges'
+import { MistLayer } from '../../game/render/mist'
+import { isSectionRead, sectionsOn, unreadSectionAbove } from '../../model/helpers'
 import { WindyLedges } from '../../game/render/windy'
 import type { Camera } from '../../game/camera'
 import { nervesMeter, type NervesMeter } from './nerves'
@@ -154,13 +158,19 @@ export class ClimbPlay {
   // The nerves meter (courage update): at most one at a time, once per spot on a climb.
   private nerves: NervesMeter | null = null
   private readonly nervesShownAt = new Set<string>()
+  // Misty stretches (courage update): the mist itself, and the Ask button at the camp under one.
+  private readonly mist: MistLayer
+  private askBtn: HTMLButtonElement | null = null
+  private readonly mistSaidAt = new Set<string>()
+
   // Windy ledges (courage update): their gusts, and the Breathe card while she stands on one.
   private readonly windy: WindyLedges
   private windyCard: WindyCard | null = null
   private readonly windyShownAt = new Set<string>()
   /** Extra drawing on the canvas, in the renderer's hook slots (Looks Scary, windy ledges, …). */
-  private readonly layers: Record<'behind' | 'fog' | 'front', ((ctx: CanvasRenderingContext2D, camera: Camera, t: number) => void)[]> = {
+  private readonly layers: Record<'behind' | 'ledges' | 'fog' | 'front', ((ctx: CanvasRenderingContext2D, camera: Camera, t: number) => void)[]> = {
     behind: [],
+    ledges: [],
     fog: [],
     front: [],
   }
@@ -255,6 +265,10 @@ export class ClimbPlay {
       if (this.scary.kind === 'bridge') this.stage.renderer.setBridgeGaps(() => this.scary.bridgeGaps())
     }
 
+    // Misty stretches she hasn't asked about: the rock above that camp hides in the mist.
+    this.mist = new MistLayer(this.level, sectionsOn(this.levelId).filter((s) => !isSectionRead(d, s.id)))
+    if (this.mist.count) this.addLayer('ledges', (ctx, camera, t) => this.mist.draw(ctx, camera, t))
+
     // Windy ledges: gusts you can see (never felt by physics) and a breath that settles them.
     this.windy = new WindyLedges(this.level, windyLedgesOf(this.levelId))
     if (this.windy.count) this.addLayer('front', (ctx, camera, t) => this.windy.draw(ctx, camera, t))
@@ -290,7 +304,7 @@ export class ClimbPlay {
   // Housekeeping
 
   /** Draw something extra in one of the renderer's hook slots (several can share a slot). */
-  private addLayer(slot: 'behind' | 'fog' | 'front', fn: (ctx: CanvasRenderingContext2D, camera: Camera, t: number) => void): void {
+  private addLayer(slot: 'behind' | 'ledges' | 'fog' | 'front', fn: (ctx: CanvasRenderingContext2D, camera: Camera, t: number) => void): void {
     const list = this.layers[slot]
     list.push(fn)
     if (list.length === 1) this.stage.renderer.setHook(slot, (ctx, _s, camera, t) => {
@@ -325,6 +339,7 @@ export class ClimbPlay {
     this.prompt = null
     this.nerves?.close()
     this.windyCard?.close()
+    this.mist.destroy()
     this.map?.destroy()
     this.map = null
     ambient.stop()
@@ -419,6 +434,7 @@ export class ClimbPlay {
     // Leaping is always fine: the meter (if it was up) has done its job or wasn't needed.
     this.nerves?.close()
     this.windyCard?.close()
+    this.hideAsk()
     this.revealedThisFall = false
     sfx.whoosh(e.power)
     if (e.bigLeap && e.towardBigLeapTarget) {
@@ -430,6 +446,7 @@ export class ClimbPlay {
   private onLand(e: EngineEvents['land']): void {
     const from = this.lastLaunch?.fromId ?? null
     const facts = this.recorder.landing(e, from)
+    this.mist.landedOn(e.id)
     this.aimedHere = false
     if (e.isCamp) this.attemptEnded = true
     if (e.isTop) return // the send speaks for itself
@@ -544,7 +561,43 @@ export class ClimbPlay {
     }
     this.maybeNerves()
     this.maybeWindy()
+    this.maybeAsk()
     this.offerBeta()
+  }
+
+  // -------------------------------------------------------------------------------------------
+  // Misty stretches (courage update, part 3)
+
+  /**
+   * At the camp under a misty stretch she hasn't asked about: the goat says it can't read the way
+   * (once per stretch on a climb) and an Ask button goes to the helper who knows. Never blocks: she
+   * can leap into the mist any time.
+   */
+  private maybeAsk(): void {
+    const s = this.session
+    if (this.destroyed || this.map || this.prompt || s.phase !== 'ready') return
+    const section = unreadSectionAbove(save(), this.levelId, s.elementId)
+    if (!section) return
+    if (!this.mistSaidAt.has(section.id)) {
+      this.mistSaidAt.add(section.id)
+      this.say(this.pick('mistAhead'), NORMAL)
+    }
+    if (this.askBtn) return
+    const label = section.helper === 'ranger' ? ASK_COPY.askRanger : ASK_COPY.askDesk
+    const btn = button(label, {
+      variant: 'secondary',
+      icon: 'question',
+      class: 'climb-hud__ask',
+      onClick: () => this.nav(`/ask/${section.helper}?about=${encodeURIComponent(section.id)}&from=${this.levelId}`),
+    })
+    btn.dataset.helper = HELPERS[section.helper].id
+    this.askBtn = btn
+    this.hud.appendChild(btn)
+  }
+
+  private hideAsk(): void {
+    this.askBtn?.remove()
+    this.askBtn = null
   }
 
   // -------------------------------------------------------------------------------------------
@@ -887,6 +940,7 @@ export class ClimbPlay {
     this.hideBeta()
     this.nerves?.close()
     this.windyCard?.close()
+    this.hideAsk()
     this.bubble.hide()
     this.stage.setFrozen('sunset', true)
     this.stage.setFrozen('arrive', false)
@@ -933,6 +987,7 @@ export class ClimbPlay {
     this.bubble.hide()
     this.nerves?.close()
     this.windyCard?.close()
+    this.hideAsk()
     this.stage.setFrozen('map', true)
     const q = this.night ? '?night=1' : ''
     const next = this.nextPitch()

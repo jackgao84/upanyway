@@ -18,6 +18,7 @@ import { goatAvatar, markWordSeen, now, save, update } from '../app/context'
 import type { Screen } from '../app/router'
 import { applyUpdateIfSafe, onUpdateReady, updateReady } from '../app/sw-register'
 import { CAMP_COPY } from '../content/copy'
+import { ASK_COPY } from '../content/courage'
 import { dayKey } from '../model/clock'
 import { goatVoice, scriptedLine, type SpokenLine } from '../model/goatVoice'
 import { placeWaitingStones, stoneOrder, unopenedLetters, waitingStones } from '../model/stones'
@@ -176,6 +177,8 @@ export const campScreen: Screen = (root, ctx) => {
     }),
     tile({ label: c.wardrobe, icon: 'wardrobe', tone: 'crumble', onClick: go('/wardrobe') }),
     tile({ label: c.badges, icon: 'badge', tone: 'summit', onClick: go('/badges') }),
+    // The courage update: the camp desk (ask a helper) — the goat's story tile joins it in part 5.
+    tile({ label: ASK_COPY.campDesk, icon: 'question', tone: 'leaf', onClick: go('/ask/desk'), class: 'camp__desk' }),
   )
 
   root.appendChild(

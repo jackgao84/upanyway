@@ -1,0 +1,139 @@
+/* A conversation (ui/talk.ts): bubbles left (a helper, the goat) and right (her). */
+.talk {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.talk__log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.talk__line {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  max-width: 92%;
+  animation: talk-in 0.32s var(--ease-out) both;
+}
+.talk__line--right {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+.talk__avatar {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--paper-2);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.9), 0 3px 0 rgba(201, 165, 130, 0.6);
+}
+.talk__avatar > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.talk__bubble {
+  position: relative;
+  padding: 10px 14px 12px;
+  border-radius: 18px 18px 18px 6px;
+  background: var(--card);
+  box-shadow:
+    0 3px 0 rgba(201, 165, 130, 0.7),
+    0 10px 18px -14px rgba(80, 44, 24, 0.5);
+  font-size: var(--fs-md);
+  line-height: 1.35;
+}
+.talk__line--right .talk__bubble {
+  border-radius: 18px 18px 6px 18px;
+  background: #fff4dc;
+}
+.talk__name {
+  display: block;
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.talk__line[data-tone='ranger'] .talk__name { color: var(--leaf-deep); }
+.talk__line[data-tone='desk'] .talk__name { color: var(--coral-deep); }
+.talk__line[data-tone='goat'] .talk__name { color: var(--plum); }
+.talk__line[data-tone='her'] .talk__name { color: var(--sky-deep); }
+.talk__line[data-tone='note'] .talk__bubble {
+  background: transparent;
+  box-shadow: none;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+.talk__dots {
+  display: inline-flex;
+  gap: 5px;
+  padding: 6px 2px 2px;
+}
+.talk__dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-faint);
+  animation: talk-dot 0.9s ease-in-out infinite;
+}
+.talk__dots i:nth-child(2) { animation-delay: 0.15s; }
+.talk__dots i:nth-child(3) { animation-delay: 0.3s; }
+.talk__turn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.talk__turn:empty {
+  display: none;
+}
+.talk__prompt {
+  margin: var(--s-2) 0 0;
+  font-weight: 800;
+  font-size: var(--fs-md);
+}
+.talk__options,
+.talk__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.talk__option {
+  justify-content: flex-start;
+  text-align: left;
+  min-height: var(--tap);
+  white-space: normal;
+  line-height: 1.3;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.talk__own-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.talk__own {
+  align-self: flex-start;
+  min-height: var(--tap-min);
+}
+.talk__own-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.talk__actions .btn {
+  min-height: var(--tap);
+}
+@keyframes talk-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes talk-dot {
+  0%, 100% { transform: translateY(0); opacity: 0.5; }
+  50% { transform: translateY(-4px); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .talk__line, .talk__dots i { animation: none; }
+}

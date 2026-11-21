@@ -13,7 +13,10 @@ import { setClimbDebug } from '../debug'
 import type { Screen } from '../app/router'
 import { getLevel } from '../game/levels'
 import { PITCH_IDS, type LevelId } from '../game/types'
-import { isNightOpen, lockReason } from '../model/unlocks'
+import { isTrailClosed } from '../model/helpers'
+import { isNightOpen, lockReason, pitchNumber } from '../model/unlocks'
+import './ask/ask.css'
+import { trailClosedCard } from './ask/trailClosed'
 import { CLIMB_COPY } from './climb/copy'
 import { trailheadCard } from './map/trailhead'
 import { ClimbPlay } from './climb/play'
@@ -51,6 +54,26 @@ export const climbScreen: Screen = (root, ctx) => {
     return () => {
       setClimbDebug(null)
       p.close()
+    }
+  }
+  // The moved trail (courage update): asked about at the camp desk before the climb is found again.
+  if (!night && isTrailClosed(d, level.id)) {
+    const card = trailClosedCard({
+      pitchNumber: pitchNumber(level.id),
+      onAsk: () => ctx.navigate(`/ask/desk?about=trail&from=${level.id}`, { replace: true }),
+      onCamp: () => ctx.navigate('/camp', { replace: true }),
+    })
+    setClimbDebug({
+      state: () => null,
+      climberClient: () => null,
+      maxDragPx: () => 0,
+      worldToClient: () => null,
+      levelId: () => level.id,
+      pendingPrompt: () => 'moved',
+    })
+    return () => {
+      setClimbDebug(null)
+      card.close()
     }
   }
   const play = new ClimbPlay(root, { level, night, navigate: ctx.navigate })

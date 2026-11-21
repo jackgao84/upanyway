@@ -386,7 +386,17 @@ and asking grown-ups for help. `[R]` = the owner's reject rules.
   standing), play.ts `maybeWindy()` + a hook-slot stack (`addLayer`, so the Looks Scary set-piece, windy
   ledges and later layers share the renderer's slots). Badge `calm-breath`. Goat `windyLedge`, `windCalm`.
   REVIEW.md §4.2. Tests: `windyLedges.test.ts` (placement rules; rhythm; calm stays calm).
-- [ ] 3. Ranger station  - [ ] 4. Watchers
+- [x] **3. Ranger station, camp desk, misty stretches, the moved trail** (Decision 94). `content/helpers.ts`
+  (helpers, `MIST_SECTIONS` on p01–p04, p06, p10, p12, p16, her ways to ask + the helper's answer to each,
+  `stepWords`/`sectionSteps`: the beta from the level data), `model/helpers.ts` (read, the moved trail,
+  topics, `recordAsk`; test-mode memory), `screens/ask.ts` (`#/ask/ranger|desk?about=&from=`) +
+  `ask/avatars.ts`, `ask/sketch.ts`, `ask/trailClosed.ts`, `ask/ask.css`, `ui/talk.ts` + `talk.css` (the
+  conversation, shared with the goat's chapters), `game/art/helpers.ts` (Ranger Maple, Fern, the desk scene),
+  `game/render/mist.ts` + a new renderer hook slot `'ledges'` (over the rock, under her). Climb: Ask button at
+  the camp under an unread stretch, goat `mistAhead`; climb.ts shows the Trail closed card (debug
+  `pendingPrompt` 'moved'). Camp tile "Camp desk"; the Trail Map's footer "Ranger station". Badge
+  `first-question`. REVIEW.md §4.3. Tests: `helpers.test.ts`.
+- [ ] 4. Watchers
 - [ ] 5. The goat's stage fright  - [ ] 6. The Mountain Festival  - [ ] 7. REVIEW.md + checks + report
 
 ---
@@ -1347,6 +1357,24 @@ Test mode never writes stats, poses, badges, stones or attempts.
     taps Done or Close; after the first whole breath that ledge's gusts ease away over 2 s and stay settled
     for the rest of the climb, the goat says a `windCalm` line, and `stats.calmBreaths` counts it (the
     badge; nothing written in test mode). No timer, nothing to fail.
+
+94. **Asking for help (courage update, part 3).** *Helpers are staff at a desk* (the owner's reject): Ranger
+    Maple at the ranger station (reached from the Trail Map's footer, or the climb) and Fern at the camp desk
+    (a camp tile), each drawn behind a desk with a kind face that never frowns. *Some sections can't be read
+    from the ground:* `MIST_SECTIONS`, a stretch from a camp to the next camp drawn under soft cloud banks
+    (`MistLayer`, over the rock and under her). Purely drawn: the validator, physics and level data are
+    unchanged and she can still leap into it (landing inside thins it for that climb). At the camp under one
+    she hasn't asked about, the goat says it can't read the way and an Ask button appears; nothing blocks.
+    The beta is worked out from the level data (`stepWords`: size, direction, ledge/hold/camp) so it always
+    matches the rock, plus a pencil sketch map of the stretch with numbered steps. Asking lifts the mist for
+    good (`helpers.read`). *Choosing or typing:* three ways to say it, each answered specifically (an anxious
+    "sorry to bother you" gets "You're not bothering me one bit"), or her own words ("Say it my own way",
+    not saved). Every answer is glad she asked; then an optional thanks and the goat's `askedHelper` line.
+    *The moved trail:* `helpers.closedTrail` (Decision 91) shows a "Trail closed" card in place of that
+    pitch's day climb (from the map, the Beta Map's next button or a link) until she asks Fern where it went:
+    a fallen tree, the new way round by the waterfall, and a sketch. No progress is lost or reset. Test mode
+    never blocks and writes nothing: what she asks there is remembered for the visit only. Camp, not climbing:
+    no climbing time is used.
 
 ## Known issues
 

@@ -188,3 +188,15 @@
 @media (prefers-reduced-motion: reduce) {
   .windy:not(.is-steady) .windy__icon { animation: none; }
 }
+.climb-hud__ask {
+  min-height: var(--tap);
+  max-width: min(280px, calc(100vw - var(--safe-left) - var(--safe-right) - 120px));
+  white-space: normal;
+  animation: climb-pop 0.42s var(--ease-pop);
+  box-shadow:
+    0 4px 0 var(--btn-edge),
+    0 14px 24px -14px rgba(80, 44, 24, 0.55);
+}
+.climb-hud__ask .btn__icon {
+  color: var(--leaf-deep);
+}

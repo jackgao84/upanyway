@@ -13,6 +13,7 @@
  *   summit pitch's Beta Map): camp, the Trail Map and any climb route open the finale first, so the
  *   goat's first time out of the pack is never skipped.
  */
+import { askScreen } from '../screens/ask'
 import { cairnScreen } from '../screens/cairn'
 import { campScreen } from '../screens/camp'
 import { climbScreen } from '../screens/climb'
@@ -69,6 +70,7 @@ export const ROUTES: Route[] = [
   { pattern: '/letters', screen: lettersScreen },
   { pattern: '/wardrobe', screen: wardrobeScreen },
   { pattern: '/badges', screen: badgesScreen },
+  { pattern: '/ask/:who', screen: askScreen },
   { pattern: '/finale', screen: finaleScreen, className: 'screen--fixed' },
   { pattern: '/parent', screen: gateScreen },
   { pattern: '/parent/:page', screen: parentScreen },

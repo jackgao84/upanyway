@@ -58,7 +58,7 @@ export interface CharacterDrawer {
  * only) · 'front': over everything in the world · 'screen': after the vignette.
  */
 export type RenderHook = (ctx: CanvasRenderingContext2D, session: ClimbSession, camera: Camera, t: number) => void
-export type HookSlot = 'behind' | 'fog' | 'front' | 'screen'
+export type HookSlot = 'behind' | 'ledges' | 'fog' | 'front' | 'screen'
 
 const NO_GAPS: readonly number[] = []
 
@@ -82,7 +82,7 @@ export class Renderer {
   private levelId: string | null = null
   private readonly seed: string
   private sized = false
-  private readonly hooks: Record<HookSlot, RenderHook | null> = { behind: null, fog: null, front: null, screen: null }
+  private readonly hooks: Record<HookSlot, RenderHook | null> = { behind: null, ledges: null, fog: null, front: null, screen: null }
   private mist: HTMLCanvasElement | null = null
   private readonly fog: FogLayer
   private readonly fogInfo: FogInfo = { bigLeapTarget: null, her: null, onFog: null }
@@ -182,6 +182,8 @@ export class Renderer {
     terrain.bridgeGaps = this.gaps ? this.gaps() : NO_GAPS
     terrain.drawLedges(ctx, view, session, t, wind.active ? wind : null)
     wind.drawSocks(ctx, view, t)
+    // 5a. Over the ledges, under her (a misty stretch hides the rock, never her).
+    this.hook('ledges', ctx, session, camera, t, view)
     // 5b. Fog (Cloud Steps thick, the summit lightly), whatever sits on it, then chalk and the ghost.
     if (fog) {
       const info = this.fogInfo
@@ -378,7 +380,7 @@ export class Renderer {
     freeCanvas(this.mist)
     this.mist = null
     this.session = null
-    this.hooks.behind = this.hooks.fog = this.hooks.front = this.hooks.screen = null
+    this.hooks.behind = this.hooks.ledges = this.hooks.fog = this.hooks.front = this.hooks.screen = null
     this.canvas.width = 0
     this.canvas.height = 0
   }

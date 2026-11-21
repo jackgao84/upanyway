@@ -15,7 +15,9 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { BADGES, type BadgeId } from '../../src/content/badges'
-import { BREATH_WORDS, NERVES_COPY, WINDY_COPY } from '../../src/content/courage'
+import { ASK_COPY, BREATH_WORDS, NERVES_COPY, TRAIL_COPY, WINDY_COPY } from '../../src/content/courage'
+import { ASK, HELPERS, MIST_SECTIONS, sectionSteps } from '../../src/content/helpers'
+import { getLevel } from '../../src/game/levels'
 import { WINDY_LEDGES } from '../../src/content/windyLedges'
 import { FALL_POSES } from '../../src/content/fallPoses'
 import { GOAT_LINES, GOAT_MOMENTS, SCRIPTED, type GoatLine, type GoatMoment, type ScriptedKey } from '../../src/content/goatLines'
@@ -509,9 +511,61 @@ function layoutGoat(placed: Placed): { sections: Section[]; courage: Feature[] }
     ],
   }
 
+  const said = (who: string, text: string): Bullet => ({ text, notes: [who] })
+  const choices = (set: readonly { says: string; reply: string }[]): Bullet[] =>
+    set.flatMap((c, i) => [said(`she can say (${i + 1})`, c.says), said(`the helper answers (${i + 1})`, c.reply)])
+  const helpers: Feature = {
+    title: 'The ranger station and the camp desk',
+    what: `Some stretches of a pitch are hidden in mist from below (${MIST_SECTIONS.map((s) => `Pitch ${Number(s.level.slice(1))}`).join(', ')}): the ledges are still there, she just can’t read the way. At the camp under one, the goat says so and an Ask button appears. The beta comes from ${HELPERS.ranger.name} at the ranger station (also on the Trail Map) or ${HELPERS.desk.name} at the camp desk (a tile at camp). She picks one of three ways to say it or types her own; every helper is staff at a desk, kind, and glad she asked. Asking lifts that mist for good. The moved trail: one pitch’s trail has moved (the one she was on when the update first loaded; Pitch 2 in a new game), and the climb shows a Trail closed card until she asks at the camp desk where it went. {n} is the pitch number.`,
+    groups: [
+      {
+        title: 'The helpers',
+        when: 'At the ranger station or the camp desk. Their greeting first; then she asks, and they answer.',
+        fills: '{n} is the pitch she is asking about.',
+        parts: [
+          { label: 'Greetings', bullets: [said(HELPERS.ranger.name, HELPERS.ranger.greet), said(HELPERS.desk.name, HELPERS.desk.greet)] },
+          { label: 'A misty stretch', bullets: [...choices(ASK.mist), said('the helper answers her own words', ASK.mistOwn), said('then', ASK.mistIntro), said('asked again', ASK.again)] },
+          {
+            label: 'The moved trail (the camp desk)',
+            bullets: [...choices(ASK.trail), said('the helper answers her own words', ASK.trailOwn), said('then', ASK.trailWhy), said('then', ASK.trailWay)],
+          },
+          {
+            label: 'Thanks, and nothing to ask',
+            bullets: [
+              ...ASK.thanks.map((t) => said('she can say', t)),
+              said('the helper answers', ASK.thanksReply),
+              said(`${HELPERS.ranger.name}, nothing to ask about`, ASK.nothing.ranger),
+              said(`${HELPERS.desk.name}, nothing to ask about`, ASK.nothing.desk),
+            ],
+          },
+        ],
+      },
+      {
+        title: 'The beta for each misty stretch',
+        when: 'Worked out from the rock itself (one line per leap), shown beside the helper’s sketch map.',
+        parts: MIST_SECTIONS.map((s) => ({
+          label: `Pitch ${Number(s.level.slice(1))} (ask ${s.helper === 'ranger' ? HELPERS.ranger.name : HELPERS.desk.name})`,
+          bullets: sectionSteps(getLevel(s.level)!, s).map((text, i) => ({ text, notes: [`step ${i + 1}`] })),
+        })),
+      },
+      {
+        title: 'On screen',
+        when: 'The ranger station and camp desk screens, the climb’s Ask button, the Trail Map and camp, and the moved trail’s card.',
+        fills: '{n} is a pitch or step number.',
+        parts: [wordsPart('The screens and buttons', ASK_COPY), wordsPart('The moved trail’s card', TRAIL_COPY)],
+      },
+      {
+        title: 'The goat',
+        when: 'At the camp under a misty stretch she hasn’t asked about (once per stretch on a climb); at the end of the conversation.',
+        parts: [goatPart('The mist ahead', 'mistAhead', 'climb'), goatPart('After asking', 'askedHelper', 'camp')],
+      },
+      { title: 'Badge', when: 'Her first question to a helper (not in test mode).', parts: one(badgeWords('first-question')) },
+    ],
+  }
+
   return {
     sections: [firstRun, lesson, endOfSetup, climbing, looksScary, camp, skyLake],
-    courage: [nerves, windy],
+    courage: [nerves, windy, helpers],
   }
 }
 

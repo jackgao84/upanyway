@@ -15,6 +15,7 @@
  * The picture is one canvas painted per size and mode (map/paint.ts); markers and words are DOM on
  * top, placed in percentages of the same normalised map (map/trail.ts), so they always line up.
  */
+import { ASK_COPY } from '../content/courage'
 import './map/map.css'
 import { markWordSeen, now, releaseCanvas, save, sizeCanvas } from '../app/context'
 import type { Screen } from '../app/router'
@@ -298,7 +299,8 @@ export const mapScreen: Screen = (root, ctx) => {
     // The intro (with the first-time card for "pitch") rides in the footer, so scrolling the map to
     // her marker never hides it under the header.
     body: [frame],
-    footer: [intro, footerButton],
+    // The ranger station sits by the trail (courage update): ask about anything misty up there.
+    footer: [intro, footerButton, button(ASK_COPY.rangerStation, { variant: 'ghost', icon: 'question', class: 'trailmap__ranger', onClick: () => ctx.navigate('/ask/ranger') })],
   })
   root.appendChild(layout)
   buildLayer()

@@ -5,7 +5,7 @@ Every built-in idea card she can pick and everything the goat says, in one place
 - 49 brave ideas in 5 groups
 - 22 Oops Missions
 - 286 goat lines in 45 groups
-- the courage update (section 4): 22 more goat lines and 24 lines on screen, in 2 features
+- the courage update (section 4): 30 more goat lines and 114 lines on screen, in 3 features
 
 **This file is generated from the game’s content. Don’t edit it by hand.**
 
@@ -838,3 +838,178 @@ A whole breath: the wind settles:
 - Breathing With the Wind *(badge name)*
 - On a windy ledge, you breathed in slowly and out even slower. *(once earned)*
 - On a windy ledge, tap Breathe and breathe with the circle. *(before it is earned: how to earn it)*
+
+### 4.3 The ranger station and the camp desk
+
+Some stretches of a pitch are hidden in mist from below (Pitch 1, Pitch 2, Pitch 3, Pitch 4, Pitch 6, Pitch 10, Pitch 12, Pitch 16): the ledges are still there, she just can’t read the way. At the camp under one, the goat says so and an Ask button appears. The beta comes from Ranger Maple at the ranger station (also on the Trail Map) or Fern at the camp desk (a tile at camp). She picks one of three ways to say it or types her own; every helper is staff at a desk, kind, and glad she asked. Asking lifts that mist for good. The moved trail: one pitch’s trail has moved (the one she was on when the update first loaded; Pitch 2 in a new game), and the climb shows a Trail closed card until she asks at the camp desk where it went. {n} is the pitch number.
+
+#### The helpers
+
+*When:* At the ranger station or the camp desk. Their greeting first; then she asks, and they answer.
+
+*Filled in:* {n} is the pitch she is asking about.
+
+Greetings:
+
+- Hello there, climber! Welcome to the ranger station. What can I help with? *(Ranger Maple)*
+- Hi! I’m Fern, at the camp desk. Ask me anything about the trails. *(Fern)*
+
+A misty stretch:
+
+- Excuse me. I can’t see the way up on Pitch {n}. Can you help? *(she can say (1))*
+- Of course I can! I’m really glad you asked. *(the helper answers (1))*
+- Hi! Do you know how to get past the misty bit on Pitch {n}? *(she can say (2))*
+- I do! Thanks for coming to ask. *(the helper answers (2))*
+- Um… sorry to bother you. I’m stuck in the mist on Pitch {n}. *(she can say (3))*
+- You’re not bothering me one bit. I’m glad you came! *(the helper answers (3))*
+- Thanks for asking! I’m glad you came to me. *(the helper answers her own words)*
+- That stretch hides in the mist from below. Here’s the way up: *(then)*
+- Happy to go over it again! Here’s the way up: *(asked again)*
+
+The moved trail (the camp desk):
+
+- Excuse me. The trail to Pitch {n} is closed. Where did it go? *(she can say (1))*
+- Ah, yes! I’m so glad you asked. *(the helper answers (1))*
+- Hi! I can’t find the trail to Pitch {n}. Has it moved? *(she can say (2))*
+- It has! Good thing you came to ask. *(the helper answers (2))*
+- Um… the trail I always take is blocked. Can you help? *(she can say (3))*
+- Of course I can. I’m glad you came to me. *(the helper answers (3))*
+- Thanks for asking! Let me show you. *(the helper answers her own words)*
+- A tree came down in the last storm, so we moved the trail. It goes round by the waterfall now. *(then)*
+- Follow the blue flags past the waterfall, then up the wooden steps to Pitch {n}. *(then)*
+
+Thanks, and nothing to ask:
+
+- Thank you! *(she can say)*
+- Thanks, that really helps! *(she can say)*
+- You’re very welcome. Come back any time you have a question. *(the helper answers)*
+- All the trails are clear today. If anything looks tricky, come and ask me. *(Ranger Maple, nothing to ask about)*
+- Nothing’s closed and nothing’s misty right now. My desk is here whenever you need it. *(Fern, nothing to ask about)*
+
+#### The beta for each misty stretch
+
+*When:* Worked out from the rock itself (one line per leap), shown beside the helper’s sketch map.
+
+Pitch 1 (ask Fern):
+
+- A leap up and to the left, to a ledge. *(step 1)*
+- A leap up and to the right, to a ledge. *(step 2)*
+- A leap up and to the right, to the next camp. *(step 3)*
+
+Pitch 2 (ask Ranger Maple):
+
+- A leap up and to the right, to a ledge. *(step 1)*
+- A leap up and to the right, to a ledge. *(step 2)*
+- A leap up and to the left, to a ledge. *(step 3)*
+- A leap up and to the right, to a ledge. *(step 4)*
+- A leap up and to the left, to the next camp. *(step 5)*
+
+Pitch 3 (ask Ranger Maple):
+
+- A leap up and to the left, to a ledge. *(step 1)*
+- A leap up and to the left, to a ledge. *(step 2)*
+- A leap up and to the right, to a ledge. *(step 3)*
+- A leap up and to the right, to the next camp. *(step 4)*
+
+Pitch 4 (ask Fern):
+
+- A leap up and to the right, to a ledge. *(step 1)*
+- A leap up and to the left, to a ledge. *(step 2)*
+- A leap up and to the right, to the next camp. *(step 3)*
+
+Pitch 6 (ask Fern):
+
+- A leap up and to the right, to a ledge. *(step 1)*
+- A leap up and to the left, to a ledge. *(step 2)*
+- A leap up and to the right, to the next camp. *(step 3)*
+
+Pitch 10 (ask Ranger Maple):
+
+- A leap up and to the left, to a ledge. *(step 1)*
+- A leap up and to the left, to a ledge. *(step 2)*
+- A leap across to the right, to a ledge. *(step 3)*
+- A leap up and to the left, to a ledge. *(step 4)*
+- A leap up and to the right, to the next camp. *(step 5)*
+
+Pitch 12 (ask Fern):
+
+- A leap up and to the left, to a ledge. *(step 1)*
+- A leap up and to the left, to a ledge. *(step 2)*
+- A leap up and to the right, to a ledge. *(step 3)*
+- A leap up and to the left, to a ledge. *(step 4)*
+- A leap up and to the left, to the next camp. *(step 5)*
+
+Pitch 16 (ask Ranger Maple):
+
+- A leap up and to the right, to a ledge. *(step 1)*
+- A leap up and to the right, to a ledge. *(step 2)*
+- A leap up and to the left, to a ledge. *(step 3)*
+- A leap up and to the left, to the next camp. *(step 4)*
+
+#### On screen
+
+*When:* The ranger station and camp desk screens, the climb’s Ask button, the Trail Map and camp, and the moved trail’s card.
+
+*Filled in:* {n} is a pitch or step number.
+
+The screens and buttons:
+
+- Back *(back)*
+- What would you like to ask about? *(topics)*
+- The misty bit on Pitch {n} *(topicMist)*
+- Where did the trail to Pitch {n} go? *(topicTrail)*
+- The misty bit on Pitch {n} (asked before) *(topicAgain)*
+- What will you say? *(pickLine)*
+- Say it my own way *(ownWay)*
+- What you’d say *(ownLabel)*
+- Type it here *(ownHint)*
+- Say it *(say)*
+- You *(you)*
+- Say thanks? *(thanksPrompt)*
+- The way up, Pitch {n} *(betaTitle)*
+- Step {n} *(step)*
+- A sketch map: the way up past the mist, one numbered step at a time. *(sketchLabel)*
+- The new trail to Pitch {n} *(trailTitle)*
+- A sketch map: the old trail blocked by a fallen tree, and the new one round by the waterfall. *(trailSketchLabel)*
+- Back to Pitch {n} *(backToPitch)*
+- Climb Pitch {n} *(climbPitch)*
+- Back to camp *(camp)*
+- Ask at the ranger station *(askRanger)*
+- Ask at the camp desk *(askDesk)*
+- Ranger station *(rangerStation)*
+- Camp desk *(campDesk)*
+
+The moved trail’s card:
+
+- TRAIL CLOSED *(sign)*
+- The trail has moved *(title)*
+- The trail to Pitch {n} is closed, and the path you know is blocked. *(text)*
+- Ask at the camp desk *(ask)*
+- Back to camp *(camp)*
+- A wooden sign across the path says Trail closed. A fallen tree lies behind it. *(label)*
+
+#### The goat
+
+*When:* At the camp under a misty stretch she hasn’t asked about (once per stretch on a climb); at the end of the conversation.
+
+The mist ahead:
+
+- I can’t see past this mist. Can you?
+- The way up is hiding in the mist. Hmm.
+- We can’t read this bit from here. Someone might know.
+- Misty! Maybe a helper at the desk knows the way?
+
+After asking:
+
+- They were glad we asked! My knees can stop knocking.
+- Asking was scary. Now we know the way!
+- We asked a grown-up! My ears are still pink.
+- They said thanks for asking! I’m still a bit wobbly.
+
+#### Badge
+
+*When:* Her first question to a helper (not in test mode).
+
+- First Question *(badge name)*
+- You asked a helper at the desk where the way goes. *(once earned)*
+- When you can’t see the way, ask at the ranger station or the camp desk. *(before it is earned: how to earn it)*

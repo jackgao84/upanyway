@@ -80,6 +80,8 @@ export type GoatMoment =
   | 'nervesBreath'
   | 'windyLedge'
   | 'windCalm'
+  | 'mistAhead'
+  | 'askedHelper'
 
 export interface GoatLine {
   text: string
@@ -216,6 +218,8 @@ export const MOMENT_MOOD: Record<GoatMoment, GoatMood> = {
   nervesBreath: 'calm',
   windyLedge: 'wobbly',
   windCalm: 'calm',
+  mistAhead: 'calm',
+  askedHelper: 'happy',
 }
 
 const S = SCRIPTED
@@ -679,6 +683,22 @@ export const GOAT_LINES: Record<GoatMoment, GoatLine[]> = {
     { text: 'Hear that? Quieter now. Ahh.' },
     { text: 'Ahh. The gusts got sleepy.' },
     { text: 'Calm air, calm knees. Ready when you are.' },
+  ],
+
+  // At the camp below a misty section she hasn't asked about: the way up can't be read from here.
+  mistAhead: [
+    { text: "I can't see past this mist. Can you?" },
+    { text: 'The way up is hiding in the mist. Hmm.' },
+    { text: "We can't read this bit from here. Someone might know." },
+    { text: 'Misty! Maybe a helper at the desk knows the way?' },
+  ],
+
+  // At the ranger station or the camp desk, once the helper has answered.
+  askedHelper: [
+    { text: 'They were glad we asked! My knees can stop knocking.' },
+    { text: 'Asking was scary. Now we know the way!' },
+    { text: 'We asked a grown-up! My ears are still pink.' },
+    { text: "They said thanks for asking! I'm still a bit wobbly." },
   ],
 }
 
