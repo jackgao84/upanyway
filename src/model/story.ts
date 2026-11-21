@@ -139,3 +139,31 @@ export function newChapter(d: SaveData): ChapterId | null {
   if (d.testMode) return null
   return CHAPTER_IDS.find((id) => !!d.story.opened[id] && !d.story.played[id]) ?? null
 }
+
+// ---------------------------------------------------------------------------------------------
+// The Mountain Festival (part 6)
+
+/** A show started: the festival is played (the First Show badge's count). Test mode writes nothing. */
+export function recordFestivalShow(d: SaveData, now: Date): void {
+  if (d.testMode) return
+  d.stats.festivals++
+  markChapterPlayed(d, 'festival', now)
+}
+
+/** Tap-along calibration made in test mode: this visit only. */
+let testLatency: number | null = null
+
+/** How late her taps land after the beat on this device (ms), or null before "Tune the taps". */
+export function festivalLatency(d: SaveData): number | null {
+  return d.testMode && testLatency !== null ? testLatency : d.festival.latencyMs
+}
+
+export function setFestivalLatency(d: SaveData, ms: number): void {
+  const v = Math.round(Math.min(COURAGE.latencyMaxMs, Math.max(COURAGE.latencyMinMs, ms)))
+  if (d.testMode) testLatency = v
+  else d.festival.latencyMs = v
+}
+
+export function clearTestLatency(): void {
+  testLatency = null
+}

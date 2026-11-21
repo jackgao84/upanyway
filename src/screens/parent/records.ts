@@ -5,6 +5,7 @@
  * Nothing here ever touches her brave things, stones or stats.
  */
 import { clearTestAsked } from '../../model/helpers'
+import { clearTestLatency } from '../../model/story'
 import { clearTestGuesses } from '../../model/watchers'
 import { pruneGear } from '../../game/art/gear'
 import { clearTestRuns } from '../../model/attempts'
@@ -45,6 +46,7 @@ export function applyTestMode(d: SaveData, on: boolean): void {
   // The courage update's test-mode memories (asked at a desk, watchers' guesses) start over too.
   clearTestAsked()
   clearTestGuesses()
+  clearTestLatency()
   if (!on) d.profile.look.gear = pruneGear(d.profile.look.gear, new Set(unlockedGear(d).map((g) => g.id)))
 }
 

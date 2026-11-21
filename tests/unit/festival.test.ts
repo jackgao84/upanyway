@@ -1,0 +1,103 @@
+/** The Mountain Festival: the song, the beat window, the tap-along tuning, and no score anywhere. */
+import { describe, expect, it } from 'vitest'
+import { beatFor, latencyFrom, songNotes } from '../../src/audio/festival'
+import { FESTIVAL_COPY } from '../../src/content/courage'
+import { BEATS_PER_BAR, COUNT_IN, SONG, songBeats } from '../../src/content/festivalSong'
+import { COURAGE } from '../../src/game/tuning'
+import { festivalLatency, recordFestivalShow, setFestivalLatency } from '../../src/model/story'
+import { DAY1, fresh } from './fixtures'
+import { plain } from './voice'
+
+const SPB = 60 / COURAGE.festivalBpm
+
+describe('the song', () => {
+  it('every bar adds up to four beats', () => {
+    SONG.forEach((bar, i) => expect(bar.melody.reduce((n, [, b]) => n + b, 0), `bar ${i + 1}`).toBe(BEATS_PER_BAR))
+  })
+
+  it('is in G major pentatonic, over G, C, D and Em', () => {
+    for (const bar of SONG) {
+      for (const [m] of bar.melody) if (m > 0) expect([7, 9, 11, 2, 4], `midi ${m}`).toContain(m % 12)
+      expect(['55,59,62', '50,54,57', '52,55,59', '48,52,55']).toContain(bar.chord.join(','))
+    }
+  })
+
+  it('is short: a count-in bar, then about 50 seconds of song', () => {
+    expect(songBeats()).toBe(COUNT_IN + SONG.length * 4)
+    expect(songBeats() * SPB).toBeGreaterThan(45)
+    expect(songBeats() * SPB).toBeLessThan(60)
+    const notes = songNotes()
+    expect(notes[0].at).toBeCloseTo(COUNT_IN * SPB)
+    for (let i = 1; i < notes.length; i++) expect(notes[i].at).toBeGreaterThan(notes[i - 1].at)
+  })
+})
+
+describe('tapping the beat', () => {
+  it('a tap near a beat finds it; each beat answers once; between beats nothing happens', () => {
+    const beats = songBeats()
+    expect(beatFor(8 * SPB + 0.05, SPB, beats, new Set())).toBe(8)
+    expect(beatFor(8 * SPB - COURAGE.festivalWindow + 0.01, SPB, beats, new Set())).toBe(8)
+    expect(beatFor(8 * SPB, SPB, beats, new Set([8]))).toBeNull()
+    expect(beatFor(8.5 * SPB, SPB, beats, new Set())).toBeNull()
+    expect(beatFor(-2, SPB, beats, new Set())).toBeNull()
+    expect(beatFor(beats * SPB + 1, SPB, beats, new Set())).toBeNull()
+  })
+
+  it('the window is generous: more than a third of each beat on either side counts', () => {
+    expect(COURAGE.festivalWindow * 2).toBeGreaterThan(SPB * 0.66)
+    expect(COURAGE.festivalWindow).toBeLessThan(SPB / 2)
+  })
+})
+
+describe('tune the taps', () => {
+  const clicks = Array.from({ length: 8 }, (_, i) => 10 + i * 0.667)
+
+  it('reads the middle of how late her taps land', () => {
+    const taps = clicks.map((c, i) => c + 0.12 + (i % 3) * 0.01)
+    expect(latencyFrom(clicks, taps)).toBe(130)
+  })
+
+  it('ignores stray taps, and needs enough taps to say anything', () => {
+    const taps = [...clicks.slice(0, 5).map((c) => c + 0.08), 3, 99]
+    expect(latencyFrom(clicks, taps)).toBe(80)
+    expect(latencyFrom(clicks, clicks.slice(0, COURAGE.calibrateMinTaps - 1))).toBeNull()
+    expect(latencyFrom(clicks, [])).toBeNull()
+  })
+
+  it('stays within sensible limits, and a tap far from every click is no reading', () => {
+    expect(latencyFrom(clicks, clicks.map((c) => c - 0.3))).toBe(COURAGE.latencyMinMs)
+    const sparse = [10, 14, 18, 22, 26, 30]
+    expect(latencyFrom(sparse, sparse.map((c) => c + 1.5))).toBeNull()
+  })
+
+  it('is saved on the device; test mode keeps it for the visit only', () => {
+    const d = fresh()
+    expect(festivalLatency(d)).toBeNull()
+    setFestivalLatency(d, 140)
+    expect(d.festival.latencyMs).toBe(140)
+    const t = fresh()
+    t.testMode = true
+    setFestivalLatency(t, 90)
+    expect(t.festival.latencyMs).toBeNull()
+    expect(festivalLatency(t)).toBe(90)
+  })
+})
+
+describe('the show', () => {
+  it('the first show counts for the badge and marks the festival played; test mode writes nothing', () => {
+    const d = fresh()
+    recordFestivalShow(d, DAY1)
+    expect(d.stats.festivals).toBe(1)
+    expect(d.story.played.festival).toBe(DAY1.toISOString())
+    const t = fresh()
+    t.testMode = true
+    recordFestivalShow(t, DAY1)
+    expect(t.stats.festivals).toBe(0)
+  })
+
+  it('has no score of any kind on screen', () => {
+    for (const text of Object.values(FESTIVAL_COPY)) {
+      expect(plain(text), text).not.toMatch(/score|%|percent|stars?\b|grade|accura|perfect|missed|great|good|points|hits?\b/)
+    }
+  })
+})

@@ -187,7 +187,7 @@ export const FESTIVAL_COPY = {
   endTitle: '{goat} sang the whole song!',
   endText: 'You tapped along on your drum, up on the stage.',
   stoppedTitle: 'The show stopped',
-  stoppedText: 'That’s allowed. The festival is still here.',
+  stoppedText: 'You can sing again any time.',
   story: 'Back to the story',
   camp: 'Back to camp',
   sceneLabel: 'The festival stage by the lake: you with your drum, {goat} singing from the backpack, and goats watching.',

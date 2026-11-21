@@ -15,6 +15,7 @@
  */
 import { askScreen } from '../screens/ask'
 import { chapterScreen, storyScreen } from '../screens/story'
+import { festivalScreen } from '../screens/festival'
 import { cairnScreen } from '../screens/cairn'
 import { campScreen } from '../screens/camp'
 import { climbScreen } from '../screens/climb'
@@ -74,6 +75,7 @@ export const ROUTES: Route[] = [
   { pattern: '/ask/:who', screen: askScreen },
   { pattern: '/story', screen: storyScreen },
   { pattern: '/story/:id', screen: chapterScreen },
+  { pattern: '/festival', screen: festivalScreen },
   { pattern: '/finale', screen: finaleScreen, className: 'screen--fixed' },
   { pattern: '/parent', screen: gateScreen },
   { pattern: '/parent/:page', screen: parentScreen },

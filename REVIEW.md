@@ -1290,7 +1290,7 @@ The festival’s screens:
 - {goat} sang the whole song! *(endTitle)*
 - You tapped along on your drum, up on the stage. *(endText)*
 - The show stopped *(stoppedTitle)*
-- That’s allowed. The festival is still here. *(stoppedText)*
+- You can sing again any time. *(stoppedText)*
 - Back to the story *(story)*
 - Back to camp *(camp)*
 - The festival stage by the lake: you with your drum, {goat} singing from the backpack, and goats watching. *(sceneLabel)*

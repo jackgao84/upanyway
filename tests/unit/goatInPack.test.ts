@@ -31,6 +31,9 @@ const ALLOWED = new Map<string, string>([
   ['src/game/render/finale.ts', 'the finale: the goat climbs out for the first time'],
   ['src/screens/finale/timeline.ts', 'the finale timeline'],
   ['src/game/render/character.ts', 'the night goat, only when the stage is made with goatOutside'],
+  // Never her goat: the other goats of the mountain in the Mountain Festival's audience (her goat sings
+  // from the backpack there until Sky Lake; festivalScene draws it with inBackpack: !goatOut).
+  ['src/game/art/festivalScene.ts', 'the festival audience: other goats, never hers'],
 ])
 
 describe('the goat stays in the backpack until Sky Lake', () => {

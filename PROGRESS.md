@@ -415,7 +415,16 @@ and asking grown-ups for help. `[R]` = the owner's reject rules.
   `screens/parent/story.ts` (#/parent/story: parts, what the next waits for, "Open the next chapter now",
   "Festival opens on", her advice). `applyTestMode` also clears the test-mode memories. REVIEW.md §4.5
   (§4.6's festival words are in place for part 6). Tests: `goatStory.test.ts`.
-- [ ] 6. The Mountain Festival  - [ ] 7. REVIEW.md + checks + report
+- [x] **6. The Mountain Festival** (Decision 97). `content/festivalSong.ts` (the original tune: count-in + 18
+  bars, G major pentatonic over G/C/D/Em, 76 beats ≈ 52 s at 88 bpm), `audio/festival.ts` (`showClock` on
+  `getOutputTimestamp` with a latency fallback; `playSong` look-ahead scheduler: the goat's bleaty voice,
+  pad chords, pulse, count-in; `drumHit`; `playTuneClicks` + `latencyFrom` (median offset, ≥ 5 taps);
+  `beatFor` (± `COURAGE.festivalWindow` 0.24 s)), `game/art/festivalScene.ts` (`FestivalArt`: stage, her
+  with a drum, the goat singing from the backpack, tinted audience sprites that sway and stomp),
+  `screens/festival.ts` (#/festival) + `festival/festival.css`; `model/story.ts` `recordFestivalShow`,
+  `festivalLatency`/`setFestivalLatency` (test-mode memory). Badge `festival` on the first show (started).
+  REVIEW.md §4.6. Tests: `festival.test.ts`; `goatInPack.test.ts` allows the audience (other goats).
+- [ ] 7. REVIEW.md + checks + report
 
 ---
 
@@ -1428,6 +1437,24 @@ Test mode never writes stats, poses, badges, stones or attempts.
     opens (its time saved) the next time she visits camp or the story list with the rule holding. Grown-ups:
     "Open the next chapter now" (no undo, said plainly), the date, and a read-only list of what she typed.
     Read chapters can be read again. Camp: no climbing time is used.
+
+97. **The Mountain Festival (courage update, part 6).** *No score* (the owner's reject): nothing is counted or
+    stored; a tap within the window of a beat makes the drum sparkle, a miss does nothing, and every tap
+    plays the drum. The show only ends early on "Stop the show" or leaving (the page hidden counts as
+    leaving); the end card says the goat sang the whole song, or that she can sing again any time. *An
+    original melody synthesised in Web Audio:* written for the game (no borrowed tune), sung by a bleaty
+    two-oscillator voice through an "aa" formant pair with a pitch scoop, growing vibrato and a goat flutter.
+    *iPad timing:* all sound is scheduled on the AudioContext clock 0.25 s ahead (60 ms slices, so Stop is
+    immediate); taps are timed against what the speaker is playing (`getOutputTimestamp` maps the event's
+    timeStamp onto the context's output clock; older WebKit falls back to `currentTime − baseLatency −
+    outputLatency`), then shifted by her calibration. *Calibration* ("Tune the taps"): 4 lead-in clicks,
+    then 8 clicks at 90 bpm; taps matched to the nearest click within 0.35 s; with ≥ 5 matches, the median
+    offset is saved per device (`festival.latencyMs`, clamped −80…350 ms); offered once before the first
+    show on a device with none, any time from its button; needs sound on. *Window:* ±0.24 s around each beat
+    at 0.68 s per beat (more than a third either side). With no running audio (never unlocked) the show runs
+    silently on the performance clock. *The goat stays in the pack* (Decision 54): it sings from her backpack,
+    set down on the stage beside her; the audience goats are other goats (allowed in goatInPack.test.ts).
+    First show (started) → `stats.festivals` (the On Stage badge) and `story.played.festival`. Replays freely.
 
 ## Known issues
 
