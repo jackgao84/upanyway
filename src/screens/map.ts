@@ -2,9 +2,10 @@
  * The Trail Map (#/map, #/map?night=1): her mountain as a cozy illustrated map. Five zones and the
  * summit, Sky Lake shining at the top, a winding trail from camp with the 16 pitch markers:
  * - sent: a little flag · open: glowing, tap to climb (#/climb/pNN) · hidden: in soft fog — a tap
- *   says "The trail ahead is hidden." and what still opens it: a stone ("Add a stone to your cairn
- *   to find the way." and, gently, how many more), the pitch below ("Climb Pitch 4 first to find the
- *   way."), or both in one sentence. Log a brave thing is offered when a stone is needed.
+ *   opens the trailhead card (map/trailhead.ts): exactly what opens it ("1 more stone opens this
+ *   trail.", "Climb Pitch 4 to open this trail.", or both), a big Go to my cairn and two brave ideas.
+ * - The big button climbs her pitch; once every open pitch is sent and the next is hidden it asks
+ *   "What opens Pitch N?" and opens that pitch's trailhead card instead of replaying the last one.
  * - Her climber marker ("you are here") at the lowest open pitch she is partway up or hasn't sent
  *   (Decision 68), with the goat.
  * - After the summit (or in test mode): a Day/Night toggle — at night every pitch is open and a
@@ -19,8 +20,8 @@ import { markWordSeen, now, releaseCanvas, save, sizeCanvas } from '../app/conte
 import type { Screen } from '../app/router'
 import type { LevelId } from '../game/types'
 import { isSunset } from '../model/climbTime'
-import { isGoatOut, isNightOpen } from '../model/unlocks'
-import { button, modal, screenLayout, segmented, type OverlayHandle } from '../ui/components'
+import { isGoatOut, isNightOpen, lockReason } from '../model/unlocks'
+import { button, screenLayout, segmented, type OverlayHandle } from '../ui/components'
 import { clear, h } from '../ui/dom'
 import { icon } from '../ui/icons'
 import { term } from '../ui/term'
@@ -28,6 +29,7 @@ import { sunsetLine, sunsetPrompt, type Prompt } from './climb/prompts'
 import { finalePath } from './finale'
 import { MAP_COPY, ZONE_NAMES } from './map/copy'
 import { paintMap } from './map/paint'
+import { trailheadCard } from './map/trailhead'
 import { mapPin, type MapPin } from './map/pin'
 import {
   CAMP_PT,
@@ -89,21 +91,14 @@ export const mapScreen: Screen = (root, ctx) => {
   }
 
   function showHidden(m: PitchMarker): void {
-    const l = c.locked
-    // Only stones missing: the brief's line, then how many more. The pitch below too: one sentence.
-    const onlyStones = m.needs > 0 && !m.needsPitch
-    prompt = modal({
-      art: h('span', { class: 'trailmap__fog-art', 'aria-hidden': 'true' }, icon('fog', 52)),
-      body: [
-        h('p', { class: 'trailmap__locked' }, l.text(m.needs, m.needsPitch)),
-        onlyStones ? h('p', { class: 'trailmap__locked-more' }, l.more(m.needs)) : null,
-      ],
-      dismissible: true,
-      class: 'trailmap__card',
-      actions: [
-        ...(m.needs > 0 ? [{ label: l.log, icon: 'stone' as const, variant: 'secondary' as const, onClick: () => ctx.navigate('/log') }] : []),
-        { label: l.ok, icon: 'check' },
-      ],
+    const reason = lockReason(save(), m.id)
+    if (!reason) return
+    prompt = trailheadCard({
+      d: save(),
+      levelId: m.id,
+      reason,
+      now: now(),
+      navigate: (path) => ctx.navigate(path),
       onClose: () => {
         prompt = null
       },
@@ -245,6 +240,19 @@ export const mapScreen: Screen = (root, ctx) => {
   // ------------------------------------------------------------------ the footer: climb her pitch
   function climbButton(): HTMLButtonElement {
     const m = markers.find((x) => x.current) ?? markers[0]
+    // Every open pitch is sent and the next one is still hidden: the big button says what opens it
+    // (the trailhead card), never a replay of the pitch she has just climbed.
+    const ahead = markers[markers.indexOf(m) + 1]
+    if (!night && m.state === 'sent' && !save().pitches[m.id]?.run && ahead?.state === 'hidden') {
+      const b = button(c.locked.next(ahead.n), {
+        size: 'big',
+        icon: 'fog',
+        class: 'trailmap__go trailmap__go--hidden',
+        onClick: () => climb(ahead),
+      })
+      b.dataset.pitch = ahead.id
+      return b
+    }
     const b = button(c.climb(m.n), {
       size: 'big',
       icon: night ? 'moon' : 'mountain',

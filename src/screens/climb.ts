@@ -3,18 +3,19 @@
  * the rock lives in climb/play.ts (machinery in climb/stage.ts).
  *
  * Guards: an unknown pitch (or the lesson, which belongs to the first run) goes to camp; a pitch that
- * isn't open yet shows "The trail ahead is hidden." with what still opens it (a stone, the pitch
- * below, or both — model/unlocks.ts lockReason) and a way back to camp; ?night=1 only once night
- * climbs are open (after the summit, or in test mode) — otherwise it is a day climb.
+ * isn't open yet shows the trailhead card (map/trailhead.ts: exactly what opens it — model/unlocks.ts
+ * lockReason — with Go to my cairn and two brave ideas) and a way back to camp; ?night=1 only once
+ * night climbs are open (after the summit, or in test mode) — otherwise it is a day climb.
  */
 import './climb/climb.css'
-import { save } from '../app/context'
+import { now, save } from '../app/context'
 import { setClimbDebug } from '../debug'
 import type { Screen } from '../app/router'
 import { getLevel } from '../game/levels'
 import { PITCH_IDS, type LevelId } from '../game/types'
-import { isNightOpen, lockReason, pitchNumber } from '../model/unlocks'
-import { lockedPrompt } from './climb/prompts'
+import { isNightOpen, lockReason } from '../model/unlocks'
+import { CLIMB_COPY } from './climb/copy'
+import { trailheadCard } from './map/trailhead'
 import { ClimbPlay } from './climb/play'
 
 export const climbScreen: Screen = (root, ctx) => {
@@ -28,8 +29,16 @@ export const climbScreen: Screen = (root, ctx) => {
   const night = ctx.query.get('night') === '1' && isNightOpen(d)
   const hidden = night ? null : lockReason(d, level.id)
   if (hidden) {
-    const below = hidden.needPitch ? pitchNumber(hidden.needPitch) : 0
-    const p = lockedPrompt(hidden.needStones, below, () => ctx.navigate('/camp', { replace: true }))
+    const p = trailheadCard({
+      d,
+      levelId: level.id,
+      reason: hidden,
+      now: now(),
+      navigate: (path) => ctx.navigate(path, { replace: true }),
+      closeLabel: CLIMB_COPY.locked.camp,
+      onCloseTap: () => ctx.navigate('/camp', { replace: true }),
+      dismissible: false,
+    })
     // No climb behind the card, but tests (and a curious grown-up) can still tell which card it is.
     setClimbDebug({
       state: () => null,

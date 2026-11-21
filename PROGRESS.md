@@ -52,6 +52,13 @@
     suite, PW_WORKERS=2, all three projects) 91 passed + 2 skipped (the phone-only sideways-keyboard test on the
     two iPad projects), zero console errors, including the new `shared-origin` spec (it fails on the code from
     before the write-back). No level data, goat lines or ideas changed.
+  - [x] **Progression: "after passing a pitch she can't go on"** (Decision 89). Cause: the unlock rule working
+    as designed (a stone short — Pitch 3 needs one, each pitch after one more), not a bug; the old hidden-trail
+    words gave no number and the map's big button replayed the last pitch. New `progression.test.ts` (50 tests)
+    drives the recorder, the store and a relaunch for every pitch. The rule is unchanged; the trailhead card
+    now says exactly what is missing with a big Go to my cairn and two brave ideas. Checked: typecheck clean;
+    check:stubs clean; vitest 594/594 in 44 files; Playwright (unlock, first-run, send-pitch1, camp-screens;
+    all three projects) 33 passed. The whole suite runs with the update fix below.
 - **Final verification (Stage 7):**
   - `npm run typecheck` — clean (both configs).
   - `npm run check:stubs` — clean (no unfinished-work markers, skipped tests or empty content lists).
@@ -232,6 +239,9 @@ npm run review       # rewrite REVIEW.md after changing ideas or goat lines (vit
   opens only when the cairn holds n−2 stones AND she has sent pitch n−1. Test mode still opens everything. A
   hidden pitch's message names whichever is missing: a stone (the brief's line), the pitch below ("The trail
   ahead is hidden. Climb Pitch 4 first to find the way."), or both in one sentence.
+  **Owner's change (Decision 89, supersedes those words):** the trailhead says exactly what is missing, with
+  the number ("1 more stone opens this trail.", "Climb Pitch 4 to open this trail.", or both), shows the
+  stones she has and needs, and offers a big Go to my cairn and two brave ideas. The rule is unchanged.
 - After the summit: each new stone also unlocks a camp decoration or gear; the
   mountain can be re-climbed at night with the goat climbing beside her.
 - Daily climb time = parent setting (default 20 min), shown as a small sun sinking,
@@ -655,12 +665,16 @@ Failing pitch → edit the LEVEL. Never the validator, thresholds or tolerances.
 - **Letters** `#/letters`: envelopes; opening one reads the Spotted! note and places a bonus stone (1/day,
   else waits).
 - **Wardrobe** `#/wardrobe`: the designer + unlocked gear. **Badges** `#/badges`. **Finale** `#/finale`.
-- **Map** `#/map`: the mountain with Sky Lake at the top; 16 pitch markers by zone; a hidden pitch's card says
-  what still opens it (`lockReason`): only a stone → "The trail ahead is hidden. Add a stone to your cairn to
-  find the way." + "One more stone and the fog lifts here." (how many, in words) and Log a brave thing; only the
-  pitch below → "The trail ahead is hidden. Climb Pitch 4 first to find the way."; both → "The trail ahead is
-  hidden. Climb Pitch 4 and add a stone (three more stones) to your cairn to find the way." + Log a brave
-  thing. After the summit a Day/Night toggle (all pitches open at night).
+- **Map** `#/map`: the mountain with Sky Lake at the top; 16 pitch markers by zone; a hidden pitch opens the
+  trailhead card (`map/trailhead.ts`, Decision 89): "Pitch 4", the headline (`MAP_COPY.locked.headline`: "1
+  more stone opens this trail." / "Climb Pitch 4 to open this trail." / "Climb Pitch 4 and add 2 more stones to
+  open this trail."), when stones are missing a row of stones (have filled, needed dashed) with "This trail
+  needs 2 stones. Your cairn has 1.", "Every real brave thing you do adds a stone.", a big Go to my cairn, two
+  brave ideas (`suggestedIdeas`: visible brave cards, unused ones first, fixed for the day; a tap →
+  `#/log?idea=<id>`, the log starting at the forecast) and Climb Pitch N when that is missing too; when only the
+  pitch below is missing, a big Climb Pitch N; then Not now. The big footer button climbs her pitch, but once
+  every open pitch is sent and the next is hidden it reads "What opens Pitch N?" and opens that card. After
+  the summit a Day/Night toggle (all pitches open at night).
 - **Sunset**: when the day's minutes run out she keeps climbing until the current attempt ends (a whipper,
   the send, or reaching a camp — run saved), then "The sun's going down. The mountain will be here
   tomorrow." → camp. Climb/Map taps afterwards show the same card. No lock icons, no sad state. The finale
@@ -827,7 +841,7 @@ Test mode never writes stats, poses, badges, stones or attempts.
    `trailReach` (how far the trail is open in a row vs. how far the stones alone reach — the cairn's line)
    all read it. The rule is literal, not recursive (pitch n checks only pitch n−1), and there is no
    migration: nothing has shipped; a save from before could find a pitch it skipped to in the fog until the
-   pitch below it is sent. Words (map card, climb card, Beta Map — one function, `MAP_COPY.locked.way`): a
+   pitch below it is sent. (Decision 89 replaced the words below with exact counts.) Words (map card, climb card, Beta Map — one function, `MAP_COPY.locked.way`): a
    stone → the brief's line; the pitch below → "Climb Pitch 4 first to find the way."; both → "Climb Pitch 4
    and add a stone (three more stones) to your cairn to find the way." Log a brave thing is offered only when
    a stone is needed. After a day send the Beta Map's note is always the stone line (the pitch below is the
@@ -1045,8 +1059,9 @@ Test mode never writes stats, poses, badges, stones or attempts.
 69. **Sunset at camp:** once the day's time is used, camp's Climb tile says "The mountain will be here
     tomorrow." and a tap shows the sunset card right there ("Back to the fire"). No lock, no sad state.
 70. **The Beta Map meets the hidden trail.** After sending a pitch whose next one is still in the fog (day
-    climbs), the card says "The trail ahead is hidden. Add a stone to your cairn to find the way." and its big
-    button is Log a brave thing (Climb again and Back to camp below) — on day one that is Pitch 2.
+    climbs), the card says "The trail ahead is hidden. 1 more stone opens Pitch 3." (Decision 89; was the
+    brief's line) and its big button is Log a brave thing (Climb again and Back to camp below) — on day one
+    that is Pitch 2.
 71. **Beta across visits:** each run keeps her last miss per spot (`PitchRun.lastMissBySpot`, normalised), so a
     hint her saved falls have earned is offered on arrival there after camp, a reload or another day.
 72. **Post-summit treasures count from the summit itself:** `summit.stonesAt` = the cairn's size when the summit
@@ -1174,6 +1189,20 @@ Test mode never writes stats, poses, badges, stones or attempts.
     the event's own copy — never a fresh game; (d) nothing is written when storage can't be read. Limits: it works
     only while the app is open; a closed app can't undo a `clear()`, so Export backups remain the safety net
     (Known issues). No key was renamed in this pass, so no migration was needed.
+89. **The hidden trail says exactly what opens it (owner follow-up after Stage 7; supersedes the brief's "Add
+    a stone to your cairn to find the way." on the map and the Beta Map).** Report: after passing a pitch she
+    couldn't go on to the next. Diagnosis: the unlock rule working as designed (Decision 5) — with no stones,
+    Pitches 1 and 2 open and Pitch 3 waits for one stone, and every pitch after needs one more; brave things
+    over three a day wait for the next day's placement and don't count yet. No bug: `progression.test.ts`
+    drives the climb's own recorder, the store and a relaunch from storage for every pitch (sent below + n − 2
+    stones → open; one stone short, the pitch below unsent, a night-only send, a test-mode send → hidden; the
+    sun going down never hides an open pitch). What made it easy to misread: the old card's words ("Add a
+    stone to your cairn to find the way.") gave no number, and once every open pitch was sent the map's big
+    button replayed the last one. Now: the trailhead card (map/trailhead.ts; map marker, map button, a hidden
+    pitch opened directly) with the exact count, the stones row, a big Go to my cairn and two brave ideas; the
+    map button asks "What opens Pitch N?"; the Beta Map says "1 more stone opens Pitch 3."; the cairn always has
+    Log a brave thing (it had one only while empty); `#/log?idea=<id>` starts the log with that idea chosen.
+    The rule itself is unchanged.
 
 ## Known issues
 

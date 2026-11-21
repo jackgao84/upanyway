@@ -232,7 +232,11 @@ export const cairnScreen: Screen = (root, ctx) => {
       ),
     )
   }
-  if (n + w > 0) info.push(h('p', { class: 'cairn-info__hint' }, c.tapHint))
+  if (n + w > 0) {
+    info.push(h('p', { class: 'cairn-info__hint' }, c.tapHint))
+    // Always a way to add the next stone (the hidden trail's card sends her here).
+    info.push(button(c.logFirst, { icon: 'stone', size: 'big', class: 'cairn-info__log', onClick: () => ctx.navigate('/log') }))
+  }
 
   root.appendChild(
     screenLayout({

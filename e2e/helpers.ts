@@ -915,7 +915,8 @@ export async function openParentPage(page: Page, title: string, path: string): P
 }
 
 export interface QuickLog {
-  text: string
+  /** What to type; leave it out when the flow starts from an idea already chosen (#/log?idea=…). */
+  text?: string
   forecast?: number
   really?: number
   /** The outcome card's words (default "Wobbly, but I did it"). */
@@ -929,9 +930,11 @@ export interface QuickLog {
  */
 export async function logDoneBraveThing(page: Page, log: QuickLog): Promise<void> {
   const q = mainHeading(page)
-  await expect(q).toHaveText('What’s the brave thing?')
-  await typeInto(page.getByRole('textbox', { name: 'The brave thing' }), log.text)
-  await tap(buttonNamed(page, 'Next'))
+  if (log.text !== undefined) {
+    await expect(q).toHaveText('What’s the brave thing?')
+    await typeInto(page.getByRole('textbox', { name: 'The brave thing' }), log.text)
+    await tap(buttonNamed(page, 'Next'))
+  }
   await expect(q).toHaveText('How scary does it look?')
   await tapWeather(page.locator('.log-fear'), log.forecast ?? 6)
   await expect(q).toHaveText('What are you worried might happen?')

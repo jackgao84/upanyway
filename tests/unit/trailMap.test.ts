@@ -7,7 +7,8 @@
 import { describe, expect, it } from 'vitest'
 import { PITCHES } from '../../src/game/levels'
 import { defaultPitchProgress } from '../../src/storage/schema'
-import { MAP_COPY, ZONE_NAMES, numberWord } from '../../src/screens/map/copy'
+import { MAP_COPY, ZONE_NAMES } from '../../src/screens/map/copy'
+import { CLIMB_COPY } from '../../src/screens/climb/copy'
 import { CAMP_PT, LAKE_PT, markerPoints, markerSide, mountainWidthAt, trailMarkers, zoneBounds } from '../../src/screens/map/trail'
 import { at, fresh, withStones } from './fixtures'
 import { bannedIn } from './voice'
@@ -192,22 +193,18 @@ describe('trail map geometry', () => {
 describe('trail map words', () => {
   const ALL = [...strings(MAP_COPY, 'MAP_COPY'), ...strings(ZONE_NAMES, 'ZONE_NAMES')]
 
-  it('uses the brief’s words for the hidden trail when a stone is what’s missing', () => {
-    for (const n of [1, 3, 14]) expect(MAP_COPY.locked.text(n, 0)).toBe('The trail ahead is hidden. Add a stone to your cairn to find the way.')
-  })
-
-  it('names the pitch below when that is what’s missing, and both in one sentence', () => {
-    expect(MAP_COPY.locked.text(0, 4)).toBe('The trail ahead is hidden. Climb Pitch 4 first to find the way.')
-    expect(MAP_COPY.locked.text(1, 2)).toBe('The trail ahead is hidden. Climb Pitch 2 and add a stone to your cairn to find the way.')
-    expect(MAP_COPY.locked.text(3, 4)).toBe('The trail ahead is hidden. Climb Pitch 4 and add three more stones to your cairn to find the way.')
-    expect(MAP_COPY.locked.way(1, 0)).toBe('Add a stone to your cairn to find the way.')
-  })
-
-  it('says how many more stones gently, in words', () => {
-    expect(MAP_COPY.locked.more(1)).toBe('One more stone and the fog lifts here.')
-    expect(MAP_COPY.locked.more(14)).toBe('Fourteen more stones and the fog lifts here.')
-    for (let n = 1; n <= 14; n++) expect(MAP_COPY.locked.more(n)).not.toMatch(/\d/)
-    expect(numberWord(3)).toBe('three')
+  it('says exactly what opens a hidden part of the trail, with the number (Decision 89)', () => {
+    const l = MAP_COPY.locked
+    expect(l.headline(1, 0)).toBe('1 more stone opens this trail.')
+    expect(l.headline(3, 0)).toBe('3 more stones open this trail.')
+    expect(l.headline(0, 4)).toBe('Climb Pitch 4 to open this trail.')
+    expect(l.headline(1, 2)).toBe('Climb Pitch 2 and add 1 more stone to open this trail.')
+    expect(l.headline(3, 4)).toBe('Climb Pitch 4 and add 3 more stones to open this trail.')
+    expect(l.headline(1, 0, 'Pitch 3')).toBe('1 more stone opens Pitch 3.')
+    expect(CLIMB_COPY.locked.way(1, 0, 3)).toBe('1 more stone opens Pitch 3.')
+    expect(l.count(2, 3)).toBe('This trail needs 3 stones. Your cairn has 2.')
+    expect(l.count(0, 1)).toBe('This trail needs 1 stone. Your cairn has 0.')
+    expect(l.next(3)).toBe('What opens Pitch 3?')
   })
 
   it('never uses a banned phrase, a clock or a lock', () => {

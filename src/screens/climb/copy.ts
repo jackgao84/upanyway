@@ -62,12 +62,13 @@ export const CLIMB_COPY = {
     tileNote: 'The mountain will be here tomorrow.',
   },
   /**
-   * A pitch still hidden (the locked card, and the Beta Map when the next one is): the Trail Map's
-   * words — a stone (the brief's sentence), the pitch below, or both. 0 = not missing.
+   * A pitch still hidden (the Beta Map when the next one is; a hidden pitch opened directly uses the
+   * trailhead card): the Trail Map's exact words — "1 more stone opens Pitch 3.", the pitch below, or
+   * both. 0 = not missing.
    */
   locked: {
     title: MAP_COPY.locked.title,
-    way: MAP_COPY.locked.way,
+    way: (stones: number, below: number, pitch: number) => MAP_COPY.locked.headline(stones, below, `Pitch ${pitch}`),
     camp: 'Back to camp',
   },
 } as const

@@ -825,7 +825,7 @@ export class ClimbPlay {
           : null,
       locked: hidden
         ? {
-            text: CLIMB_COPY.locked.way(hidden.needStones, hidden.needPitch ? pitchNumber(hidden.needPitch) : 0),
+            text: CLIMB_COPY.locked.way(hidden.needStones, hidden.needPitch ? pitchNumber(hidden.needPitch) : 0, pitchNumber(following as LevelId)),
             onLog: hidden.needStones > 0 ? () => this.nav('/log') : null,
           }
         : null,

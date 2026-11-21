@@ -399,20 +399,78 @@
   background: linear-gradient(180deg, #eef0fb, #ffffff);
   color: #9d97c0;
 }
-.trailmap__locked {
+
+/* The trailhead card (map/trailhead.ts): exactly what opens a hidden part of the trail. */
+.trailhead__pitch {
   margin: 0;
+  color: var(--ink-soft);
+  font-weight: 800;
+  text-align: center;
+}
+.trailhead__headline {
+  margin: 4px 0 0;
   color: var(--ink);
-  font-size: var(--fs-lg);
-  font-weight: 850;
-  line-height: 1.35;
+  font-size: var(--fs-xl);
+  font-weight: 900;
+  line-height: 1.25;
   text-align: center;
   text-wrap: balance;
 }
-.trailmap__locked-more {
-  margin: 10px 0 0;
+.trailhead__count {
+  margin-top: 14px;
+}
+.trailhead__stones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.trailhead__stone {
+  width: 26px;
+  height: 20px;
+  border-radius: 50% 50% 46% 46% / 58% 58% 42% 42%;
+  border: 3px dashed #b9a79a;
+  background: transparent;
+}
+.trailhead__stone.is-have {
+  border: 3px solid #7b6a60;
+  background: linear-gradient(180deg, #b7a596, #8f7d70);
+}
+.trailhead__count-text,
+.trailhead__how {
+  margin: 8px 0 0;
   color: var(--ink-soft);
   font-weight: 750;
   text-align: center;
+  text-wrap: balance;
+}
+.trailhead .modal__actions {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+.trailhead .modal__actions > * {
+  flex: none;
+  max-width: none;
+}
+.trailhead__ideas {
+  display: grid;
+  gap: 10px;
+}
+.trailhead__ideas-title {
+  margin: 4px 0 0;
+  color: var(--ink);
+  font-weight: 850;
+  text-align: center;
+}
+.trailhead .trailhead__idea {
+  justify-content: flex-start;
+  min-height: 56px;
+  text-align: left;
+  white-space: normal;
+}
+.trailhead .trailhead__idea .btn__label {
+  flex: 1;
 }
 
 /* Night */
@@ -431,8 +489,31 @@
 }
 
 @media (max-width: 600px) {
+  /* The trailhead card fits without scrolling its words on a phone. */
+  .trailhead .modal__art {
+    display: none;
+  }
+  .trailhead__headline {
+    font-size: var(--fs-lg);
+  }
+  .trailhead__count-text,
+  .trailhead__how {
+    margin-top: 4px;
+    font-size: var(--fs-sm);
+  }
+  .trailhead .modal__body {
+    gap: 8px;
+  }
+  .trailhead .trailhead__idea {
+    min-height: 52px;
+    font-size: var(--fs-md);
+  }
+  .trailmap__go--hidden .btn__label {
+    white-space: nowrap;
+    font-size: var(--fs-lg);
+  }
   /* Both card buttons on one line each on a phone. */
-  .trailmap__card .modal__actions > .btn {
+  .trailmap__card .modal__actions > .btn:not(.trailhead__idea) {
     font-size: var(--fs-lg);
     white-space: nowrap;
   }

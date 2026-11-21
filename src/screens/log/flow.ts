@@ -7,6 +7,7 @@
  *                           (optional) → completeBraveThing → #/cairn?new=<id> (the stacking animation)
  *
  * #/log/did/:id runs 5a–5d for a plan ("I did it!" on Plans).
+ * #/log?idea=<id> (a brave idea tapped on the hidden trail's card) starts with that idea chosen, at 2.
  *
  * The steps live inside one screen (one history entry): the in-screen Back goes to the previous step
  * and keeps every answer; finishing replaces the entry, so Back from Plans or the cairn goes where she
@@ -125,8 +126,15 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
   } else {
     draft = { text: '', oops: false, forecast: null, worry: '', really: null, happened: '', outcome: null, learned: '' }
   }
+  // A brave idea picked on the hidden trail's card: chosen already, so the flow starts at the forecast.
+  const fromCard = mode.kind === 'new' ? visibleIdeas(save()).find((i) => i.id === ctx.query.get('idea')) : undefined
+  if (fromCard) {
+    draft.text = fromCard.text
+    draft.ideaId = fromCard.id
+    draft.oops = fromCard.oops
+  }
 
-  let step: Step = mode.kind === 'plan' ? 'really' : 'what'
+  let step: Step = mode.kind === 'plan' ? 'really' : fromCard ? 'forecast' : 'what'
   /** She chose "I already did it!" (the dots grow to show the after part). */
   let did = mode.kind === 'plan'
   let finished = false

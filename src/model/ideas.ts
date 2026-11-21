@@ -57,3 +57,26 @@ export function visibleIdeas(d: SaveData): Idea[] {
   const hidden = new Set(d.hiddenIdeas)
   return [...IDEAS.filter((i) => !hidden.has(i.id)), ...customIdeaCards(d.customIdeas)]
 }
+
+/**
+ * A few brave ideas to suggest where a stone is what she needs next (the hidden trail's card): built-in
+ * and grown-ups' brave cards she can see (never Oops Missions — they are for a different moment), the
+ * ones she hasn't made a brave thing from first. The same all day, different the next day, so the card
+ * doesn't shuffle under her finger.
+ */
+export function suggestedIdeas(d: SaveData, now: Date, count = 2): Idea[] {
+  const pool = visibleIdeas(d).filter((i) => !i.oops)
+  const used = new Set(d.brave.map((b) => b.ideaId).filter(Boolean))
+  const fresh = pool.filter((i) => !used.has(i.id))
+  const list = fresh.length >= count ? fresh : pool
+  if (list.length <= count) return list.slice()
+  const day = Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 86_400_000)
+  const step = Math.max(1, Math.floor(list.length / count))
+  const start = ((day * 7) % list.length + list.length) % list.length
+  const out: Idea[] = []
+  for (let k = 0; out.length < count && k < list.length; k++) {
+    const idea = list[(start + k * step) % list.length]
+    if (!out.includes(idea)) out.push(idea)
+  }
+  return out
+}

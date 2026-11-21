@@ -1,8 +1,9 @@
 /**
  * Words on the Trail Map. Narrator copy: plain, warm, no morals, no clocks, no counts except the
- * stones a hidden part of the trail still needs (in words, gently). The hidden-trail line is the
- * brief's exact wording when a stone is what's missing; when the pitch below still needs climbing
- * (the owner's rule, Decision 5) it names that pitch instead, or both in one sentence. The climb
+ * stones a hidden part of the trail still needs. A hidden part of the trail says exactly what opens
+ * it, with the number (Decision 89, the owner's change to the brief's "Add a stone to your cairn to
+ * find the way."): "1 more stone opens this trail.", "Climb Pitch 4 to open this trail.", or both in
+ * one sentence (the owner's rule, Decision 5). The trailhead card (map/trailhead.ts), the climb
  * screen's hidden-trail card and the Beta Map use the same words. The sunset card is the goat's own
  * line (content/goatLines.ts).
  */
@@ -17,47 +18,22 @@ export const ZONE_NAMES: Record<ZoneId, string> = {
   summit: 'The Summit',
 }
 
-const NUMBER_WORDS = [
-  'zero',
-  'one',
-  'two',
-  'three',
-  'four',
-  'five',
-  'six',
-  'seven',
-  'eight',
-  'nine',
-  'ten',
-  'eleven',
-  'twelve',
-  'thirteen',
-  'fourteen',
-  'fifteen',
-  'sixteen',
-]
-
-/** "three" for 3; digits past sixteen (never needed: the last pitch needs fourteen). */
-export function numberWord(n: number): string {
-  return NUMBER_WORDS[n] ?? String(n)
-}
-
-const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
 /** A title as the end of a sentence: no extra full stop after its own "?" or "!". */
 const end = (title: string): string => (/[.!?…]$/.test(title) ? title : `${title}.`)
 
 const HIDDEN = 'The trail ahead is hidden.'
 
+const stonesWord = (n: number): string => `${n} more stone${n === 1 ? '' : 's'}`
+
 /**
- * What still opens a hidden part of the trail, after "The trail ahead is hidden.": `stones` more
- * stones (0 = enough already) and/or climbing Pitch `pitch` (0 = already sent). A stone alone is the
- * brief's own sentence (how many more is said gently on its own line); both go in one sentence.
+ * Exactly what opens a hidden part of the trail: `stones` more stones (0 = enough already) and/or
+ * climbing Pitch `below` (0 = already sent). `target` names what opens ("this trail", "Pitch 3").
+ * Digits, so the number can't be missed.
  */
-function findTheWay(stones: number, pitch: number): string {
-  if (!pitch) return 'Add a stone to your cairn to find the way.'
-  if (!stones) return `Climb Pitch ${pitch} first to find the way.`
-  const more = stones === 1 ? 'a stone' : `${numberWord(stones)} more stones`
-  return `Climb Pitch ${pitch} and add ${more} to your cairn to find the way.`
+function opens(stones: number, below: number, target: string): string {
+  if (!below) return `${stonesWord(stones)} ${stones === 1 ? 'opens' : 'open'} ${target}.`
+  if (!stones) return `Climb Pitch ${below} to open ${target}.`
+  return `Climb Pitch ${below} and add ${stonesWord(stones)} to open ${target}.`
 }
 
 export const MAP_COPY = {
@@ -85,13 +61,18 @@ export const MAP_COPY = {
   },
   locked: {
     title: HIDDEN,
-    /** The sentence after the title: a stone (the brief's words), the pitch below, or both. 0 = not missing. */
-    way: findTheWay,
-    /** The whole line; with only a stone missing, exactly the brief's words. */
-    text: (stones: number, pitch: number) => `${HIDDEN} ${findTheWay(stones, pitch)}`,
-    /** Under the brief's line, when stones are all that's missing. */
-    more: (n: number) => (n === 1 ? 'One more stone and the fog lifts here.' : `${cap(numberWord(n))} more stones and the fog lifts here.`),
-    log: 'Log a brave thing',
-    ok: 'Okay',
+    /** The trailhead's headline: exactly what is missing ("1 more stone opens this trail."). */
+    headline: (stones: number, below: number, target = 'this trail') => opens(stones, below, target),
+    /** Under the headline, beside the row of stones: how many she has of how many it needs. */
+    count: (have: number, need: number) => `This trail needs ${need} stone${need === 1 ? '' : 's'}. Your cairn has ${have}.`,
+    how: 'Every real brave thing you do adds a stone.',
+    cairn: 'Go to my cairn',
+    climbBelow: (n: number) => `Climb Pitch ${n}`,
+    ideas: 'Brave ideas to try',
+    /** An idea button's accessible name. */
+    idea: (text: string) => `Log this brave thing: ${text}`,
+    ok: 'Not now',
+    /** The map's big button when every open pitch is sent and the next one is hidden. */
+    next: (n: number) => `What opens Pitch ${n}?`,
   },
 } as const

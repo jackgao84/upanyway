@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { IDEAS, ideaById } from '../../src/content/ideas'
-import { hiddenCount, hideIdea, isBuiltInIdea, isHidden, showAllIdeas, showIdea, visibleIdeas } from '../../src/model/ideas'
+import { hiddenCount, hideIdea, isBuiltInIdea, isHidden, showAllIdeas, showIdea, suggestedIdeas, visibleIdeas } from '../../src/model/ideas'
 import { addBraveThing } from '../../src/model/stones'
 import { normalize } from '../../src/storage/migrations'
 import { addCustomIdea, applyTestMode } from '../../src/screens/parent/records'
@@ -128,5 +128,49 @@ describe('hiding built-in idea cards', () => {
     hideIdea(d, OOPS.id)
     hideIdea(d, BRAVE.id)
     expect(normalize(JSON.parse(JSON.stringify(d)), DAY1)).toStrictEqual(d)
+  })
+})
+
+describe('brave ideas suggested on the hidden trail’s card', () => {
+  const day = (n: number) => new Date(DAY1.getFullYear(), DAY1.getMonth(), DAY1.getDate() + n, 10)
+
+  it('two brave cards she can see: never an Oops Mission, never a hidden card', () => {
+    const d = fresh()
+    for (const i of IDEAS.filter((x) => !x.oops).slice(0, 10)) hideIdea(d, i.id)
+    for (let n = 0; n < 30; n++) {
+      const two = suggestedIdeas(d, day(n))
+      expect(two).toHaveLength(2)
+      expect(two[0].id).not.toBe(two[1].id)
+      for (const i of two) {
+        expect(i.oops).toBe(false)
+        expect(isHidden(d, i.id)).toBe(false)
+      }
+    }
+  })
+
+  it('the same all day, and not the same every day', () => {
+    const d = fresh()
+    const morning = suggestedIdeas(d, new Date(DAY1.getFullYear(), DAY1.getMonth(), DAY1.getDate(), 7))
+    const evening = suggestedIdeas(d, new Date(DAY1.getFullYear(), DAY1.getMonth(), DAY1.getDate(), 21))
+    expect(evening.map((i) => i.id)).toEqual(morning.map((i) => i.id))
+    const seen = new Set<string>()
+    for (let n = 0; n < 14; n++) for (const i of suggestedIdeas(d, day(n))) seen.add(i.id)
+    expect(seen.size).toBeGreaterThan(6)
+  })
+
+  it('prefers cards she hasn’t made a brave thing from', () => {
+    const d = fresh()
+    const brave = IDEAS.filter((x) => !x.oops)
+    for (const i of brave.slice(0, brave.length - 3)) addBraveThing(d, { text: i.text, forecast: 5, ideaId: i.id }, DAY1)
+    const left = new Set(brave.slice(-3).map((i) => i.id))
+    for (let n = 0; n < 10; n++) for (const i of suggestedIdeas(d, day(n))) expect(left.has(i.id)).toBe(true)
+  })
+
+  it('includes a grown-up’s own card, and copes with almost nothing left to show', () => {
+    const d = fresh()
+    for (const i of IDEAS) hideIdea(d, i.id)
+    expect(suggestedIdeas(d, DAY1)).toEqual([])
+    addCustomIdea(d, 'Phone Grandma by myself', false, DAY1)
+    expect(suggestedIdeas(d, DAY1).map((i) => i.text)).toEqual(['Phone Grandma by myself'])
   })
 })
