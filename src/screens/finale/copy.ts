@@ -35,7 +35,7 @@ export const FINALE_COPY = {
       case 'lake':
         return 'Sky Lake: still water with the whole sky in it.'
       case 'out':
-        return `${g} climbs out of the backpack for the very first time.`
+        return `${g} climbs out of the backpack, out on the mountain for the first time.`
       case 'edge':
         return `${g} stands at the edge of the rock, knees wobbling.`
       case 'leap':

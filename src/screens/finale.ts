@@ -1,6 +1,6 @@
 /**
  * The Sky Lake finale (#/finale). Her first send of the summit pitch ends here: the whole mountain
- * from the top, then Sky Lake, where the goat climbs out of the backpack for the very first time,
+ * from the top, then Sky Lake, where the goat climbs out of the backpack (out on the mountain for the first time),
  * makes its own wobbly leap, flops into the lake, and they both laugh. A short warm card, then camp.
  *
  * Routes:

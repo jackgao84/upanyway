@@ -1,4 +1,5 @@
 /** The Mountain Festival: the song, the beat window, the tap-along tuning, and no score anywhere. */
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { beatFor, latencyFrom, songNotes } from '../../src/audio/festival'
 import { FESTIVAL_COPY } from '../../src/content/courage'
@@ -80,6 +81,22 @@ describe('tune the taps', () => {
     setFestivalLatency(t, 90)
     expect(t.festival.latencyMs).toBeNull()
     expect(festivalLatency(t)).toBe(90)
+  })
+})
+
+describe('the stage', () => {
+  it('her goat climbs out of the backpack to sing on the stage, with her drumming beside it', () => {
+    expect(FESTIVAL_COPY.sceneLabel).toMatch(/\{goat\} out of the backpack, singing/)
+    expect(FESTIVAL_COPY.sceneLabel).toMatch(/you drumming beside it/)
+    // The picture draws her goat on its own hooves, always (she wears the empty pack).
+    const src = readFileSync(new URL('../../src/game/art/festivalScene.ts', import.meta.url), 'utf8')
+    expect(src).toMatch(/drawGoat\(ctx, \{ mood, t: f\.t, inBackpack: false/)
+    expect(src).not.toMatch(/drawPackWithGoat|goatOut/)
+  })
+
+  it('everywhere else at camp the goat stays in the pack until Sky Lake', () => {
+    const story = readFileSync(new URL('../../src/game/art/storyScene.ts', import.meta.url), 'utf8')
+    expect(story).toMatch(/inBackpack: !o\.goatOut/)
   })
 })
 

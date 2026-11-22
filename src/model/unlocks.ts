@@ -61,7 +61,7 @@ export function isNightOpen(d: SaveData): boolean {
 }
 
 /**
- * The goat has climbed out of the backpack: it does that for the very first time in the Sky Lake
+ * The goat has climbed out of the backpack: on the mountain it does that for the first time in the Sky Lake
  * finale (summit.finaleSeen). Until then every drawing of it — camp, cards, wardrobe, a night climb —
  * keeps it in (or peeking out of) the pack. Test mode shows everything.
  */

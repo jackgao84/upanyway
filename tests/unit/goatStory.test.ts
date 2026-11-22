@@ -31,6 +31,18 @@ function goatLines(): [string, string][] {
 }
 
 describe('the goat’s story', () => {
+  it('chapter 1 tells her, just before her first advice, that her grown-ups can read it', () => {
+    const beats = CHAPTERS[0].beats
+    const first = beats.findIndex(isCoach)
+    const before = beats[first - 1]
+    expect(!isCoach(before) && !isBreathe(before) && before.who, 'said by the goat').toBe('goat')
+    expect(plain((before as { text: string }).text)).toMatch(/grown-ups can read what you tell me/)
+    expect(plain((before as { text: string }).text)).toMatch(/cheer/)
+    // Said once: no other beat in the story repeats it.
+    const all = CHAPTERS.flatMap((c) => c.beats).filter((b) => !isCoach(b) && !isBreathe(b) && /grown-ups/i.test(b.text))
+    expect(all).toHaveLength(1)
+  })
+
   it('has four chapters in order, each with one coaching turn of three choices', () => {
     expect(CHAPTERS.map((c) => c.id)).toEqual(['c1', 'c2', 'c3', 'c4'])
     for (const ch of CHAPTERS) {

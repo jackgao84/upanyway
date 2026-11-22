@@ -26,7 +26,6 @@ import { FEST_H, FEST_W, FestivalArt } from '../game/art/festivalScene'
 import { evaluateBadges } from '../model/badges'
 import { typeset } from '../model/goatVoice'
 import { festivalLatency, isChapterOpen, isChapterPlayed, recordFestivalShow, setFestivalLatency } from '../model/story'
-import { isGoatOut } from '../model/unlocks'
 import { button, screenLayout, sheet, type OverlayHandle } from '../ui/components'
 import { h } from '../ui/dom'
 import { goatBubble } from '../ui/goatBubble'
@@ -47,7 +46,6 @@ export const festivalScreen: Screen = (root, ctx) => {
   }
   const goatName = d.profile.goatName || 'Goat'
   const vars = { goat: goatName }
-  const goatOut = isGoatOut(d)
   const art = new FestivalArt()
   const cards = new CardQueue()
   const notes = songNotes()
@@ -99,13 +97,14 @@ export const festivalScreen: Screen = (root, ctx) => {
         ring(st)
         if (st > player.length) finish(false)
       }
-      art.draw(g, { t, look: d.profile.look, goatOut, phase, note, sinceTap: performance.now() / 1000 - lastTap, beatPhase })
+      art.draw(g, { t, look: d.profile.look, phase, note, sinceTap: performance.now() / 1000 - lastTap, beatPhase })
     },
     { fps: 30 },
   )
 
   // ----------------------------------------------------------------- the goat and the words
-  const bubble = goatBubble({ avatar: () => goatAvatar(d.profile.look, { out: goatOut }), name: goatName })
+  // Out of the backpack here: its face in the bubble matches the goat on the stage.
+  const bubble = goatBubble({ avatar: () => goatAvatar(d.profile.look, { out: true }), name: goatName })
   const say = (text: string, mood: 'calm' | 'happy' | 'scared' | 'giggly' | 'wobbly' = 'calm', ms = 0) =>
     bubble.say(typeset(text), { mood, durationMs: ms })
   const controls = h('div', { class: 'festival__controls' })

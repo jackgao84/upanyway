@@ -1466,6 +1466,18 @@ Test mode never writes stats, poses, badges, stones or attempts.
     set down on the stage beside her; the audience goats are other goats (allowed in goatInPack.test.ts).
     First show (started) → `stats.festivals` (the On Stage badge) and `story.played.festival`. Replays freely.
 
+98. **Two owner changes after the courage update was built.** (a) *Chapter 1:* just before her first coaching
+    turn the goat says, warmly, "Psst! Your grown-ups can read what you tell me. They'll cheer too!" (once in
+    the whole story), matching the first run's line that her grown-ups can read her cairn; the grown-ups'
+    story page is where they read it. (b) *The festival:* her goat climbs out of the backpack and stands on
+    the stage by itself to sing, with her drumming beside it (she wears the empty pack; the bubble shows the
+    goat out too). The backpack rule (Decision 54) is about climbing, so everywhere else, story pictures and
+    camp included, the goat stays in the pack until Sky Lake. This supersedes Decision 96/97's "sings from
+    the backpack". The finale's described beat "climbs out of the backpack for the very first time" became
+    "…, out on the mountain for the first time", true whichever comes first. `goatInPack.test.ts` allows
+    festivalScene.ts for the stage and its audience; `festival.test.ts` checks the stage draws the goat out
+    and the story scene still keeps it in; the e2e checks the stage's description and the chapter 1 line.
+
 ## Known issues
 
 - **Commit identity:** every commit is authored and committed as the owner's GitHub handle + noreply address

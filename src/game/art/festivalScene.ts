@@ -1,8 +1,8 @@
 /**
  * The Mountain Festival's stage (courage update, part 6), drawn in code: an evening by Sky-blue water,
- * lanterns on a string, a little wooden stage where she stands with her drum and the backpack set down
- * beside her, the goat singing out of it (on its own hooves only after Sky Lake, Decision 54), and the
- * other goats of the mountain watching from the grass. They sway to the beat and stomp their hooves at
+ * lanterns on a string, a little wooden stage where she stands with her drum and her goat stands beside
+ * her, out of the backpack she's wearing, to sing (the one place it leaves the pack before Sky Lake:
+ * Decision 98), and the other goats of the mountain watching from the grass. They sway to the beat and stomp their hooves at
  * the end. They never laugh: their faces are kind, curious or happy, and that's all.
  *
  * FEST_W × FEST_H, y-down. The audience goats are drawn once into small tinted sprites (one canvas per
@@ -11,7 +11,6 @@
 import type { ClimberLook } from '../../storage/schema'
 import { makeCanvas } from '../render/effects'
 import { drawClimber } from './climber'
-import { drawPackWithGoat } from './climber'
 import { drawGoat, type GoatMood } from './goat'
 import { idle } from './poses'
 import { aimArm, inkStroke, paintShape, roundRectPath } from './rig'
@@ -24,7 +23,6 @@ const INK = '#4a3328'
 export interface FestivalFrame {
   t: number
   look: ClimberLook
-  goatOut: boolean
   /** 'waiting' before the song, 'singing' during it, 'done' after (the audience stomps). */
   phase: 'waiting' | 'singing' | 'done'
   /** 0..1 while a note is sounding (the goat's mouth, the notes in the air). */
@@ -145,14 +143,13 @@ export class FestivalArt {
     }, INK)
     ctx.restore()
 
-    // The goat: singing out of the backpack set down beside her (or on its hooves after Sky Lake).
+    // The goat, out of the backpack on her back and on its own hooves, singing beside her drum (the festival is
+    // the one place before Sky Lake it does: the owner's choice; Decision 98).
     const mood: GoatMood = f.phase === 'waiting' ? 'wobbly' : f.phase === 'done' ? 'happy' : f.note > 0.05 ? 'wheee' : 'happy'
-    const goat = { mood, t: f.t, inBackpack: !f.goatOut, earFlap: 0, facing: -1 as const }
     ctx.save()
-    ctx.translate(322, 170)
+    ctx.translate(318, 170)
     ctx.scale(2.2, 2.2)
-    if (f.goatOut) drawGoat(ctx, goat)
-    else drawPackWithGoat(ctx, f.look, goat)
+    drawGoat(ctx, { mood, t: f.t, inBackpack: false, earFlap: 0, facing: -1 })
     ctx.restore()
 
     // Notes floating up while it sings.

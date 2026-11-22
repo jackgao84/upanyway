@@ -5,7 +5,7 @@ Every built-in idea card she can pick and everything the goat says, in one place
 - 49 brave ideas in 5 groups
 - 22 Oops Missions
 - 286 goat lines in 45 groups
-- the courage update (section 4): 42 more goat lines and 291 lines on screen, in 6 features
+- the courage update (section 4): 42 more goat lines and 292 lines on screen, in 6 features
 
 **This file is generated from the game’s content. Don’t edit it by hand.**
 
@@ -1132,7 +1132,7 @@ A fall with watchers out:
 
 ### 4.5 The goat’s stage fright
 
-A story in four chapters at camp (camp’s “{goat}’s big song” tile): the goat has been asked to sing at the Mountain Festival and is scared of all the other goats watching. At one turn in each chapter she coaches it: three things she could say, or her own words. Her own words are kept and quoted back to her at the cairn (after a brave thing, at most once a day) and before the festival: “Remember what you told {goat}?”. Nobody tells the goat not to be scared; it stays scared and goes anyway. Chapter 1 is open straight away; each later one opens with progress (stones added and pitches sent since the update) and at least a week after the one before. Until Sky Lake the goat stays in her backpack in every picture. {goat} is the name she gave it.
+A story in four chapters at camp (camp’s “{goat}’s big song” tile): the goat has been asked to sing at the Mountain Festival and is scared of all the other goats watching. At one turn in each chapter she coaches it: three things she could say, or her own words. Her own words are kept and quoted back to her at the cairn (after a brave thing, at most once a day) and before the festival: “Remember what you told {goat}?”. Just before her first advice, the goat tells her that her grown-ups can read what she tells it, so they can cheer her on too. Nobody tells the goat not to be scared; it stays scared and goes anyway. Chapter 1 is open straight away; each later one opens with progress (stones added and pitches sent since the update) and at least a week after the one before. At camp the goat stays in her backpack until Sky Lake. {goat} is the name she gave it.
 
 #### Chapter 1: The poster
 
@@ -1145,6 +1145,7 @@ A story in four chapters at camp (camp’s “{goat}’s big song” tile): the 
 - Wait. Singing means standing up there. With everyone looking. *(the goat)*
 - All those goats. All those eyes. My tummy is doing flips. *(the goat)*
 - I want to sing. I’m scared to sing. Both at once! *(the goat)*
+- Psst! Your grown-ups can read what you tell me. They’ll cheer too! *(the goat)*
 - What could help {goat} when it feels like everyone is looking? *(her turn: the question)*
 - Practise in front of just me first. *(she can say (1))*
 - Just you? I can do just you. Baa-la-la! *(the goat answers (1))*
@@ -1257,7 +1258,7 @@ The story’s screens:
 
 ### 4.6 The Mountain Festival
 
-The story’s finale: up on a stage by the lake with goats watching, the goat sings an original song from her backpack while she taps the beat on a drum. A missed beat costs nothing, nothing is counted and there is no score of any kind; the show only ends early if she stops it. A tap-along tuning (“Tune the taps”) lines the beat up with this device. Once open it can be played as often as she likes.
+The story’s finale: up on a stage by the lake with goats watching, the goat climbs out of the backpack and stands on the stage by itself to sing an original song, while she taps the beat on a drum beside it (the one place it leaves the pack before Sky Lake). A missed beat costs nothing, nothing is counted and there is no score of any kind; the show only ends early if she stops it. A tap-along tuning (“Tune the taps”) lines the beat up with this device. Once open it can be played as often as she likes.
 
 #### On screen
 
@@ -1293,7 +1294,7 @@ The festival’s screens:
 - You can sing again any time. *(stoppedText)*
 - Back to the story *(story)*
 - Back to camp *(camp)*
-- The festival stage by the lake: you with your drum, {goat} singing from the backpack, and goats watching. *(sceneLabel)*
+- The festival stage by the lake: {goat} out of the backpack, singing, and you drumming beside it, with goats watching. *(sceneLabel)*
 
 #### The goat
 

@@ -190,5 +190,5 @@ export const FESTIVAL_COPY = {
   stoppedText: 'You can sing again any time.',
   story: 'Back to the story',
   camp: 'Back to camp',
-  sceneLabel: 'The festival stage by the lake: you with your drum, {goat} singing from the backpack, and goats watching.',
+  sceneLabel: 'The festival stage by the lake: {goat} out of the backpack, singing, and you drumming beside it, with goats watching.',
 } as const

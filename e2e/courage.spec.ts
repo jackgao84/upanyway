@@ -327,6 +327,8 @@ test('the story for real: her advice is kept, quoted at the cairn, and the grown
   await tap(page.locator('.story-item[data-chapter="c1"]').getByRole('button'))
   await expectRoute(page, '/story/c1')
   await tap(buttonNamed(page, GOAT_STORY_COPY.ownWay))
+  // Before her first advice, the goat says her grown-ups can read it.
+  await expect(page.locator('.talk__log')).toContainText(typeset((CHAPTERS[0].beats.find((b) => 'who' in b && /grown-ups/.test(b.text)) as { text: string }).text))
   await typeInto(page.getByRole('textbox', { name: fill(GOAT_STORY_COPY.ownLabel, { goat: GOAT }) }), 'Pick one friendly face')
   await tap(buttonNamed(page, fill(GOAT_STORY_COPY.say, { goat: GOAT })))
   await expect(page.locator('.story__end-title')).toBeVisible({ timeout: 20_000 })
@@ -367,6 +369,8 @@ test('test mode: the festival — stop the show, sing again, then the whole song
   await page.goto('./#/festival')
   await expectRoute(page, '/festival')
   await expect(mainHeading(page)).toHaveText(FESTIVAL_COPY.title)
+  // The goat is out of the backpack, on the stage by itself, with her drumming beside it.
+  await expect(page.locator('.festival__stage')).toHaveAttribute('aria-label', fill(FESTIVAL_COPY.sceneLabel, { goat: GOAT }))
   await checkScreen(page, 'the festival')
   await tap(buttonNamed(page, FESTIVAL_COPY.start))
   // First start on this device: "Tune the taps" is offered once; not now.

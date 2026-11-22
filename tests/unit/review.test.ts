@@ -609,7 +609,7 @@ function layoutGoat(placed: Placed): { sections: Section[]; courage: Feature[] }
   }
   const story: Feature = {
     title: 'The goat’s stage fright',
-    what: 'A story in four chapters at camp (camp’s “{goat}’s big song” tile): the goat has been asked to sing at the Mountain Festival and is scared of all the other goats watching. At one turn in each chapter she coaches it: three things she could say, or her own words. Her own words are kept and quoted back to her at the cairn (after a brave thing, at most once a day) and before the festival: “Remember what you told {goat}?”. Nobody tells the goat not to be scared; it stays scared and goes anyway. Chapter 1 is open straight away; each later one opens with progress (stones added and pitches sent since the update) and at least a week after the one before. Until Sky Lake the goat stays in her backpack in every picture. {goat} is the name she gave it.',
+    what: 'A story in four chapters at camp (camp’s “{goat}’s big song” tile): the goat has been asked to sing at the Mountain Festival and is scared of all the other goats watching. At one turn in each chapter she coaches it: three things she could say, or her own words. Her own words are kept and quoted back to her at the cairn (after a brave thing, at most once a day) and before the festival: “Remember what you told {goat}?”. Just before her first advice, the goat tells her that her grown-ups can read what she tells it, so they can cheer her on too. Nobody tells the goat not to be scared; it stays scared and goes anyway. Chapter 1 is open straight away; each later one opens with progress (stones added and pitches sent since the update) and at least a week after the one before. At camp the goat stays in her backpack until Sky Lake. {goat} is the name she gave it.',
     groups: [
       ...CHAPTERS.map((ch, i) => ({
         title: `Chapter ${i + 1}: ${ch.title}`,
@@ -631,7 +631,7 @@ function layoutGoat(placed: Placed): { sections: Section[]; courage: Feature[] }
   )
   const festival: Feature = {
     title: 'The Mountain Festival',
-    what: 'The story’s finale: up on a stage by the lake with goats watching, the goat sings an original song from her backpack while she taps the beat on a drum. A missed beat costs nothing, nothing is counted and there is no score of any kind; the show only ends early if she stops it. A tap-along tuning (“Tune the taps”) lines the beat up with this device. Once open it can be played as often as she likes.',
+    what: 'The story’s finale: up on a stage by the lake with goats watching, the goat climbs out of the backpack and stands on the stage by itself to sing an original song, while she taps the beat on a drum beside it (the one place it leaves the pack before Sky Lake). A missed beat costs nothing, nothing is counted and there is no score of any kind; the show only ends early if she stops it. A tap-along tuning (“Tune the taps”) lines the beat up with this device. Once open it can be played as often as she likes.',
     groups: [
       { title: 'On screen', when: 'Before, during and after the song, and the tuning.', fills: '{goat} is the goat’s name.', parts: [wordsPart('The festival’s screens', FESTIVAL_COPY)] },
       { title: 'The goat', when: 'Before the song (and before a replay), at the start, at the end, or when she stops the show.', parts: [{ bullets: festivalGoat }] },

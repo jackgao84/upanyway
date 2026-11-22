@@ -9,8 +9,9 @@
  * of her choices says that, and every reply keeps the fear in the room: still scared, and going anyway.
  * What she types gets a reply that thanks her and keeps the fear honest too, whatever she wrote.
  *
- * Until the goat has climbed out at Sky Lake it stays in her backpack in every picture (Decision 54), so
- * it practises and sings from the backpack, with her beside it on the stage.
+ * At camp the goat stays in her backpack until Sky Lake, like everywhere else (Decision 54). The one
+ * exception is the festival itself: it climbs out and stands on the stage by itself to sing, with her
+ * drumming beside it (the owner's choice; the backpack rule is about climbing).
  *
  * Goat lines ≤ 12 words with {goat} filled (tests/unit/goatStory.test.ts); written with straight
  * apostrophes, shown curly (goatVoice.typeset). REVIEW.md §4.5 and §4.6 list every line.
@@ -63,6 +64,9 @@ export const CHAPTERS: readonly Chapter[] = [
       { who: 'goat', text: 'Wait. Singing means standing up there. With everyone looking.', mood: 'scared' },
       { who: 'goat', text: 'All those goats. All those eyes. My tummy is doing flips.', mood: 'wobbly' },
       { who: 'goat', text: "I want to sing. I'm scared to sing. Both at once!", mood: 'wobbly' },
+      // Before her first advice: what she tells the goat can be read by her grown-ups (the grown-ups'
+      // story page lists it), so they can cheer her on too. Said warmly, once, here.
+      { who: 'goat', text: "Psst! Your grown-ups can read what you tell me. They'll cheer too!", mood: 'happy' },
       {
         ask: 'What could help {goat} when it feels like everyone is looking?',
         options: [
