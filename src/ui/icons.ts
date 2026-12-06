@@ -45,6 +45,9 @@ const ICONS = {
     '<path class="fs" d="M12.2 7.5h13.3A2.5 2.5 0 0 1 28 10v12a2.5 2.5 0 0 1-2.5 2.5H12.2L4 16z"/><path class="s" d="M15.8 12.6l6.8 6.8M22.6 12.6l-6.8 6.8"/>',
   tent:
     '<path class="fs" d="M3.5 26.5 16 6l12.5 20.5z"/><path class="k" d="M16 13.5 11.6 26.5h8.8z" fill-opacity="0.75"/><path class="s" d="M2 26.5h28M16 6V2.8l3.6 1.6L16 6"/>',
+  // The Family Hub village's house (Back to the village, Pack for the village).
+  house:
+    '<path class="fs" d="M6.5 13.8 16 5.8l9.5 8V26a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 26z"/><path class="s" stroke-width="2.6" d="M3.5 16.2 16 5.4l12.5 10.8"/><path class="s" d="M21.4 10V6.2h3v6.4"/><path class="k" d="M13.4 27.5v-5.6a2.6 2.6 0 0 1 5.2 0v5.6z" fill-opacity="0.75"/>',
   map:
     '<path class="fs" d="M4 8.2 11 5.5l10 3 7-2.7v18.7l-7 2.7-10-3-7 2.7z"/><path class="s" stroke-width="1.6" d="M11 5.5v18.7M21 8.5v18.7"/><path class="d" stroke-width="2" d="M7 20.5c2.6-.4 3.6-4.3 6.6-4.6 3-.3 4 2.7 6.6 1.7 2-.8 2.5-4.3 4.6-5.6"/>',
   mountain:

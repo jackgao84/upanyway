@@ -279,6 +279,23 @@ export const PARENT_COPY = {
       size: (name: string, kb: number) => `The file is called ${name} (about ${kb} KB).`,
       where: 'On an iPad, “Share / Save to Files” lets you put it in Files, iCloud Drive or a message to yourself.',
     },
+    /**
+     * Pack for the village (data.ts): only at the old address, outside the Family Hub village. The
+     * file is made by village/village-pack.js; the village's "Bring in old progress" reads it.
+     */
+    village: {
+      title: 'Moving to the village',
+      text: 'Use this once, when the games move into the village. It makes one file with everything saved here. Save it to Files, then bring it into the village.',
+      pack: 'Pack for the village',
+      packing: 'Packing…',
+      nothing: 'Nothing is saved here to pack.',
+      packed: 'In the file',
+      game: (name: string, summary: string) => `${name}: ${summary}`,
+      save: 'Save the file',
+      saved: 'Saved. Now open the village, tap Grown-ups, then Bring in old progress.',
+      packFailed: 'Packing didn’t work. Try again.',
+      saveFailed: 'The file wasn’t saved. Try again.',
+    },
     import: {
       title: 'Restore a backup',
       text: 'Replaces the game on this device with the one in a backup.',

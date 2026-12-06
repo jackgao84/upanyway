@@ -129,3 +129,19 @@ saved game is gone, which is one more reason to keep a recent backup (section 5)
 Anyway's cache, the game still plays online but not offline in that browser until the next update
 of Up Anyway is published (section 4). On the iPad, the Home Screen app keeps its own storage,
 separate from Safari's, so the other app open in Safari can't reach it.
+
+## 7. Moving into the Family Hub village
+
+The family's games can also run inside the Family Hub village, at the village's own web address. There
+they share the village's storage, and camp shows a **Back to the village** button. Progress saved at
+the old address (this GitHub Pages site, its Home Screen icon or Safari) stays there, so bring it over
+once:
+
+1. Open Up Anyway the way your climber uses it (usually the old Home Screen icon).
+2. **Grown-ups → Backup and data → Moving to the village → Pack for the village.** The page lists what
+   went into the file (other family games saved at this address come too).
+3. Tap **Save the file**, then **Save to Files**.
+4. Open the village, tap **Grown-ups**, then **Bring in old progress**, and choose that file.
+
+The section only appears at the old address. Packing reads the saved games and changes nothing, so the
+old copy keeps working until you are happy with the move.

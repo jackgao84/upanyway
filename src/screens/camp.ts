@@ -12,6 +12,11 @@
  * the Sky Lake finale the first visit of each day it remembers the top (its summit lines).
  * No clocks, no streaks, no nagging: the counts on tiles are plain facts (stones, unread letters);
  * Plans never shows how many are still to do.
+ *
+ * Inside the Family Hub village (the village wrote its address to 'fh-home' on this same origin,
+ * village/village-pack.js villageHome()), a "Back to the village" button sits under the mountain's
+ * name and opens the village's page. At the game's own address there is no button and camp is as it
+ * was. Every other screen leads back to camp, so this is the one way out.
  */
 import './camp.css'
 import { goatAvatar, markWordSeen, now, save, update } from '../app/context'
@@ -30,6 +35,7 @@ import type { SaveData } from '../storage/schema'
 import { button, screenLayout, setDisabled, tile, toast, type ToastHandle } from '../ui/components'
 import { h } from '../ui/dom'
 import { goatBubble } from '../ui/goatBubble'
+import { villageHome } from '../village/village-pack'
 import { wordCard, type WordBook } from './climb/cards'
 import { CLIMB_COPY } from './climb/copy'
 import { sunsetLine, sunsetPrompt, type Prompt } from './climb/prompts'
@@ -199,10 +205,25 @@ export const campScreen: Screen = (root, ctx) => {
     tile({ label: ASK_COPY.campDesk, icon: 'question', tone: 'leaf', onClick: go('/ask/desk'), class: 'camp__desk' }),
   )
 
+  // The way back to the village, only when this page runs inside it. The save is written on the way
+  // out as on any page hide (main.ts flushes on 'pagehide').
+  const villageButton = villageHome()
+    ? button(c.village, {
+        icon: 'house',
+        variant: 'secondary',
+        class: 'camp__village',
+        onClick: () => {
+          const home = villageHome()
+          if (home) window.location.assign(home)
+        },
+      })
+    : null
+
   root.appendChild(
     screenLayout({
-      class: 'camp',
+      class: 'camp' + (villageButton ? ' camp--village' : ''),
       title: d.profile.mountainName || c.kicker,
+      top: villageButton ?? undefined,
       body: [
         h(
           'div',

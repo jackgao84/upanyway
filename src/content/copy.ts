@@ -160,6 +160,8 @@ export const CAMP_COPY = {
   wardrobe: 'Wardrobe',
   badges: 'Badges',
   grownups: 'Grown-ups',
+  /** Only inside the Family Hub village (camp.ts, village/village-pack.js villageHome()): the way back. */
+  village: 'Back to the village',
   sceneLabel: (mountain: string) => `Camp at the bottom of ${mountain}. You are sitting by the fire with your goat.`,
   waitingPlaced: (n: number) =>
     n === 1 ? 'A waiting stone joined your cairn.' : `${n} waiting stones joined your cairn.`,

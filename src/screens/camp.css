@@ -59,6 +59,13 @@
   justify-content: center;
   margin-top: 14px;
 }
+/* Inside the Family Hub village only: "Back to the village", under the mountain's name. */
+.camp__village {
+  min-height: 48px;
+  margin-bottom: 4px;
+  padding: 6px 22px;
+  font-size: var(--fs-md);
+}
 @media (max-width: 560px) {
   .camp__tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -93,6 +100,10 @@
     position: -webkit-sticky;
     position: sticky;
     top: calc(var(--safe-top) + 96px);
+  }
+  /* The header is a row taller with "Back to the village" in it. */
+  .camp--village .camp__left {
+    top: calc(var(--safe-top) + 156px);
   }
   .camp__scene {
     height: min(52vh, 460px);

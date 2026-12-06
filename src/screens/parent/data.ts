@@ -5,6 +5,11 @@
  *   Save to Files" uses the share sheet when the browser can share files (the reliable path on an
  *   iPad, also from the Home Screen app); "Download file" is a Blob + <a download> (the path e2e
  *   drives); "Copy as text" uses the clipboard, or shows the text ready to copy by hand.
+ * - Moving to the village: only at the game's old address (village/village-pack.js villageHome() is
+ *   null). "Pack for the village" → pack() reads every family game's saved data on this address
+ *   (Up Anyway's `upanyway:` keys included; it never writes) into one zip → what was packed, and
+ *   "Save the file", whose tap calls offerFile() straight away (iOS opens the share sheet only from a
+ *   tap) → what to do in the village next. Inside the village the panel isn't shown.
  * - Restore: a file (<input type=file>) or pasted text → parseImport → a side-by-side preview of the
  *   backup and the game on this device → confirm → applyImport (the current save becomes the backup
  *   first) → the page shows the restored game (or the first run, if the backup was made before it).
@@ -24,6 +29,7 @@ import { button, confirm, modal, setDisabled, textField, toast } from '../../ui/
 import { clear, h } from '../../ui/dom'
 import { icon, type IconName } from '../../ui/icons'
 import { keepInView } from '../../ui/keyboard'
+import { offerFile, pack, PackError, villageHome, type Packed } from '../../village/village-pack'
 import { PARENT_COPY } from './copy'
 import { formError, panel, para, parentLayout, shortDate } from './parts'
 
@@ -226,7 +232,15 @@ export const dataScreen: Screen = (root, ctx) => {
       parentLayout(ctx, {
         title: c.title,
         class: 'parent--data',
-        body: [h('p', { class: 'pp-page-lead' }, c.lead), updatePanel(), exportPanel(), importPanel(), storagePanel(), resetPanel()],
+        body: [
+          h('p', { class: 'pp-page-lead' }, c.lead),
+          updatePanel(),
+          exportPanel(),
+          villagePanel(),
+          importPanel(),
+          storagePanel(),
+          resetPanel(),
+        ],
       }),
     )
   }
@@ -262,6 +276,85 @@ export const dataScreen: Screen = (root, ctx) => {
       para(e.size(backupFileName(now()), kb), 'pp__text--faint pp-export__file'),
       para(e.where, 'pp__text--faint'),
     )
+  }
+
+  // ---- Moving to the village ----------------------------------------------------------------
+  // Only at the old address: inside the village the games already share its storage. pack() only
+  // reads storage; the file goes to the share sheet (Save to Files) or a download.
+  function villagePanel(): HTMLElement | null {
+    if (villageHome()) return null
+    const v = c.village
+    const error = formError()
+    const result = h('div', { class: 'pp-village__result', 'aria-live': 'polite' })
+    const setLabel = (el: HTMLElement, text: string) => {
+      const label = el.querySelector('.btn__label')
+      if (label) label.textContent = text
+    }
+
+    let packing = false
+    const packButton = button(v.pack, { icon: 'house', onClick: () => void packNow() })
+    const packRow = h('div', { class: 'pp-actions' }, packButton)
+
+    async function packNow(): Promise<void> {
+      if (packing) return
+      packing = true
+      error.clear()
+      clear(result)
+      setDisabled(packButton, true)
+      setLabel(packButton, v.packing)
+      try {
+        const packed = await pack({ kind: 'move' })
+        if (packed) showPacked(packed)
+        else result.append(para(v.nothing, 'pp-text--strong'))
+      } catch (err) {
+        console.warn('[upanyway] pack for the village failed', err)
+        error.show(err instanceof PackError ? err.message : v.packFailed)
+      } finally {
+        packing = false
+        setDisabled(packButton, false)
+        setLabel(packButton, v.pack)
+      }
+    }
+
+    function showPacked(packed: Packed): void {
+      packRow.hidden = true
+      let offering = false
+      const saveButton = button(v.save, {
+        icon: 'share',
+        size: 'big',
+        class: 'pp-village__save',
+        onClick: () => {
+          if (offering) return
+          offering = true
+          error.clear()
+          // Called straight from the tap, with nothing awaited first: iOS opens the share sheet only
+          // from a tap.
+          offerFile(packed.blob, packed.name).then(
+            (how) => {
+              offering = false
+              if (how !== 'cancelled') saveRow.replaceWith(para(v.saved, 'pp-text--strong pp-village__done'))
+            },
+            (err: unknown) => {
+              offering = false
+              console.warn('[upanyway] saving the village file failed', err)
+              error.show(err instanceof PackError ? err.message : v.saveFailed)
+            },
+          )
+        },
+      })
+      const saveRow = h('div', { class: 'pp-actions' }, saveButton)
+      result.append(
+        h('h3', { class: 'pp-village__title' }, v.packed),
+        h(
+          'ul',
+          { class: 'pp-summary__list pp-village__list' },
+          ...packed.games.map((g) => h('li', null, icon('check', 22), h('span', null, v.game(g.name, g.summary)))),
+        ),
+        saveRow,
+      )
+    }
+
+    return panel({ title: v.title, icon: 'house', tone: 'meadow', lead: v.text, class: 'pp-village' }, packRow, error, result)
   }
 
   // ---- Restore ------------------------------------------------------------------------------

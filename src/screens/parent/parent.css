@@ -1189,6 +1189,25 @@ textarea.pp-letter__input {
     var(--shadow-paper),
     inset 0 0 0 2.5px var(--sun);
 }
+/* Moving to the village (only at the old address): what went into the file, then Save the file. */
+.pp-village__result {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pp-village__result:empty {
+  display: none;
+}
+.pp-village__title {
+  font-size: var(--fs-lg);
+  font-weight: 900;
+}
+.pp-village__list .icon {
+  color: var(--leaf-deep);
+}
+.pp-village__save {
+  width: 100%;
+}
 .pp-reset {
   margin-top: 10px;
 }

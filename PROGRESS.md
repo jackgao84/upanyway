@@ -6,6 +6,13 @@
 
 ## Status
 
+- **The Family Hub village (owner follow-up, Decision 99): built, checked and committed; not pushed.** Inside
+  the village, camp has "Back to the village"; at the old address, Grown-ups → Backup and data has "Moving to
+  the village" with Pack for the village. `src/village/village-pack.js` + `.d.ts` are byte-for-byte copies
+  from familyhub (`cmp` identical). No storage name added, no save change, no test added or changed. Checks
+  (2026-12-06): typecheck clean (both configs); check:stubs clean; validate 21 + 17 passed; vitest 664/664 in
+  52 files; build clean (precache unchanged, 11 files); Playwright, the whole suite on all three projects
+  with PW_WORKERS=2: 136 passed + 2 skipped (the phone-only sideways-keyboard test on the two iPad projects).
 - **Courage update (owner follow-up): built, checked and committed; NOT pushed — waiting for the owner to
   say push.** See "Courage update" below for the requirements, design and per-part status (parts 0–7 done).
   Final checks (2026-11-22): typecheck clean (both configs); check:stubs clean (the one new "placeholder"
@@ -548,6 +555,8 @@ src/
   screens/{camp,climb,cairn,log,plans,weather,flops,letters,wardrobe,map,badges,finale}.ts
   screens/parent/{gate,home,settings,letter,grownupFlop,ideas,readCairn,cheer,data,pin}.ts
   screens/parent/recoveryCode.ts (+ recovery.css: the code shown once — first run, gate, Change PIN)
+  village/village-pack.js (+ .d.ts)  the Family Hub village's shared module, a byte-for-byte copy from
+                             familyhub src/move/ (never edit it here; Decision 99)
 tests/unit/*.test.ts       storage, migrations, backup, stones, climbTime, attempts, badges, unlocks,
                            keys-prefix scan, content rules, beta classification, goat voice,
                            review (builds REVIEW.md and checks the committed copy), recovery codes
@@ -760,7 +769,7 @@ Failing pitch → edit the LEVEL. Never the validator, thresholds or tolerances.
   visit: goat names Sky Lake as where they're going) + big buttons: Climb (Trail Map), Log a brave thing,
   Plans (no count), Cairn, Weather Station, Hall of Flops, Letters (unread count), Wardrobe, Badges, small
   grown-ups (PIN) button. Waiting stones are placed here on a new day (their hop plays at the next cairn
-  visit).
+  visit). Only inside the Family Hub village (Decision 99): "Back to the village" under the mountain's name.
 - **Climb** `#/climb/:id[?night=1]`: full-bleed canvas + DOM HUD (camp button, sinking sun — no numbers,
   goat bubble, beta button when offered). A hidden pitch (typed URL) shows "The trail ahead is hidden." with the
   map's sentence for what's missing, and Back to camp. Non-blocking toasts: "New flop unlocked!", word cards,
@@ -825,7 +834,8 @@ Failing pitch → edit the LEVEL. Never the validator, thresholds or tolerances.
   never assign; "Built-in idea cards": every built-in card in her screen's groups and order, Oops Missions in
   their own section, each with a Shown/Hidden switch, hidden counts per group and in total, "Show all again"
   with an in-page confirm — hidden, not deleted, and test mode leaves it alone), read cairn + plans (read-only; no counts like "Not today ×4"), How to cheer, data
-  (export/import/reset, storage-persist status, update-ready button), test mode toggle.
+  (export/import/reset, storage-persist status, update-ready button; at the old address only, "Moving to the
+  village" with Pack for the village, Decision 99), test mode toggle.
 
 ## Story/voice rules (enforced in content + tests)
 - Goat lines: `Record<GoatMoment, GoatLine[]>`, `GoatLine = { text; moral?: true }`, moments: aim,
@@ -1478,6 +1488,40 @@ Test mode never writes stats, poses, badges, stones or attempts.
     festivalScene.ts for the stage and its audience; `festival.test.ts` checks the stage draws the goat out
     and the story scene still keeps it in; the e2e checks the stage's description and the chapter 1 line.
 
+99. **The Family Hub village: a way back, and Pack for the village (owner follow-up).** The family's games are
+    also served from the Family Hub village's own web address, under the same `/upanyway/` base, where they
+    share storage with the village. An iPad keeps saved data per web address and per Home Screen icon, so the
+    progress at the old address (GitHub Pages: its Home Screen icon, or Safari) stays there.
+    `src/village/village-pack.js` + `village-pack.d.ts` are the village's shared module, copied byte for byte
+    from familyhub (`src/move/`) and never edited here: the village's own check compares every copy with its
+    original, so a change is made there and copied again. TypeScript reads the `.d.ts` beside it (`allowJs`
+    stays off), Vite bundles it into the one chunk (precached as before), and the storage-key scan
+    (`storage-keys.test.ts`) covers the `.js` and passes unchanged. **It only reads**: `villageHome()` reads the
+    village's `fh-home` key (the village writes its own address there every time it starts) and gives it only
+    when it is on this same origin; `pack()` reads the localStorage keys and IndexedDB databases of the games
+    in its `GAMES` list (for this game, the `upanyway:` keys) and writes nothing. No storage name was added
+    here, and nothing about the save, the climb or the worker changed.
+    (a) *The way back:* inside the village, camp shows "Back to the village" (a house icon, `CAMP_COPY.village`)
+    in its header under the mountain's name (`screenLayout`'s `top` row, so it stays on screen while camp
+    scrolls; `.camp--village` moves the sticky picture below the taller header in landscape). A tap runs
+    `location.assign(villageHome())`; the save is written on the way out as on any `pagehide`. Up Anyway has no
+    persistent header or top bar (the shell is the mute toggle alone) and every screen leads back to camp, so
+    camp is the one place for it. At the old address there is no button, no `top` row and no extra class:
+    camp's markup and layout are exactly as before.
+    (b) *Pack for the village:* Grown-ups → Backup and data, right under "Save a backup", only while
+    `villageHome()` is null: "Moving to the village", one line for the grown-up, and "Pack for the village" →
+    `pack({ kind: 'move' })` → "Nothing is saved here to pack." (only reachable in principle: this page needs a
+    finished first run) or each packed game's name and summary ("Up Anyway: progress"; other family games
+    saved on the same origin go into the file too, as the module decides) with a big "Save the file". Its tap
+    calls `offerFile()` straight away, with nothing awaited first (iOS opens the share sheet only from a tap):
+    the share sheet (Save to Files) where the browser can share files, a download otherwise → "Saved. Now
+    open the village, tap Grown-ups, then Bring in old progress." A closed share sheet leaves the button; a
+    `PackError` shows its own message, anything else a short general line ("Packing didn’t work. Try
+    again.", "The file wasn’t saved. Try again."). Words in `PARENT_COPY.data.village`: plain, British, no
+    dashes. *Tests:* none were added to this repo for this change, as asked. A throwaway Playwright check kept
+    outside the repo drove both features in the built game on all three projects (inside the village, at the
+    old address, the download and a stand-in share sheet, a closed sheet); the existing suites ran unchanged.
+
 ## Known issues
 
 - **Commit identity:** every commit is authored and committed as the owner's GitHub handle + noreply address
@@ -1496,6 +1540,10 @@ Test mode never writes stats, poses, badges, stones or attempts.
   touch latency, and Bluetooth headphones (their extra delay is what calibration is for). If the beat feels
   off: Tune the taps once on that iPad (saved per device; a restore from another device brings its value,
   re-tune then). `COURAGE.festivalWindow` (±0.24 s) can be widened in tuning.ts if needed.
+- **Pack for the village, untested on a real iPad (Decision 99):** Playwright's WebKit has no share sheet, so
+  the download path and a stand-in `navigator.share` were checked. On the iPad, "Save the file" should open
+  the share sheet with Save to Files; if a long pack ever made iOS refuse it, a second tap on "Save the file"
+  offers it again (the error line says to try again).
 - **Checked in WebKit, not on a physical iPad:** the keyboard spec uses a stand-in `visualViewport` (iPad
   370/410 px, phone 336 px, phone sideways 200 px). The offline spec goes offline for real by stopping its own
   preview server (Playwright's WebKit can't navigate after `setOffline` or through request interception).
