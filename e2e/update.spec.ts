@@ -187,25 +187,47 @@ test('on launch: the app closed on the old version finds the new one when it ope
 
     server.deployNext()
     const again = await context.newPage()
+    again.on('console', (m) => { if (m.text().startsWith('SWLOG')) REQLOG.push(`${m.text()}`) })
+    await again.addInitScript(() => {
+      const t0 = performance.now()
+      const log = (s: string) => console.log(`SWLOG ${Math.round(performance.now() - t0)}ms ${s}`)
+      const watchW = (w: ServiceWorker | null, tag: string) => {
+        if (!w) return
+        log(`${tag} ${w.state} ${w.scriptURL.slice(-6)}`)
+        w.addEventListener('statechange', () => log(`${tag} -> ${w.state}`))
+      }
+      navigator.serviceWorker.getRegistration().then((r) => {
+        if (!r) return log('no reg')
+        watchW(r.installing, 'installing@start'); watchW(r.waiting, 'waiting@start'); watchW(r.active, 'active@start')
+        r.addEventListener('updatefound', () => watchW(r.installing, 'updatefound'))
+      })
+      navigator.serviceWorker.addEventListener('controllerchange', () => log('controllerchange'))
+      const origUpdate = ServiceWorkerRegistration.prototype.update
+      ;(ServiceWorkerRegistration.prototype as unknown as { update: () => Promise<unknown> }).update = function (this: ServiceWorkerRegistration) {
+        log('update() called')
+        return origUpdate.call(this).then((v: unknown) => { log('update() resolved'); return v }, (e: unknown) => { log(`update() rejected ${e}`); throw e })
+      }
+    })
     await campControlled(again)
     // Found on launch: either it waits behind camp's button, or — with no page of the old version
     // left open — the browser switches to it straight away. Never stuck on the old one.
     const update = again.locator('.camp__update')
     const state = async () =>
       (await update.isVisible()) ? 'button' : (await ourCaches(again)).join() === `${oldCache}next` ? 'new' : 'old'
-    again.on('console', (m) => REQLOG.push(`console.${m.type()}: ${m.text()}`))
     try {
       await expect.poll(state, { message: 'the new version was found on launch', timeout: 30_000 }).not.toBe('old')
     } catch (e) {
       const diag = await again.evaluate(async () => {
         const r = await navigator.serviceWorker.getRegistration()
         const w = (x: ServiceWorker | null | undefined) => (x ? `${x.state}` : '-')
-        return { inst: w(r?.installing), wait: w(r?.waiting), act: w(r?.active), ctrl: !!navigator.serviceWorker.controller, caches: await caches.keys(), hash: location.hash }
+        const sizes: Record<string, number> = {}
+        for (const k of await caches.keys()) sizes[k] = (await (await caches.open(k)).keys()).length
+        return { inst: w(r?.installing), wait: w(r?.waiting), act: w(r?.active), ctrl: !!navigator.serviceWorker.controller, sizes, hash: location.hash }
       })
       console.log(`DIAG ${testInfo.project.name} ${JSON.stringify(diag)}\n${REQLOG.join('\n')}`)
       throw e
     }
-    console.log(`DIAG-OK ${testInfo.project.name} ${await state()}\n${REQLOG.filter((l) => l.includes('sw.js')).join('\n')}`)
+    console.log(`DIAG-OK ${testInfo.project.name} ${await state()}\n${REQLOG.filter((l) => l.includes('sw.js') || l.startsWith('SWLOG')).join('\n')}`)
     if ((await state()) === 'button') {
       await mark(again)
       await tap(update.getByRole('button'))
