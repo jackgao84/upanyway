@@ -212,6 +212,7 @@ async function walkStages(freshPage: () => Promise<Page>, kb: number, where: str
   for (const stage of STAGES) {
     const page = await freshPage()
     if (size) await page.setViewportSize(size)
+    if (process.env.PROBE_MOTION === 'reduce') await page.emulateMedia({ reducedMotion: 'reduce' })
     await fakeKeyboard(page)
     await seedSave(page, stage.save())
     await page.goto(stage.path)

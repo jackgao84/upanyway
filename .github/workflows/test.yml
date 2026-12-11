@@ -45,14 +45,6 @@ jobs:
       fail-fast: false
       matrix:
         project: [ipad-portrait, ipad-landscape, phone]
-        include:
-          # Two tests at once on the iPad sizes. The phone runs one at a time: with two at once its
-          # keyboard tests failed about half the time on this machine (a field left under the header or
-          # the keyboard after the scroll), and passed every time one at a time. The phone checks were
-          # never reached before (the old single job ran out of time first).
-          - { project: ipad-portrait, workers: '2' }
-          - { project: ipad-landscape, workers: '2' }
-          - { project: phone, workers: '1' }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -64,7 +56,11 @@ jobs:
       - run: npx playwright test --project=${{ matrix.project }}
         env:
           CI: '1'
-          PW_WORKERS: ${{ matrix.workers }}
+          # One test at a time. With two at once the keyboard tests (a field must stay in view above
+          # the on-screen keyboard) failed now and then on this machine, on the phone about half the
+          # time; one at a time they passed every time. The phone checks were never reached before,
+          # because the old single job ran out of time first.
+          PW_WORKERS: '1'
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
