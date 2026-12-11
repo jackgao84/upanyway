@@ -50,10 +50,13 @@ interface DeployServer {
 }
 
 /** dist/ at /upanyway/, like GitHub Pages; deployNext() changes sw.js's version as a new build would. */
+export const REQLOG: string[] = []
 async function startServer(port: number): Promise<DeployServer> {
   let next = false
+  const t0 = Date.now()
   const server: Server = createServer((req, res) => {
     const path = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname)
+    if (!/\.(png|woff2|svg)$/.test(path)) REQLOG.push(`${Date.now() - t0}ms ${path} next=${next} sw-hdr=${req.headers['service-worker'] ?? ''} cc=${req.headers['cache-control'] ?? ''}`)
     if (!path.startsWith('/upanyway/')) {
       res.writeHead(404).end()
       return
@@ -172,12 +175,14 @@ test('back in the foreground: "New climbs have arrived!", never mid-climb, and n
 })
 
 test('on launch: the app closed on the old version finds the new one when it opens', async ({ page, context }, testInfo) => {
+  REQLOG.length = 0
   const server = await startServer(portFor(testInfo.project.name))
   try {
     const save = richSave()
     await seedSave(page, save)
     await campControlled(page)
     const [oldCache] = await ourCaches(page)
+    REQLOG.push('--- page closed, deployNext')
     await page.close()
 
     server.deployNext()
@@ -188,7 +193,19 @@ test('on launch: the app closed on the old version finds the new one when it ope
     const update = again.locator('.camp__update')
     const state = async () =>
       (await update.isVisible()) ? 'button' : (await ourCaches(again)).join() === `${oldCache}next` ? 'new' : 'old'
-    await expect.poll(state, { message: 'the new version was found on launch', timeout: 30_000 }).not.toBe('old')
+    again.on('console', (m) => REQLOG.push(`console.${m.type()}: ${m.text()}`))
+    try {
+      await expect.poll(state, { message: 'the new version was found on launch', timeout: 30_000 }).not.toBe('old')
+    } catch (e) {
+      const diag = await again.evaluate(async () => {
+        const r = await navigator.serviceWorker.getRegistration()
+        const w = (x: ServiceWorker | null | undefined) => (x ? `${x.state}` : '-')
+        return { inst: w(r?.installing), wait: w(r?.waiting), act: w(r?.active), ctrl: !!navigator.serviceWorker.controller, caches: await caches.keys(), hash: location.hash }
+      })
+      console.log(`DIAG ${testInfo.project.name} ${JSON.stringify(diag)}\n${REQLOG.join('\n')}`)
+      throw e
+    }
+    console.log(`DIAG-OK ${testInfo.project.name} ${await state()}\n${REQLOG.filter((l) => l.includes('sw.js')).join('\n')}`)
     if ((await state()) === 'button') {
       await mark(again)
       await tap(update.getByRole('button'))
