@@ -93,7 +93,10 @@ function fieldInView(field: Locator, kb: number): Promise<string> {
     const hit = document.elementFromPoint(r.left + Math.min(r.width / 2, 60), y)
     if (hit && (hit === el || el.contains(hit))) return 'ok'
     const what = hit ? `${hit.tagName.toLowerCase()}.${String(hit.className).split(' ').join('.')}` : 'nothing'
-    return `covered by ${what} at y=${Math.round(y)}`
+    const hd = document.querySelector('.layout__header') as HTMLElement | null
+    const sc = document.querySelector('.screen') as HTMLElement | null
+    const hr = hd?.getBoundingClientRect()
+    return `covered by ${what} at y=${Math.round(y)} [probe: field ${Math.round(r.top)} winY ${window.scrollY} screenTop ${sc?.scrollTop} screenH ${sc?.clientHeight}/${sc?.scrollHeight} header ${hd ? getComputedStyle(hd).position : '-'} ${Math.round(hr?.top ?? -1)}-${Math.round(hr?.bottom ?? -1)} kbopen ${document.documentElement.classList.contains('kb-open')} inner ${window.innerHeight} focus ${document.activeElement === el}]`
   }, kb)
 }
 
