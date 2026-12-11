@@ -22,4 +22,4 @@ jobs:
       - run: npm ci
       - run: npx playwright install webkit
       - run: npx playwright test --project=phone e2e/keyboard.spec.ts --repeat-each=4
-        env: { CI: '1', PW_WORKERS: ${{ matrix.workers }} }
+        env: { CI: '1', PW_WORKERS: '${{ matrix.workers }}' }
