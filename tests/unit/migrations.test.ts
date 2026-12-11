@@ -167,7 +167,7 @@ describe('loadSave', () => {
     expect(Object.keys(d.badges)).toEqual(['first-whipper'])
     expect(Object.keys(d.poses).sort()).toEqual(['pancake', 'starfish'])
     expect(d.hiddenIdeas, 'v0 → v1 → v2: every idea card shows').toEqual([])
-    expect(d.schemaVersion, 'v0 → … → v4').toBe(4)
+    expect(d.schemaVersion, 'v0 → … → current').toBe(CURRENT_SCHEMA_VERSION)
     // Its one stone and two sends are where the goat's story counts from.
     expect(d.story).toMatchObject({ baseStones: 1, baseSends: 2, since: DAY1.toISOString() })
     expect('somethingElse' in d).toBe(false)

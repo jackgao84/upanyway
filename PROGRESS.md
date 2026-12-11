@@ -6,6 +6,17 @@
 
 ## Status
 
+- **How finished it felt, and did anyone notice (owner follow-up, Decision 100): built, checked and
+  committed on branch `cairn-questions`; NOT pushed.** Two optional log questions ("How finished does it
+  feel?" before, "Did anyone notice a slip?" after), a new happened chip, both answers read back on the
+  stone, schema v5 (v4 → v5 changes only the version). Checks (2026-12-11): typecheck clean (both
+  configs); check:stubs clean; validate 21 + 17 passed; vitest 674/674 in 53 files (new
+  `migrationV5.test.ts`, 10 tests); review 5/5, REVIEW.md unchanged; build clean. **Playwright not run
+  here:** the WebKit download was refused in this environment, so the e2e changes (`brave.spec.ts`: both
+  steps answered, skipped, Back keeping answers, the read-back, a plan not asked again; the quick-log
+  helper, `keyboard.spec.ts` and `courage.spec.ts` updated for the new steps and version) still need a
+  run on all three projects with `PW_WORKERS=2` before pushing. Privacy scan of the diff and commit
+  message: clean.
 - **The Family Hub village (owner follow-up, Decision 99): built, checked and committed; not pushed.** Inside
   the village, camp has "Back to the village"; at the old address, Grown-ups → Backup and data has "Moving to
   the village" with Pack for the village. `src/village/village-pack.js` + `.d.ts` are byte-for-byte copies
@@ -566,7 +577,7 @@ e2e/*.spec.ts  e2e/helpers.ts
 
 ---
 
-## Data schema (`src/storage/schema.ts`, schemaVersion 3 — written; keep this in sync)
+## Data schema (`src/storage/schema.ts`, schemaVersion 5 — written; keep this in sync)
 
 ```ts
 type DayKey = string                       // local 'YYYY-MM-DD'
@@ -575,9 +586,11 @@ type Arc = number[]                        // flattened [x0,y0,x1,y1,…] world 
 interface ClimberLook { hairStyle; hairColor; skinTone; outfit; outfitColor; helmet; helmetColor;
                         backpack; backpackColor; gear: string[] }
 interface BraveThing { id; createdAt; text; ideaId?; oops: boolean; forecast: number /*0-10*/; worry?
+  finished?: number /*v5: 0-10 whole, "How finished does it feel?" (optional; read back on the stone only)*/
   status: 'planned' | 'done'; notTodayCount: number /*never displayed*/; smallerOf?: string
   afterNotToday?: true /*made smaller after a Not today on the original; badge only, never displayed*/
   doneAt?; really?: number; whatHappened?: string; outcome?: 'nailed'|'wobbly'|'flopped'; learned?
+  noticed?: 'nobody'|'someone'|'none'|'unsure' /*v5: done only, "Did anyone notice a slip?" (optional)*/
   stoneDay: DayKey | null }          // day its stone was placed; null = not done yet, or waiting (cap)
 interface Letter { id; createdAt; from: string; text; openedAt?; stoneDay: DayKey | null }
 interface GrownupFlop { id; createdAt; who; what; learned }
@@ -779,10 +792,11 @@ Failing pitch → edit the LEVEL. Never the validator, thresholds or tolerances.
   1b `ideas` screen: idea + Oops cards, ALWAYS shows the brave-vs-dangerous line at the top; cards a grown-up
   hid are left out, a group with none left has no heading or jump chip, and with no cards at all it says "No
   idea cards right now. Go back and type your brave thing in your own words.") → 2
-  `forecast` (fear scale, tap = next) → 3 `worry` (optional, Skip) → 4 `when` ("I'll do it later" → saved
+  `forecast` (fear scale, tap = next) → 2b `howFinished` (optional, 0–10 chips, tap = next, Skip;
+  Decision 100) → 3 `worry` (optional, Skip) → 4 `when` ("I'll do it later" → saved
   to Plans → `#/plans` with goat line | "I already did it!") → 5a `really` (fear scale) → 5b `happened`
   (one line, quick chips, required) → 5c `outcome` (Nailed it / Wobbly, but I did it / Flopped — and I'm
-  still here) → 5d `learned` (optional, chips) → `#/cairn?new=<id>` stacking animation + goat stone line
+  still here) → 5c2 `noticed` (optional, four cards, Skip; Decision 100) → 5d `learned` (optional, chips) → `#/cairn?new=<id>` stacking animation + goat stone line
   (over-cap: "The cairn's full for today — this stone goes on tomorrow." and a waiting stone beside the
   pile, tappable).
 - **Plans** `#/plans`: each plan: "I did it!" (→ 5a–5d), "Not today" (goat: "Fear won this round. That's
@@ -1521,6 +1535,33 @@ Test mode never writes stats, poses, badges, stones or attempts.
     dashes. *Tests:* none were added to this repo for this change, as asked. A throwaway Playwright check kept
     outside the repo drove both features in the built game on all three projects (inside the village, at the
     old address, the download and a stand-in share sheet, a closed sheet); the existing suites ran unchanged.
+
+100. **Log flow: how finished it felt, and did anyone notice (owner follow-up).** A young climber who says
+    things "aren't finished yet" gets two optional questions, so that over time her own stones show that
+    unfinished things went fine and that a slip, noticed or not, was survivable. (a) *How finished does it
+    feel?* (`howFinished`, in the before part, right after the forecast and before the worry): "Only if
+    you want to. 0 is just started, 10 is all done." Eleven number chips, 0 to 10, one tap moves on;
+    Skip leaves it out; coming back keeps the answer (Next keeps it, a tap changes it), as the forecast
+    does. Not the weather fear scale, which means fear. Stored as `finished` (a whole number 0–10) by
+    `addBraveThing`; a plan keeps it and "I did it!" on a plan doesn't ask again (it sits in the before
+    part only). A smaller step made from a plan starts without one (it is a new thing). (b) *Did anyone
+    notice a slip?* (`noticed`, in the after part, after "How did it go?" and before "What did I learn?"):
+    four cards of the same size and tone, "Nobody noticed", "Someone noticed", "There wasn’t a slip",
+    "I’m not sure", and Skip. No goat on that step and no reaction to any answer: "Someone noticed" is as
+    fine as the rest, because someone sometimes does. Stored as `noticed` by `completeBraveThing`.
+    (c) *A new happened chip*, "It was still scary, and I did it anyway", so the chips never suggest it
+    always went fine. (d) *Shown once, quietly:* the stone's read-back (`cairn/story.ts`) adds "How
+    finished it felt: Felt 4 out of 10 finished" before the worry and "Did anyone notice a slip?" with her
+    answer after how it went, each only when answered, in the same question-and-answer lines as the
+    others. Nothing else shows either answer: no Plans line, no grown-ups' page, no Weather Station tally,
+    no score, streak, badge or count. Rewards never read them (one stone and the same badges whatever she
+    answers; a unit test runs every answer). (e) *Schema v5:* both fields optional, so `v4to5` changes
+    only the version; `normalizeBraveThing` keeps `finished` only as a whole number 0–10 (on any brave
+    thing) and `noticed` only as one of the four values on a done one, dropping anything else rather than
+    guessing. Backups carry both (the unit fixture and the e2e rich save hold them, and their round-trip
+    tests compare whole saves). Tests that meant "the current version" now read `CURRENT_SCHEMA_VERSION`;
+    the v3 → v4 step's own output is still checked as 4. Steps are named `howFinished` and `noticed` in
+    code (`finished` was already the flow's "saved" flag).
 
 ## Known issues
 

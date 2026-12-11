@@ -2,7 +2,7 @@
  * Words for the Cairn (#/cairn) and the Weather Station (#/weather). Plain English for a
  * young climber (audience and reading level: see .brief/): warm, never a score, never a comparison, never a nudge.
  */
-import type { BraveOutcome } from '../../storage/schema'
+import type { BraveNoticed, BraveOutcome } from '../../storage/schema'
 
 export const CAIRN_COPY = {
   title: 'Your cairn',
@@ -55,10 +55,20 @@ export const STORY_COPY = {
   /** "Forecast 7 → Really 2" (the arrow is drawn between them). */
   pair: (f: number, r: number) => `Forecast ${f} → Really ${r}`,
   pairLabel: (f: number, fl: string, r: number, rl: string) => `Forecast ${f}, ${fl}. Really ${r}, ${rl}.`,
+  /** Her own "How finished does it feel?" answer, read back as she gave it (never a score). */
+  howFinished: 'How finished it felt',
+  finished: (n: number) => `Felt ${n} out of 10 finished`,
   worried: 'I was worried that…',
   happened: 'What happened',
   howItWent: 'How it went',
   learned: 'What I learned',
+  noticedQ: 'Did anyone notice a slip?',
+  noticed: {
+    nobody: 'Nobody noticed',
+    someone: 'Someone noticed',
+    none: 'There wasn’t a slip',
+    unsure: 'I’m not sure',
+  } satisfies Record<BraveNoticed, string>,
   outcome: {
     nailed: 'Nailed it',
     wobbly: 'Wobbly, but I did it',

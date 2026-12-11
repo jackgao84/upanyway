@@ -29,7 +29,7 @@ describe('v3 → v4 (the courage update)', () => {
     expect(f.schemaVersion).toBe(3)
     for (const k of NEW_KEYS) expect(k in f, k).toBe(false)
     expect(Object.keys(f.stats).sort()).toEqual(['betaAsked', 'bigLeapsTried', 'sends', 'whippers'])
-    expect(CURRENT_SCHEMA_VERSION).toBe(4)
+    expect(CURRENT_SCHEMA_VERSION, 'later versions run after this step').toBeGreaterThanOrEqual(4)
   })
 
   it('keeps every part of her save exactly as it was', () => {
@@ -40,7 +40,7 @@ describe('v3 → v4 (the courage update)', () => {
       if (k === 'stats') expect(data.stats, 'stats: old counts kept, new ones 0').toEqual({ ...v, ...NEW_STATS })
       else expect((data as unknown as Record<string, unknown>)[k], k).toEqual(v)
     }
-    expect(data.schemaVersion).toBe(4)
+    expect(data.schemaVersion, 'loaded at the current version').toBe(CURRENT_SCHEMA_VERSION)
     // Her stones, plans, letters, flops, pitches and badges, counted one by one.
     expect(data.brave.map((b) => b.id)).toEqual(['b-1', 'b-2', 'b-3'])
     expect(data.letters.map((l) => l.id)).toEqual(['l-1'])
@@ -112,7 +112,7 @@ describe('v3 → v4 (the courage update)', () => {
 
     const store = new Store(storage)
     const written = JSON.parse(storage.getItem(KEYS.save) as string)
-    expect(written.schemaVersion).toBe(4)
+    expect(written.schemaVersion).toBe(CURRENT_SCHEMA_VERSION)
     expect(written.story.baseStones).toBe(2)
     expect(store.loadInfo.kind).toBe('migrated')
   })

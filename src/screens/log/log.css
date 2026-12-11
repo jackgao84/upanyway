@@ -237,6 +237,33 @@
   }
 }
 
+/* How finished does it feel? 0 to 10 as round number chips, the same weight each. */
+.log-finished {
+  gap: 10px;
+  max-width: 520px;
+  margin: 6px auto 0;
+}
+.log-finished .chip {
+  min-width: var(--tap-min);
+  justify-content: center;
+  font-weight: 800;
+}
+/* Did anyone notice a slip? Four plain cards, the same size and tone. */
+.log-choice.log-choice--noticed {
+  flex-direction: row;
+  justify-content: flex-start;
+  min-height: 76px;
+  padding: 14px 20px;
+  text-align: left;
+}
+.log-choice.log-choice--noticed .card__content {
+  align-items: flex-start;
+  flex: 1 1 auto;
+}
+.log-choice.log-choice--noticed .card__title {
+  font-size: var(--fs-lg);
+}
+
 /* Flopped — and still here: the goat's line and where her flop will hang. */
 .log-flop {
   display: flex;

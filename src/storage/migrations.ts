@@ -26,6 +26,7 @@ import {
   MAX_ADVICE_CHARS,
   defaultStory,
   MAX_STORED_ARCS,
+  NOTICED_ANSWERS,
   defaultLook,
   defaultSave,
   type Arc,
@@ -209,6 +210,15 @@ function v3to4(d: Obj, now: Date): Obj {
 }
 
 /**
+ * v4 → v5: two optional answers on a brave thing, "How finished does it feel?" (`finished`, 0–10,
+ * before) and "Did anyone notice a slip?" (`noticed`, after). No v4 save has either, and both are
+ * optional, so nothing changes but the version.
+ */
+function v4to5(d: Obj): Obj {
+  return { ...d, schemaVersion: 5 }
+}
+
+/**
  * Where the courage update starts for a save as it is now (the migration, and normalize() for a file
  * missing these parts): progress counts from its stones and sends; watchers from the next pitch to
  * open (the next climb when the whole mountain is open); the moved trail is the pitch she is on
@@ -235,6 +245,7 @@ export const MIGRATIONS: Record<number, (d: Record<string, unknown>, now: Date) 
   1: v1to2,
   2: v2to3,
   3: v3to4,
+  4: v4to5,
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -435,6 +446,8 @@ function normalizeBraveThing(v: unknown, now: Date): BraveThing | null {
   }
   const ideaId = optStr(v.ideaId)
   if (ideaId) b.ideaId = ideaId
+  // A whole number 0–10 or nothing (anything else is dropped, never guessed).
+  if (typeof v.finished === 'number' && Number.isInteger(v.finished) && v.finished >= 0 && v.finished <= 10) b.finished = v.finished
   const worry = optStr(v.worry)
   if (worry) b.worry = worry
   const smallerOf = optStr(v.smallerOf)
@@ -447,6 +460,8 @@ function normalizeBraveThing(v: unknown, now: Date): BraveThing | null {
     const happened = optStr(v.whatHappened)
     if (happened) b.whatHappened = happened
     if (outcome) b.outcome = outcome
+    const noticed = NOTICED_ANSWERS.find((n) => n === v.noticed)
+    if (noticed) b.noticed = noticed
     const learned = optStr(v.learned)
     if (learned) b.learned = learned
   }

@@ -13,4 +13,6 @@ export const HAPPENED_CHIPS: readonly string[] = [
   'People smiled',
   'I was shaky, then OK',
   'I forgot what to say, then remembered',
+  // So the chips never suggest that it always went fine.
+  'It was still scary, and I did it anyway',
 ]
