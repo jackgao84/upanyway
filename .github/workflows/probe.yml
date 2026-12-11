@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         project: [ipad-landscape, phone]
-        motion: ['normal', 'reduce']
+        run: [a, b]
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
@@ -23,4 +23,4 @@ jobs:
       - run: npm ci
       - run: npx playwright install webkit
       - run: npx playwright test --project=${{ matrix.project }} e2e/keyboard.spec.ts --repeat-each=5
-        env: { CI: '1', PW_WORKERS: '2', PROBE_MOTION: '${{ matrix.motion }}' }
+        env: { CI: '1', PW_WORKERS: '2', PROBE_MOTION: normal }
