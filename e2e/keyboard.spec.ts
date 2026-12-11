@@ -158,6 +158,8 @@ const STAGES: Stage[] = [
       await tap(buttonNamed(page, 'Next'))
       await expect(q).toHaveText('How scary does it look?')
       await tapWeather(page.locator('.log-fear'), 6)
+      await expect(q).toHaveText('How finished does it feel?')
+      await tap(buttonNamed(page, 'Skip'))
       await expect(q).toHaveText('What are you worried might happen?')
       await checkField(page, fields(page).first(), kb, `${where}: the worry`)
       await tap(buttonNamed(page, 'Skip'))
@@ -171,6 +173,8 @@ const STAGES: Stage[] = [
       await tap(buttonNamed(page, 'Next'))
       await expect(q).toHaveText('How did it go?')
       await tap(page.getByRole('button', { name: 'Wobbly, but I did it' }))
+      await expect(q).toHaveText('Did anyone notice a slip?')
+      await tap(buttonNamed(page, 'Skip'))
       await expect(q).toHaveText('What did I learn?')
       await checkField(page, fields(page).first(), kb, `${where}: what she learned`)
     },

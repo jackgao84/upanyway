@@ -34,6 +34,12 @@ export const LOG_COPY = {
     q: 'How scary does it look?',
     label: 'How scary does it look? 0 to 10',
   },
+  /** Optional, before: how finished it feels. A number she picks, read back on her stone only. */
+  howFinished: {
+    q: 'How finished does it feel?',
+    hint: 'Only if you want to. 0 is just started, 10 is all done.',
+    label: 'How finished does it feel? 0 to 10',
+  },
   worry: {
     q: 'What are you worried might happen?',
     hint: 'Only if you want to. One line is plenty.',
@@ -62,6 +68,15 @@ export const LOG_COPY = {
     nailed: 'Nailed it',
     wobbly: 'Wobbly, but I did it',
     flopped: 'Flopped — and I’m still here',
+  },
+  /** Optional, after: every answer is as good as the others (someone noticing is fine too). */
+  noticed: {
+    q: 'Did anyone notice a slip?',
+    hint: 'Only if you want to.',
+    nobody: 'Nobody noticed',
+    someone: 'Someone noticed',
+    none: 'There wasn’t a slip',
+    unsure: 'I’m not sure',
   },
   learned: {
     q: 'What did I learn?',

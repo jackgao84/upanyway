@@ -937,8 +937,9 @@ export interface QuickLog {
 
 /**
  * On the log flow's first question (#/log): log a brave thing she already did, the quick way — type
- * it, a forecast, skip the worry, "I already did it!", how scary it really was, the first "what
- * happened" chip, an outcome, no "what I learned", "Add my stone". Ends on the cairn.
+ * it, a forecast, skip how finished it feels, skip the worry, "I already did it!", how scary it really
+ * was, the first "what happened" chip, an outcome, skip "did anyone notice", no "what I learned",
+ * "Add my stone". Ends on the cairn.
  */
 export async function logDoneBraveThing(page: Page, log: QuickLog): Promise<void> {
   const q = mainHeading(page)
@@ -949,6 +950,8 @@ export async function logDoneBraveThing(page: Page, log: QuickLog): Promise<void
   }
   await expect(q).toHaveText('How scary does it look?')
   await tapWeather(page.locator('.log-fear'), log.forecast ?? 6)
+  await expect(q).toHaveText('How finished does it feel?')
+  await tap(buttonNamed(page, 'Skip'))
   await expect(q).toHaveText('What are you worried might happen?')
   await tap(buttonNamed(page, 'Skip'))
   await expect(q).toHaveText('Have you done it yet?')
@@ -960,6 +963,8 @@ export async function logDoneBraveThing(page: Page, log: QuickLog): Promise<void
   await tap(buttonNamed(page, 'Next'))
   await expect(q).toHaveText('How did it go?')
   await tap(page.getByRole('button', { name: log.outcome ?? 'Wobbly, but I did it' }))
+  await expect(q).toHaveText('Did anyone notice a slip?')
+  await tap(buttonNamed(page, 'Skip'))
   await expect(q).toHaveText('What did I learn?')
   await tap(buttonNamed(page, 'Add my stone'))
   await expectRoute(page, '/cairn')
@@ -986,12 +991,14 @@ export function richSave(opts: { stones?: number; summit?: boolean; now?: Date }
       text: 'Read my story out loud in class',
       oops: false,
       forecast: 9,
+      finished: 6,
       status: 'done',
       notTodayCount: 0,
       doneAt: iso(9),
       really: 4,
       whatHappened: 'I lost my place twice',
       outcome: 'flopped',
+      noticed: 'someone',
       learned: 'People were kinder than I expected',
       stoneDay: dayKey(at(9)),
     },

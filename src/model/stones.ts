@@ -1,8 +1,8 @@
 /**
  * Brave things, letters and the cairn's stones (Decision 6).
  *
- * - One stone per done brave thing, whatever the forecast, "really" or outcome: placement never reads
- *   them. At most BRAVE_STONES_PER_DAY brave-thing stones per local day.
+ * - One stone per done brave thing, whatever the forecast, "really", outcome, how finished it felt
+ *   or whether anyone noticed a slip: placement never reads them. At most BRAVE_STONES_PER_DAY brave-thing stones per local day.
  * - One bonus stone per opened letter, at most LETTER_STONES_PER_DAY per day.
  * - Over the cap a stone waits (`stoneDay = null`) and is placed, oldest first, on a later day with
  *   room: call placeWaitingStones() on every Camp and Cairn visit. Nothing is ever discarded.
@@ -10,7 +10,7 @@
  * Test mode does not change these rules: logging a brave thing or opening a letter is always real.
  * (Test-mode climbs never touch stones — they don't create any.)
  */
-import type { BraveOutcome, BraveThing, Letter, SaveData } from '../storage/schema'
+import { NOTICED_ANSWERS, type BraveNoticed, type BraveOutcome, type BraveThing, type Letter, type SaveData } from '../storage/schema'
 import { dayKey, type DayKey } from './clock'
 import { newId } from './ids'
 
@@ -124,6 +124,8 @@ export interface NewBraveThing {
   ideaId?: string
   oops?: boolean
   worry?: string
+  /** "How finished does it feel?" 0–10 (optional; a skip leaves it out). Never affects rewards. */
+  finished?: number | null
 }
 
 function clampScale(n: number): number {
@@ -150,6 +152,7 @@ export function addBraveThing(d: SaveData, input: NewBraveThing, now: Date): Bra
   if (input.ideaId) b.ideaId = input.ideaId
   const worry = optText(input.worry)
   if (worry) b.worry = worry
+  if (typeof input.finished === 'number' && Number.isFinite(input.finished)) b.finished = clampScale(input.finished)
   d.brave.push(b)
   return b
 }
@@ -184,6 +187,8 @@ export interface BraveAnswers {
   really: number
   whatHappened: string
   outcome: BraveOutcome
+  /** "Did anyone notice a slip?" (optional; a skip leaves it out). Never affects rewards. */
+  noticed?: BraveNoticed | null
   learned?: string
 }
 
@@ -205,6 +210,8 @@ export function completeBraveThing(
   b.really = clampScale(answers.really)
   b.whatHappened = answers.whatHappened.trim()
   b.outcome = answers.outcome
+  if (answers.noticed && NOTICED_ANSWERS.includes(answers.noticed)) b.noticed = answers.noticed
+  else delete b.noticed
   const learned = optText(answers.learned)
   if (learned) b.learned = learned
   else delete b.learned

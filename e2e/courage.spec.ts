@@ -2,7 +2,8 @@
  * The courage update, end to end on every project (WebKit with touch: iPad both ways and a phone).
  *
  * - The save: a v3 save from before the update (the made-up fixture the unit tests use) loads, is
- *   migrated to v4 with everything she had kept, and the raw v3 text is kept as the backup.
+ *   migrated to v4 (and on to the current version) with everything she had kept, and the raw v3
+ *   text is kept as the backup.
  * - Each new feature in test mode (everything open; nothing written to her record): the nerves meter
  *   (both ways), a windy ledge's breath, a misty stretch → the camp desk, the moved trail at the desk,
  *   watchers (guess → what they were really doing), the goat's story (her own words), the festival
@@ -21,7 +22,7 @@ import { GOAT_LINES } from '../src/content/goatLines'
 import { PARENT_STORY_COPY } from '../src/screens/parent/copy'
 import { typeset } from '../src/model/goatVoice'
 import { KEYS } from '../src/storage/keys'
-import type { SaveData } from '../src/storage/schema'
+import { CURRENT_SCHEMA_VERSION, type SaveData } from '../src/storage/schema'
 import {
   CLIMB_CANVAS,
   answerPrompt,
@@ -77,7 +78,7 @@ const bubble = (page: Page) => page.locator('.climb-hud .goat-bubble__text')
 
 // ---------------------------------------------------------------------------------------------
 
-test('a save from before the update loads as v4 with everything kept (the migration)', async ({ page }) => {
+test('a save from before the update loads at the current version with everything kept (the migration)', async ({ page }) => {
   const raw = readFileSync(new URL('../tests/unit/fixtures/save-v3.json', import.meta.url), 'utf8')
   const v3 = JSON.parse(raw) as Record<string, unknown>
   await page.addInitScript(
@@ -88,7 +89,7 @@ test('a save from before the update loads as v4 with everything kept (the migrat
   )
   await gotoCamp(page)
   const d = await readSave(page)
-  expect(d.schemaVersion).toBe(4)
+  expect(d.schemaVersion, 'v3 → v4 → … current').toBe(CURRENT_SCHEMA_VERSION)
   for (const k of ['brave', 'letters', 'pitches', 'badges', 'poses', 'grownupFlops', 'customIdeas', 'hiddenIdeas', 'profile', 'parent', 'looksScary']) {
     expect((d as unknown as Record<string, unknown>)[k], `${k} is kept`).toEqual(v3[k])
   }

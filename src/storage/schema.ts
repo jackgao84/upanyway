@@ -5,7 +5,7 @@
 import type { DayKey } from '../model/clock'
 import type { LevelId, ZoneId } from '../game/types'
 
-export const CURRENT_SCHEMA_VERSION = 4
+export const CURRENT_SCHEMA_VERSION = 5
 
 /** Flattened [x0, y0, x1, y1, …] world units, rounded to integers, ≤ ARC_POINTS points. */
 export type Arc = number[]
@@ -26,6 +26,13 @@ export interface ClimberLook {
 
 export type BraveOutcome = 'nailed' | 'wobbly' | 'flopped'
 
+/**
+ * "Did anyone notice a slip?" (v5, optional, after she did it). Every answer is as good as the others:
+ * someone sometimes does notice, and that is fine.
+ */
+export type BraveNoticed = 'nobody' | 'someone' | 'none' | 'unsure'
+export const NOTICED_ANSWERS: readonly BraveNoticed[] = ['nobody', 'someone', 'none', 'unsure']
+
 export interface BraveThing {
   id: string
   createdAt: string
@@ -36,6 +43,12 @@ export interface BraveThing {
   oops: boolean
   /** Fear Forecast 0–10. Never affects rewards. */
   forecast: number
+  /**
+   * v5, optional: "How finished does it feel?" 0 (just started) to 10 (all done), before she does it.
+   * For a young climber who says things aren't finished yet: over time she can see that unfinished
+   * things went fine. Read back on the stone only; never a score, never affects rewards.
+   */
+  finished?: number
   worry?: string
   status: 'planned' | 'done'
   /** Times she tapped "Not today" (costs nothing; used for the smaller-step badge). */
@@ -49,6 +62,8 @@ export interface BraveThing {
   really?: number
   whatHappened?: string
   outcome?: BraveOutcome
+  /** v5, optional: "Did anyone notice a slip?" (done things only). Read back on the stone only. */
+  noticed?: BraveNoticed
   learned?: string
   /** Local day its stone was placed; null = done but waiting for room under the daily cap (or not done). */
   stoneDay: DayKey | null

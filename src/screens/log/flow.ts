@@ -1,18 +1,23 @@
 /**
  * Logging a real brave thing (#/log), one question per screen, big buttons, under a minute:
  *
- *   1 what (type, or 1b Pick an idea) → 2 forecast → 3 worry (optional) → 4 when
+ *   1 what (type, or 1b Pick an idea) → 2 forecast → 2b how finished (optional) → 3 worry (optional)
+ *     → 4 when
  *     "I'll do it later"  → a plan (addBraveThing) → toast → #/plans (the goat greets it there)
- *     "I already did it!" → 5a really → 5b what happened (required) → 5c how it went → 5d what I learned
- *                           (optional) → completeBraveThing → #/cairn?new=<id> (the stacking animation)
+ *     "I already did it!" → 5a really → 5b what happened (required) → 5c how it went → 5c2 did anyone
+ *                           notice a slip (optional) → 5d what I learned (optional) → completeBraveThing
+ *                           → #/cairn?new=<id> (the stacking animation)
  *
- * #/log/did/:id runs 5a–5d for a plan ("I did it!" on Plans).
+ * #/log/did/:id runs 5a–5d for a plan ("I did it!" on Plans); how finished it felt was asked when the
+ * plan was made and is not asked again.
  * #/log?idea=<id> (a brave idea tapped on the hidden trail's card) starts with that idea chosen, at 2.
  *
  * The steps live inside one screen (one history entry): the in-screen Back goes to the previous step
  * and keeps every answer; finishing replaces the entry, so Back from Plans or the cairn goes where she
  * came from, never into a finished flow. Nothing is saved before step 4, so leaving early leaves no
- * trace. Rewards never read the numbers: one stone, whatever the forecast, "really" or outcome.
+ * trace. Rewards never read the numbers: one stone, whatever the forecast, "really", outcome, how
+ * finished it felt or whether anyone noticed a slip. Neither of those two is shown anywhere but the
+ * stone's own read-back, and no answer gets a different reaction.
  */
 import { animate, fitBox, goatAvatar, now, releaseCanvas, save, sizeCanvas, update } from '../../app/context'
 import type { ScreenContext, Unmount } from '../../app/router'
@@ -28,7 +33,7 @@ import { evaluateBadges } from '../../model/badges'
 import { goatVoice } from '../../model/goatVoice'
 import { visibleIdeas } from '../../model/ideas'
 import { addBraveThing, completeBraveThing } from '../../model/stones'
-import type { BraveOutcome } from '../../storage/schema'
+import type { BraveNoticed, BraveOutcome } from '../../storage/schema'
 import {
   button,
   card,
@@ -50,10 +55,32 @@ import { SAVED_TOAST_MS, holdBadgesForCairn, notePlanSaved } from './events'
 import { ideasView } from './ideasView'
 import { OUTCOMES, ticket } from './ticket'
 
-type Step = 'what' | 'ideas' | 'forecast' | 'worry' | 'when' | 'really' | 'happened' | 'outcome' | 'learned'
+type Step =
+  | 'what'
+  | 'ideas'
+  | 'forecast'
+  | 'howFinished'
+  | 'worry'
+  | 'when'
+  | 'really'
+  | 'happened'
+  | 'outcome'
+  | 'noticed'
+  | 'learned'
 
-const BEFORE: readonly Step[] = ['what', 'forecast', 'worry', 'when']
-const AFTER: readonly Step[] = ['really', 'happened', 'outcome', 'learned']
+const BEFORE: readonly Step[] = ['what', 'forecast', 'howFinished', 'worry', 'when']
+const AFTER: readonly Step[] = ['really', 'happened', 'outcome', 'noticed', 'learned']
+
+/** "How finished does it feel?" 0 (just started) to 10 (all done), one chip each. */
+const FINISHED_NUMBERS: readonly string[] = Array.from({ length: 11 }, (_, i) => String(i))
+
+/** "Did anyone notice a slip?": four answers, the same size, the same tone, the same stone. */
+const NOTICED: readonly { id: BraveNoticed; label: string }[] = [
+  { id: 'nobody', label: LOG_COPY.noticed.nobody },
+  { id: 'someone', label: LOG_COPY.noticed.someone },
+  { id: 'none', label: LOG_COPY.noticed.none },
+  { id: 'unsure', label: LOG_COPY.noticed.unsure },
+]
 
 /** Text limits (one line each; long enough for a sentence). */
 const MAX_WHAT = 100
@@ -73,6 +100,7 @@ const ADVANCE_MS = 260
 const PEEK_MOODS: Partial<Record<Step, ArtGoatMood>> = {
   what: 'curious',
   forecast: 'nervous',
+  howFinished: 'peek',
   worry: 'peek',
   when: 'curious',
   really: 'proud',
@@ -87,10 +115,14 @@ interface Draft {
   ideaId?: string
   oops: boolean
   forecast: number | null
+  /** "How finished does it feel?" 0–10, or null (not answered or skipped). */
+  finished: number | null
   worry: string
   really: number | null
   happened: string
   outcome: BraveOutcome | null
+  /** "Did anyone notice a slip?", or null (not answered or skipped). */
+  noticed: BraveNoticed | null
   learned: string
 }
 
@@ -117,14 +149,27 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
       ideaId: plan.ideaId,
       oops: plan.oops,
       forecast: plan.forecast,
+      finished: plan.finished ?? null,
       worry: plan.worry ?? '',
       really: null,
       happened: '',
       outcome: null,
+      noticed: null,
       learned: '',
     }
   } else {
-    draft = { text: '', oops: false, forecast: null, worry: '', really: null, happened: '', outcome: null, learned: '' }
+    draft = {
+      text: '',
+      oops: false,
+      forecast: null,
+      finished: null,
+      worry: '',
+      really: null,
+      happened: '',
+      outcome: null,
+      noticed: null,
+      learned: '',
+    }
   }
   // A brave idea picked on the hidden trail's card: chosen already, so the flow starts at the forecast.
   const fromCard = mode.kind === 'new' ? visibleIdeas(save()).find((i) => i.id === ctx.query.get('idea')) : undefined
@@ -178,8 +223,10 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
       case 'ideas':
       case 'forecast':
         return 'what'
-      case 'worry':
+      case 'howFinished':
         return 'forecast'
+      case 'worry':
+        return 'howFinished'
       case 'when':
         return 'worry'
       case 'really':
@@ -188,8 +235,10 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
         return 'really'
       case 'outcome':
         return 'happened'
-      case 'learned':
+      case 'noticed':
         return 'outcome'
+      case 'learned':
+        return 'noticed'
     }
   }
 
@@ -228,7 +277,7 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
       text: draft.text,
       oops: draft.oops,
       forecast: step === 'forecast' ? null : draft.forecast,
-      really: step === 'happened' || step === 'outcome' || step === 'learned' ? draft.really : null,
+      really: step === 'happened' || step === 'outcome' || step === 'noticed' || step === 'learned' ? draft.really : null,
     })
   }
 
@@ -338,6 +387,33 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
     return layout([brief(), h('div', { class: 'ask log-ask' }, ...question(q, LOG_COPY.tapWeather), scale)], footer)
   }
 
+  /**
+   * "How finished does it feel?" (optional): one tap on 0–10 moves on; Skip leaves it out. Coming
+   * back keeps the answer (Next keeps it, a tap changes it), as the forecast does. Not the weather
+   * scale on purpose: that one means fear, and this is a different question.
+   */
+  function howFinishedStep(): HTMLElement {
+    const c = LOG_COPY.howFinished
+    const selected = draft.finished === null ? null : String(draft.finished)
+    const numbers = chips(
+      [...FINISHED_NUMBERS],
+      (item, i) => {
+        // The last tap wins; a second tap on the lit number keeps it lit (chips would turn it off).
+        draft.finished = i
+        numbers.setSelected([item])
+        advance('worry')
+      },
+      { selected, ariaLabel: c.label },
+    )
+    numbers.classList.add('log-chips', 'log-finished')
+    const skip = button(LOG_COPY.skip, { variant: 'secondary', size: 'big', onClick: () => {
+      draft.finished = null
+      go('worry')
+    } })
+    const footer = draft.finished === null ? [skip] : [skip, button(LOG_COPY.next, { size: 'big', iconEnd: 'next', onClick: () => go('worry') })]
+    return layout([brief(), h('div', { class: 'ask log-ask' }, ...question(c.q, c.hint), numbers)], footer)
+  }
+
   function worryStep(): HTMLElement {
     const c = LOG_COPY.worry
     const next = button(LOG_COPY.next, { size: 'big', iconEnd: 'next', onClick: () => submit() })
@@ -433,11 +509,42 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
         onClick: () => {
           if (advanceTimer) return
           draft.outcome = o.id
-          advance('learned')
+          advance('noticed')
         },
       }),
     )
     return layout([brief(), h('div', { class: 'ask log-ask' }, ...question(LOG_COPY.outcome.q), h('div', { class: 'log-choices log-choices--three' }, ...choices))])
+  }
+
+  /**
+   * "Did anyone notice a slip?" (optional): one tap moves on; Skip leaves it out. Every answer is
+   * treated the same (no praise, no different face, no different stone): someone sometimes does
+   * notice, and that is fine.
+   */
+  function noticedStep(): HTMLElement {
+    const c = LOG_COPY.noticed
+    const choices = NOTICED.map((n) =>
+      card({
+        title: n.label,
+        tone: 'sky',
+        class: 'log-choice log-choice--noticed',
+        selected: draft.noticed === n.id ? true : undefined,
+        onClick: () => {
+          if (advanceTimer) return
+          draft.noticed = n.id
+          advance('learned')
+        },
+      }),
+    )
+    const skip = button(LOG_COPY.skip, { variant: 'secondary', size: 'big', onClick: () => {
+      draft.noticed = null
+      go('learned')
+    } })
+    const footer = draft.noticed === null ? [skip] : [skip, button(LOG_COPY.next, { size: 'big', iconEnd: 'next', onClick: () => go('learned') })]
+    return layout(
+      [brief(), h('div', { class: 'ask log-ask' }, ...question(c.q, c.hint), h('div', { class: 'log-choices log-choices--three' }, ...choices))],
+      footer,
+    )
   }
 
   function learnedStep(): HTMLElement {
@@ -492,7 +599,7 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
     update((dd) => {
       id = addBraveThing(
         dd,
-        { text: draft.text, forecast: draft.forecast ?? 0, ideaId: draft.ideaId, oops: draft.oops, worry: draft.worry },
+        { text: draft.text, forecast: draft.forecast ?? 0, finished: draft.finished, ideaId: draft.ideaId, oops: draft.oops, worry: draft.worry },
         now(),
       ).id
     })
@@ -514,14 +621,20 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
       if (mode.kind === 'new') {
         id = addBraveThing(
           dd,
-          { text: draft.text, forecast: draft.forecast ?? 0, ideaId: draft.ideaId, oops: draft.oops, worry: draft.worry },
+          { text: draft.text, forecast: draft.forecast ?? 0, finished: draft.finished, ideaId: draft.ideaId, oops: draft.oops, worry: draft.worry },
           t,
         ).id
       }
       before = completeBraveThing(
         dd,
         id,
-        { really: draft.really ?? 0, whatHappened: clean(draft.happened), outcome: draft.outcome ?? 'wobbly', learned: clean(draft.learned) },
+        {
+          really: draft.really ?? 0,
+          whatHappened: clean(draft.happened),
+          outcome: draft.outcome ?? 'wobbly',
+          noticed: draft.noticed,
+          learned: clean(draft.learned),
+        },
         t,
       ).waitingPlaced
       badges = evaluateBadges(dd, t)
@@ -542,8 +655,10 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
       case 'forecast':
         return weatherStep(LOG_COPY.forecast.q, LOG_COPY.forecast.label, draft.forecast, (n) => {
           draft.forecast = n
-          advance('worry')
-        }, 'worry')
+          advance('howFinished')
+        }, 'howFinished')
+      case 'howFinished':
+        return howFinishedStep()
       case 'worry':
         return worryStep()
       case 'when':
@@ -557,6 +672,8 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
         return happenedStep()
       case 'outcome':
         return outcomeStep()
+      case 'noticed':
+        return noticedStep()
       case 'learned':
         return learnedStep()
     }
