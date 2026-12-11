@@ -21,5 +21,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install webkit
-      - run: npx playwright test --project=${{ matrix.project }} e2e/update.spec.ts --repeat-each=4
+      - run: npx playwright test --project=${{ matrix.project }} e2e/update.spec.ts --repeat-each=6 --grep "on launch"
         env: { CI: '1', PW_WORKERS: '1' }
