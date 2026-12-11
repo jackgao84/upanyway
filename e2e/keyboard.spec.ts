@@ -76,17 +76,8 @@ async function fakeKeyboard(page: Page): Promise<void> {
     Object.defineProperty(window, 'visualViewport', { configurable: true, get: () => vv })
     window.__kb = (px: number) => {
       kb = px
-      ;(window as any).__plog.push(`kb${px}@${Math.round(performance.now())}`)
       events.dispatchEvent(new Event('resize'))
     }
-    ;(window as any).__plog = []
-    const st = Element.prototype.scrollTo as any
-    ;(Element.prototype as any).scrollTo = function (this: Element, ...a: any[]) {
-      const o = a[0]
-      ;(window as any).__plog.push(`st${Math.round(typeof o === 'object' ? o.top : a[1])}from${Math.round(this.scrollTop)}max${this.scrollHeight - this.clientHeight}@${Math.round(performance.now())}`)
-      return st.apply(this, a)
-    }
-    document.addEventListener('focusin', () => (window as any).__plog.push(`fi@${Math.round(performance.now())}`))
   })
 }
 
@@ -95,18 +86,14 @@ function fieldInView(field: Locator, kb: number): Promise<string> {
   return field.evaluate((el, px) => {
     const r = el.getBoundingClientRect()
     const bottom = window.innerHeight - px
-    const probe = () => {
-      const sc = document.querySelector('.screen') as HTMLElement | null
-      return ` [probe now ${Math.round(performance.now())} top ${sc?.scrollTop} max ${sc ? sc.scrollHeight - sc.clientHeight : '-'} clientH ${sc?.clientHeight} log ${((window as any).__plog as string[]).slice(-12).join(' ')}]`
-    }
     if (r.top < -0.5 || r.top + Math.min(r.height, 44) > bottom + 0.5) {
-      return `field at ${Math.round(r.top)}–${Math.round(r.bottom)}, but only 0–${Math.round(bottom)} is above the keyboard` + probe()
+      return `field at ${Math.round(r.top)}–${Math.round(r.bottom)}, but only 0–${Math.round(bottom)} is above the keyboard`
     }
     const y = r.top + Math.min(r.height / 2, 22)
     const hit = document.elementFromPoint(r.left + Math.min(r.width / 2, 60), y)
     if (hit && (hit === el || el.contains(hit))) return 'ok'
     const what = hit ? `${hit.tagName.toLowerCase()}.${String(hit.className).split(' ').join('.')}` : 'nothing'
-    return `covered by ${what} at y=${Math.round(y)}` + probe()
+    return `covered by ${what} at y=${Math.round(y)}`
   }, kb)
 }
 
@@ -225,7 +212,6 @@ async function walkStages(freshPage: () => Promise<Page>, kb: number, where: str
   for (const stage of STAGES) {
     const page = await freshPage()
     if (size) await page.setViewportSize(size)
-    if (process.env.PROBE_MOTION === 'reduce') await page.emulateMedia({ reducedMotion: 'reduce' })
     await fakeKeyboard(page)
     await seedSave(page, stage.save())
     await page.goto(stage.path)
