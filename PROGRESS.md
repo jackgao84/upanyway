@@ -7,15 +7,17 @@
 ## Status
 
 - **How finished it felt, and did anyone notice (owner follow-up, Decision 100): built, checked and
-  committed on branch `cairn-questions`; NOT pushed.** Two optional log questions ("How finished does it
+  committed and pushed to branch `cairn-questions` (not merged to main, so not live).** Two optional log questions ("How finished does it
   feel?" before, "Did anyone notice a slip?" after), a new happened chip, both answers read back on the
   stone, schema v5 (v4 → v5 changes only the version). Checks (2026-12-11): typecheck clean (both
   configs); check:stubs clean; validate 21 + 17 passed; vitest 674/674 in 53 files (new
-  `migrationV5.test.ts`, 10 tests); review 5/5, REVIEW.md unchanged; build clean. **Playwright not run
-  here:** the WebKit download was refused in this environment, so the e2e changes (`brave.spec.ts`: both
-  steps answered, skipped, Back keeping answers, the read-back, a plan not asked again; the quick-log
-  helper, `keyboard.spec.ts` and `courage.spec.ts` updated for the new steps and version) still need a
-  run on all three projects with `PW_WORKERS=2` before pushing. Privacy scan of the diff and commit
+  `migrationV5.test.ts`, 10 tests); review 5/5, REVIEW.md unchanged; build clean. **Playwright, on a
+  GitHub-hosted runner (2026-12-11; a temporary branch-only workflow, since removed):** every log-flow,
+  backup, ideas, keyboard and test-mode spec passed on both iPad projects, including the new
+  `brave.spec.ts` test; the phone project was cut off by the job's time limit. Seven game-play specs
+  (send-pitch1 ×2, looks-scary, first-run reload, courage watchers ×2 and festival, finale) failed on
+  that slow runner, and the same seven failed on an unchanged copy of main in the same environment, so
+  they are the runner, not this change. Still worth one local whole-suite run before merging. Privacy scan of the diff and commit
   message: clean.
 - **The Family Hub village (owner follow-up, Decision 99): built, checked and committed; not pushed.** Inside
   the village, camp has "Back to the village"; at the old address, Grown-ups → Backup and data has "Moving to
