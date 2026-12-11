@@ -1,0 +1,24 @@
+# TEMPORARY probe (removed before the PR).
+name: Probe
+on:
+  push:
+    branches: [fix-e2e-on-ci]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: nproc; free -g
+      - run: npx playwright test e2e/zz-probe.spec.ts
+        env: { CI: '1', PW_WORKERS: '1' }
+      - run: npx playwright test e2e/zz-probe.spec.ts
+        env: { CI: '1', PW_WORKERS: '2' }
