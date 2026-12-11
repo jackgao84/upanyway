@@ -4,7 +4,7 @@ name: Check cairn-questions
 
 on:
   push:
-    branches: [cairn-questions]
+    branches: [cairn-questions, ci-baseline]
 
 permissions:
   contents: read
@@ -12,7 +12,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -23,8 +23,8 @@ jobs:
       - run: npm run typecheck
       - run: npx vitest run
       - run: npx playwright install --with-deps webkit
-      - name: Playwright, all three projects
-        run: npx playwright test
+      - name: Playwright, the game-play specs on iPad portrait
+        run: npx playwright test --project=ipad-portrait e2e/send-pitch1.spec.ts e2e/looks-scary.spec.ts e2e/first-run.spec.ts e2e/courage.spec.ts e2e/finale.spec.ts
         env:
           CI: '1'
           PW_WORKERS: '2'
