@@ -56,10 +56,9 @@ jobs:
       - run: npx playwright test --project=${{ matrix.project }}
         env:
           CI: '1'
-          # One test at a time. With two at once the keyboard tests (a field must stay in view above
-          # the on-screen keyboard) failed now and then on this machine, on the phone about half the
-          # time; one at a time they passed every time. The phone checks were never reached before,
-          # because the old single job ran out of time first.
+          # One test at a time keeps the machine calm for the tests that depend on timing (the
+          # festival song plays on the real audio clock; the keyboard checks follow scroll
+          # animations). Each screen size still has its own job, so the run takes about 20 minutes.
           PW_WORKERS: '1'
       - if: failure()
         uses: actions/upload-artifact@v4
