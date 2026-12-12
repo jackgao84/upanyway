@@ -69,7 +69,10 @@ test('Pitch 2: the Fear Forecast, the gentle reveal up close, then "Forecast 7. 
   expect((await climbState(page))?.frozen, 'the clock is frozen during the reveal').toBe(true)
   await expect(page.locator('.climb-prompt--fear'), 'no card while the reveal plays').toHaveCount(0)
   await expect.poll(() => pendingPrompt(page), { message: 'the question after the reveal', timeout: 10_000 }).toBe('really')
-  expect(await scaryPhase(page), 'the reveal has finished playing').toBe('revealed')
+  // The question's timer runs on the wall clock and the reveal on the game's render clock, which
+  // falls behind on a machine that draws only a few frames a second; there the reveal may need a
+  // moment more to finish. On an iPad it has finished by now.
+  await expect.poll(() => scaryPhase(page), { message: 'the reveal has finished playing', timeout: 10_000 }).toBe('revealed')
 
   await expect(card).toContainText('How scary was it really?')
   await tap(card.getByRole('radio', { name: new RegExp(`^${REALLY},`) }))
