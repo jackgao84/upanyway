@@ -100,6 +100,8 @@ export const IDEAS: readonly Idea[] = [
   brave('me', 'me-wear-love', 'Wear something I love, even if it’s different'),
   brave('me', 'me-five-more', 'Keep going on something tricky for five more minutes'),
   brave('me', 'me-dark-room', 'Walk into a dark room to switch the light on'),
+  brave('me', 'me-show-unfinished', 'Show someone a song or dance that isn’t finished yet'),
+  brave('me', 'me-no-restart', 'Perform for someone, and keep going if I slip'),
 
   // Oops Missions
   oops('oops-odd-socks', 'Wear odd socks for a whole day'),
@@ -124,6 +126,8 @@ export const IDEAS: readonly Idea[] = [
   oops('oops-paper-plane', 'Fold a paper plane in one go and fly it'),
   oops('oops-clash', 'Wear colours that clash, on purpose'),
   oops('oops-umms', 'Send a voice message and keep the umms in'),
+  oops('oops-practice-slip', 'Slip once on purpose in a practice at home, then keep going'),
+  oops('oops-wrong-line', 'Sing one line wrong on purpose and ask who noticed'),
 ]
 
 /** A built-in idea by id. */

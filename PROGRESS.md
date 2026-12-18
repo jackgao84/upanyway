@@ -6,14 +6,21 @@
 
 ## Status
 
+- **Keep going after a slip (owner follow-up, Decision 101): built and checked on branch `keep-going`; NOT
+  merged.** Part two of the goat's story (Decision 102) is merged into this branch.
+  The festival's end card and goat notice, in one plain sentence with no number, when some beats slipped by
+  and she kept drumming; a new happened chip "I slipped up, and I kept going"; two brave ideas and two Oops
+  Missions about showing something unfinished and not restarting after a slip. No schema change. Checks
+  (2026-12-18): typecheck clean (both configs); check:stubs clean; validate passed; vitest 678/678 in 53
+  files (new `keptGoing` tests in `festival.test.ts`); review regenerated; build clean. Playwright runs on
+  the pull request (GitHub's Mac runners). Privacy scan of the diff and commit message: clean.
 - **The goat's story, part two: "A new song" (owner follow-up, Decision 102): built and checked on branch
   `goat-new-song`; not merged.** Three more chapters after the festival (c5 "Not ready yet", c6 "The hum in
   the middle", c7 "Campfire Night"), a recall beat that quotes her newest advice back, a "Part two" heading
   on the story list, new scenes, and grown-up copy. No schema change. Checks (2026-12-18): typecheck clean
   (both configs); check:stubs clean; vitest 681/681 in 53 files; review 5/5 with REVIEW.md regenerated
   (part two added); build clean. Playwright story counts updated (8 chapters, 7 waiting) but not yet run.
-  Privacy scan of the diff: clean. Merging next to `keep-going` (Decision 101) will conflict only in this
-  file and REVIEW.md: keep both entries and run `npm run review` again.
+  Privacy scan of the diff: clean. Later merged and deployed (2026-12-18, the owner said make it live).
 - **How finished it felt, and did anyone notice (owner follow-up, Decision 100): built, checked and
   merged to main and deployed (2026-12-11, the owner said make it live).** Two optional log questions ("How finished does it
   feel?" before, "Did anyone notice a slip?" after), a new happened chip, both answers read back on the
@@ -1573,6 +1580,22 @@ Test mode never writes stats, poses, badges, stones or attempts.
     the v3 → v4 step's own output is still checked as 4. Steps are named `howFinished` and `noticed` in
     code (`finished` was already the flow's "saved" flag).
 
+101. **Keep going after a slip (owner follow-up).** The research write-up for the owner ranked "recovery
+    moments" high: restarting after any slip is the habit that stops a young performer learning that slips
+    are survivable, and the game noticed falls but never noticed carrying on. (a) *Festival:* `keptGoing`
+    (audio/festival.ts) is true when, after her first tapped beat, a song beat went untapped and she tapped a
+    later one (count-in beats ignored; joining late is not a slip). Then the end card adds "Some beats slipped
+    by, and you kept drumming to the end." and the goat's second end line becomes "Some beats slipped by. We
+    kept going, and the song went on!". Only a yes or no, never a count: the no-score rule stands, and the
+    word "missed" stays off the screen. Stopping the show is unchanged and still fine. (b) *Happened chip:*
+    "I slipped up, and I kept going". (c) *Ideas:* brave `me-show-unfinished`, `me-no-restart`; Oops
+    `oops-practice-slip` (at home), `oops-wrong-line`. All optional, as every idea is; grown-ups can hide
+    them. No reward reads any of this, no badge, no schema change. Kept apart from a separate family app's
+    story about performing before you feel ready, so the two don't repeat each other. (d) *The song always ends:* the
+    end card waited only on the audio clock, so if that clock stalled (iOS can interrupt or suspend audio
+    mid-song) the show never finished. `songOver` also ends it by the wall clock 2 s after the song's
+    length. Found when the festival e2e on iPad landscape timed out waiting for the end card (seen twice on
+    GitHub's Mac runners, once on 2026-12-12 and once here); not reproduced locally (no WebKit here).
 102. **The goat's story, part two: "A new song" (owner follow-up).** The first story ends at the festival,
     with the goat singing a song it had time to get ready. Part two covers the harder case for a young
     performer who holds things back until they feel finished: (a) *c5 "Not ready yet":* the goat is asked to
