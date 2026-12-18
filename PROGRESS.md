@@ -6,13 +6,21 @@
 
 ## Status
 
-- **Keep going after a slip (owner follow-up, Decision 101): built and checked on a branch; NOT merged.**
+- **Keep going after a slip (owner follow-up, Decision 101): built and checked on branch `keep-going`; NOT
+  merged.** Part two of the goat's story (Decision 102) is merged into this branch.
   The festival's end card and goat notice, in one plain sentence with no number, when some beats slipped by
   and she kept drumming; a new happened chip "I slipped up, and I kept going"; two brave ideas and two Oops
   Missions about showing something unfinished and not restarting after a slip. No schema change. Checks
   (2026-12-18): typecheck clean (both configs); check:stubs clean; validate passed; vitest 678/678 in 53
   files (new `keptGoing` tests in `festival.test.ts`); review regenerated; build clean. Playwright runs on
   the pull request (GitHub's Mac runners). Privacy scan of the diff and commit message: clean.
+- **The goat's story, part two: "A new song" (owner follow-up, Decision 102): built and checked on branch
+  `goat-new-song`; not merged.** Three more chapters after the festival (c5 "Not ready yet", c6 "The hum in
+  the middle", c7 "Campfire Night"), a recall beat that quotes her newest advice back, a "Part two" heading
+  on the story list, new scenes, and grown-up copy. No schema change. Checks (2026-12-18): typecheck clean
+  (both configs); check:stubs clean; vitest 681/681 in 53 files; review 5/5 with REVIEW.md regenerated
+  (part two added); build clean. Playwright story counts updated (8 chapters, 7 waiting) but not yet run.
+  Privacy scan of the diff: clean. Later merged and deployed (2026-12-18, the owner said make it live).
 - **How finished it felt, and did anyone notice (owner follow-up, Decision 100): built, checked and
   merged to main and deployed (2026-12-11, the owner said make it live).** Two optional log questions ("How finished does it
   feel?" before, "Did anyone notice a slip?" after), a new happened chip, both answers read back on the
@@ -1584,6 +1592,21 @@ Test mode never writes stats, poses, badges, stones or attempts.
     `oops-practice-slip` (at home), `oops-wrong-line`. All optional, as every idea is; grown-ups can hide
     them. No reward reads any of this, no badge, no schema change. Kept apart from a separate family app's
     story about performing before you feel ready, so the two don't repeat each other.
+102. **The goat's story, part two: "A new song" (owner follow-up).** The first story ends at the festival,
+    with the goat singing a song it had time to get ready. Part two covers the harder case for a young
+    performer who holds things back until they feel finished: (a) *c5 "Not ready yet":* the goat is asked to
+    sing a new song at Campfire Night and says yes while it "isn't ready yet". (b) *c6 "The hum in the
+    middle":* it hums the unfinished bit, a marmot notices, the friend says they liked that bit, and the goat
+    sets a date after which it stops changing the song and only practises. (c) *c7 "Campfire Night":* her own
+    newest advice is quoted back first (a new `RecallBeat`; a fixed line if she never typed any), then a
+    breath, then the goat forgets a word, someone notices, it keeps singing, and the song ends a little
+    wobbly: "It wasn't perfect. It was mine. And I sang it." The fear is never solved by being told not to be
+    scared, and every close still names the fear, as in part one. *Opening:* the same progress steps and
+    week gap carry on (`chapterProgress` gains three entries), and c5 also waits for the festival to have
+    been played once (the festival's own date does not hold part two back). Grown-ups can still open the
+    next chapter early. *Numbers:* the festival keeps no chapter number, so part two shows as chapters 5 to 7
+    (`chapterNumber`). *Schema:* `CHAPTER_IDS` gains three ids; every story record is optional and keyed by
+    those ids, so no version bump or migration.
 
 ## Known issues
 

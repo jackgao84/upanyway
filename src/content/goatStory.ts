@@ -13,6 +13,12 @@
  * exception is the festival itself: it climbs out and stands on the stage by itself to sing, with her
  * drumming beside it (the owner's choice; the backpack rule is about climbing).
  *
+ * Part two, "A new song" (chapters 5–7, after the festival): the goat writes a new song and won't sing
+ * it because "it isn't ready yet". She coaches it to sing it unfinished, to people it knows. On
+ * Campfire Night it forgets a word, someone notices, it keeps singing, and it is still fine and worth
+ * doing. The ending is wobbly on purpose: a perfect performance would teach the wrong lesson. Before it
+ * goes up, the goat quotes her own words back to her (a RecallBeat), never a promise that it will go well.
+ *
  * Goat lines ≤ 12 words with {goat} filled (tests/unit/goatStory.test.ts); written with straight
  * apostrophes, shown curly (goatVoice.typeset). REVIEW.md §4.5 and §4.6 list every line.
  */
@@ -41,7 +47,17 @@ export interface BreatheBeat {
   after: string
 }
 
-export type Beat = SayBeat | CoachBeat | BreatheBeat
+/**
+ * The goat quotes her own words back to her (part two): `intro` from the goat, then the newest advice
+ * she typed for it, shown as hers. When she never typed any (or in test mode), the goat says `none`.
+ */
+export interface RecallBeat {
+  recall: true
+  intro: string
+  none: string
+}
+
+export type Beat = SayBeat | CoachBeat | BreatheBeat | RecallBeat
 
 export interface Chapter {
   id: Exclude<ChapterId, 'festival'>
@@ -151,6 +167,86 @@ export const CHAPTERS: readonly Chapter[] = [
     ],
     close: "Tomorrow we sing. I'm scared. I'm going anyway.",
   },
+  // Part two: "A new song" (after the festival).
+  {
+    id: 'c5',
+    title: 'Not ready yet',
+    blurb: 'A new song in a little songbook.',
+    beats: [
+      { who: 'scene', text: 'The festival is over. By the fire, {goat} is scribbling in a little songbook.' },
+      { who: 'goat', text: "I'm writing a NEW song. My very own!", mood: 'happy' },
+      { who: 'helper', text: 'Campfire Night is next week. Would anyone like to sing?' },
+      { who: 'goat', text: "Me? My new song? But it isn't ready yet!", mood: 'scared' },
+      { who: 'goat', text: 'The middle is wobbly. The end has no words.', mood: 'wobbly' },
+      { who: 'goat', text: 'What if everyone hears the wobbly bits?', mood: 'wobbly' },
+      {
+        ask: '{goat} says the song isn’t ready yet. What could you say?',
+        options: [
+          { says: 'Sing the bits you have. Hum the rest.', reply: 'Hum the rest. Hmm-hmm. My tummy still flips, though.' },
+          { says: 'Songs get ready by being sung.', reply: 'Ready comes after singing? Not before? My ears went pink.' },
+          { says: 'Show it to just me first, wobbly bits and all.', reply: 'Just you. Wobbly bits and all. Gulp. Okay.' },
+        ],
+        own: "I'll keep that in my songbook. My knees are listening.",
+      },
+      { who: 'goat', text: "I'll sing it at Campfire Night. Not ready. Still scared.", mood: 'wobbly' },
+      { who: 'scene', text: '{goat} writes CAMPFIRE NIGHT at the top of the page, with a big wobbly star.' },
+    ],
+    close: "My song isn't ready. I said yes anyway. Knees knocking.",
+  },
+  {
+    id: 'c6',
+    title: 'The hum in the middle',
+    blurb: 'A first try, with the ending still missing.',
+    beats: [
+      { who: 'scene', text: 'Practice by the fire. The three marmots are back, and Fern is listening too.' },
+      { who: 'goat', text: "Here's my new song. The ending isn't written yet.", mood: 'scared' },
+      { who: 'goat', text: 'La la laaa, la la… hmm-hmm-hmm… la!', mood: 'giggly' },
+      { who: 'scene', text: 'One marmot tilts its head. It noticed the hum.' },
+      { who: 'goat', text: "It noticed! It knows my song isn't finished!", mood: 'wobbly' },
+      { who: 'helper', text: 'I noticed the hum too. I liked that bit.' },
+      {
+        ask: 'Someone noticed the unfinished bit. What could {goat} think?',
+        options: [
+          { says: 'They noticed, and they’re still smiling.', reply: 'Still smiling. Huh. Being noticed was okay.' },
+          { says: 'An unfinished song is still a song.', reply: 'Still a song. A hummy one. My face is hot, though.' },
+          { says: 'Practise singing it, not fixing it.', reply: 'Singing, not fixing. My hooves want to fix it. Okay.' },
+        ],
+        own: "I'll try thinking that. My ears are still pink.",
+      },
+      { who: 'goat', text: 'No more changes after the full moon. Then I just practise.', mood: 'calm' },
+      { who: 'scene', text: 'The marmots hum along with the middle. Nobody minds that it’s a hum.' },
+    ],
+    close: "Someone noticed. I'm still scared. The song is still mine.",
+  },
+  {
+    id: 'c7',
+    title: 'Campfire Night',
+    blurb: 'The new song, for everyone it knows.',
+    beats: [
+      { who: 'scene', text: 'Campfire Night. Stars out. Fern, the marmots and the other goats sit round the fire.' },
+      { who: 'goat', text: 'They all know me. That makes it scarier, somehow.', mood: 'scared' },
+      { who: 'goat', text: "What if I forget a word? They'll all hear.", mood: 'wobbly' },
+      { recall: true, intro: 'You told me something once. I kept it in my songbook.', none: 'You helped me practise. I kept every bit of it.' },
+      {
+        ask: 'What could {goat} do if it forgets a word?',
+        options: [
+          { says: 'Hum that bit and keep going.', reply: 'Hum and keep going. Like the middle. I can do that.' },
+          { says: 'Look at one friendly face, then carry on.', reply: 'One friendly face. Yours. Then carry on. Okay.' },
+          { says: 'A slip doesn’t stop the song.', reply: 'The song keeps going. My knees keep knocking. Both!' },
+        ],
+        own: "I'll take that up with me. Knees and all.",
+      },
+      { breathe: true, after: 'In… and out. Still scared. Ready enough.' },
+      { who: 'goat', text: 'Here goes. Scared and singing, at Campfire Night.', mood: 'scared' },
+      { who: 'goat', text: 'La la laaa… la la… um… hmm-hmm… la!', mood: 'giggly' },
+      { who: 'scene', text: '{goat} forgot a word in the middle. A marmot noticed, and blinked.' },
+      { who: 'goat', text: 'I forgot a word! Everyone heard. I kept singing!', mood: 'wobbly' },
+      { who: 'scene', text: 'The song ends, a little wobbly. Everyone stomps their hooves and paws.' },
+      { who: 'helper', text: 'I heard the slip, and I loved the song. Both are true.' },
+      { who: 'goat', text: "It wasn't perfect. It was mine. And I sang it.", mood: 'happy' },
+    ],
+    close: 'Not ready, still scared, and I sang it anyway.',
+  },
 ]
 
 /** The Mountain Festival (part 6): what the goat says around the song. */
@@ -185,4 +281,8 @@ export function isCoach(b: Beat): b is CoachBeat {
 
 export function isBreathe(b: Beat): b is BreatheBeat {
   return 'breathe' in b
+}
+
+export function isRecall(b: Beat): b is RecallBeat {
+  return 'recall' in b
 }

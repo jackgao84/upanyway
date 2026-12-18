@@ -165,9 +165,13 @@ export interface LooksScaryRecord {
   at: string
 }
 
-/** The goat's story: chapters 1–4, then the Mountain Festival (content/goatStory.ts). */
-export type ChapterId = 'c1' | 'c2' | 'c3' | 'c4' | 'festival'
-export const CHAPTER_IDS: readonly ChapterId[] = ['c1', 'c2', 'c3', 'c4', 'festival']
+/**
+ * The goat's story: chapters 1–4, then the Mountain Festival, then part two, "A new song", chapters 5–7
+ * (content/goatStory.ts). Part two needs no schema change: `opened`, `played` and advice are keyed by
+ * these ids and every key is optional.
+ */
+export type ChapterId = 'c1' | 'c2' | 'c3' | 'c4' | 'festival' | 'c5' | 'c6' | 'c7'
+export const CHAPTER_IDS: readonly ChapterId[] = ['c1', 'c2', 'c3', 'c4', 'festival', 'c5', 'c6', 'c7']
 
 /** Advice she typed for the goat in her own words (quoted back at the cairn and before the festival). */
 export interface StoryAdvice {

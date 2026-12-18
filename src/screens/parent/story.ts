@@ -6,7 +6,7 @@
 import { now, save } from '../../app/context'
 import type { Screen } from '../../app/router'
 import { chapterById } from '../../content/goatStory'
-import { chapterIndex, chapterWait, nextClosedChapter, openNextChapter, setFestivalDate } from '../../model/story'
+import { chapterIndex, chapterNumber, chapterWait, nextClosedChapter, openNextChapter, setFestivalDate } from '../../model/story'
 import { CHAPTER_IDS, type ChapterId } from '../../storage/schema'
 import { button, setDisabled, toast } from '../../ui/components'
 import { h } from '../../ui/dom'
@@ -17,7 +17,7 @@ const c = PARENT_STORY_COPY
 
 function partName(id: ChapterId): string {
   if (id === 'festival') return c.festival
-  return `${c.chapter(chapterIndex(id) + 1)}: ${chapterById(id)?.title ?? ''}`
+  return `${c.chapter(chapterNumber(id))}: ${chapterById(id)?.title ?? ''}`
 }
 
 export const parentStoryScreen: Screen = (root, ctx) => {
@@ -85,7 +85,10 @@ export const parentStoryScreen: Screen = (root, ctx) => {
     if (!w) next.replaceChildren(para(c.nextAll))
     else {
       const needs: string[] = []
-      if (w.needPlay) needs.push(c.needPlay(partName(CHAPTER_IDS[chapterIndex(w.id) - 1])))
+      if (w.needPlay) {
+        const prev = CHAPTER_IDS[chapterIndex(w.id) - 1]
+        needs.push(prev === 'festival' ? c.needFestival : c.needPlay(partName(prev)))
+      }
       if (w.needProgress) needs.push(c.needProgress(w.needProgress))
       if (w.needDays) needs.push(c.needDays(w.needDays))
       if (w.needDate) needs.push(c.needDate(w.needDate))
