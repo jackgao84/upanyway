@@ -15,4 +15,6 @@ export const HAPPENED_CHIPS: readonly string[] = [
   'I forgot what to say, then remembered',
   // So the chips never suggest that it always went fine.
   'It was still scary, and I did it anyway',
+  // A slip in the middle isn't the end of it.
+  'I slipped up, and I kept going',
 ]

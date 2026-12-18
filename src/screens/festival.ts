@@ -16,7 +16,7 @@ import './festival/festival.css'
 import { animate, goatAvatar, now, save, sizeCanvas, update } from '../app/context'
 import type { Screen } from '../app/router'
 import { audio } from '../audio/audio'
-import { beatFor, drumHit, latencyFrom, playSong, playTuneClicks, songNotes, type SongPlayer, type TuneRun } from '../audio/festival'
+import { beatFor, drumHit, keptGoing, latencyFrom, playSong, playTuneClicks, songNotes, type SongPlayer, type TuneRun } from '../audio/festival'
 import type { BadgeId } from '../content/badges'
 import { fill } from '../content/copy'
 import { FESTIVAL_COPY, GOAT_STORY_COPY } from '../content/courage'
@@ -237,6 +237,8 @@ export const festivalScreen: Screen = (root, ctx) => {
   function finish(stopped: boolean): void {
     if (phase !== 'singing') return
     phase = 'done'
+    // Some beats slipped by and she drummed on: said once, plainly, with nothing counted.
+    const kept = !stopped && !!player && keptGoing(taken, player.beats, COUNT_IN)
     player?.stop()
     player = null
     approach.style.opacity = '0'
@@ -244,12 +246,13 @@ export const festivalScreen: Screen = (root, ctx) => {
     else {
       say(FESTIVAL_GOAT.end[0], 'happy')
       later(() => {
-        if (phase === 'done') say(FESTIVAL_GOAT.end[1], 'giggly')
+        if (phase === 'done') say(kept ? FESTIVAL_GOAT.keptGoing : FESTIVAL_GOAT.end[1], 'giggly')
       }, 4000)
     }
     controls.replaceChildren(
       h('h2', { class: 'festival__end-title' }, stopped ? c.stoppedTitle : fill(c.endTitle, vars)),
       h('p', { class: 'festival__end-text' }, stopped ? c.stoppedText : c.endText),
+      ...(kept ? [h('p', { class: 'festival__end-text festival__kept' }, c.keptGoingText)] : []),
       h(
         'div',
         { class: 'festival__buttons' },

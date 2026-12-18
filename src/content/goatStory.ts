@@ -167,6 +167,8 @@ export const FESTIVAL_GOAT = {
     'I sang! I was scared the whole song. I sang anyway!',
     'Did you hear them stomp? That means they liked it!',
   ],
+  /** Instead of end[1], when some beats slipped by and she kept drumming anyway. */
+  keptGoing: 'Some beats slipped by. We kept going, and the song went on!',
   /** She stopped the show early (that's allowed). */
   stopped: "We stopped. That's allowed. The stage will still be here.",
   /** A replay, before Start. */

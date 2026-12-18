@@ -2,10 +2,10 @@
 
 Every built-in idea card she can pick and everything the goat says, in one place, grouped the way they come up in the game and written the way she sees them.
 
-- 49 brave ideas in 5 groups
-- 22 Oops Missions
+- 51 brave ideas in 5 groups
+- 24 Oops Missions
 - 286 goat lines in 45 groups
-- the courage update (section 4): 42 more goat lines and 292 lines on screen, in 6 features
+- the courage update (section 4): 42 more goat lines and 294 lines on screen, in 6 features
 
 **This file is generated from the game’s content. Don’t edit it by hand.**
 
@@ -15,7 +15,7 @@ Every built-in idea card she can pick and everything the goat says, in one place
 
 **Hiding a card:** Grown-ups → Idea cards → Built-in idea cards lists the same cards in the same groups and order, each with a Shown/Hidden switch. A hidden card is never deleted and can be shown again any time. The small code after each card here is its id.
 
-## 1. Brave ideas (49)
+## 1. Brave ideas (51)
 
 Her “Pick an idea” screen (from Log a brave thing), in its groups and order. It always starts with this line:
 
@@ -78,7 +78,7 @@ Cards a grown-up adds in parent mode show under “Extra ideas”, just before t
 - Say hello to a neighbour first <sub>`out-neighbour`</sub>
 - Go down the big water slide <sub>`out-water-slide`</sub>
 
-### Just me (6)
+### Just me (8)
 
 - Ask for help when I need it <sub>`me-ask-help`</sub>
 - Try something I’m not good at yet <sub>`me-not-good-yet`</sub>
@@ -86,8 +86,10 @@ Cards a grown-up adds in parent mode show under “Extra ideas”, just before t
 - Wear something I love, even if it’s different <sub>`me-wear-love`</sub>
 - Keep going on something tricky for five more minutes <sub>`me-five-more`</sub>
 - Walk into a dark room to switch the light on <sub>`me-dark-room`</sub>
+- Show someone a song or dance that isn’t finished yet <sub>`me-show-unfinished`</sub>
+- Perform for someone, and keep going if I slip <sub>`me-no-restart`</sub>
 
-## 2. Oops Missions (22)
+## 2. Oops Missions (24)
 
 The last group on her ideas screen: small mistakes made on purpose. Under the heading her screen says:
 
@@ -115,6 +117,8 @@ The last group on her ideas screen: small mistakes made on purpose. Under the he
 - Fold a paper plane in one go and fly it <sub>`oops-paper-plane`</sub>
 - Wear colours that clash, on purpose <sub>`oops-clash`</sub>
 - Send a voice message and keep the umms in <sub>`oops-umms`</sub>
+- Slip once on purpose in a practice at home, then keep going <sub>`oops-practice-slip`</sub>
+- Sing one line wrong on purpose and ask who noticed <sub>`oops-wrong-line`</sub>
 
 ## 3. The goat’s lines (286)
 
@@ -1290,6 +1294,7 @@ The festival’s screens:
 - The sound is off. Tap the speaker at the top to hear the song. *(soundOff)*
 - {goat} sang the whole song! *(endTitle)*
 - You tapped along on your drum, up on the stage. *(endText)*
+- Some beats slipped by, and you kept drumming to the end. *(keptGoingText)*
 - The show stopped *(stoppedTitle)*
 - You can sing again any time. *(stoppedText)*
 - Back to the story *(story)*
@@ -1305,6 +1310,7 @@ The festival’s screens:
 - Here we go. Scared and singing! *(start)*
 - I sang! I was scared the whole song. I sang anyway! *(end)*
 - Did you hear them stomp? That means they liked it! *(end)*
+- Some beats slipped by. We kept going, and the song went on! *(keptGoing)*
 - We stopped. That’s allowed. The stage will still be here. *(stopped)*
 - Again? My knees are still a bit wobbly. Yes! *(again)*
 

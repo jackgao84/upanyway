@@ -1,7 +1,7 @@
 /** The Mountain Festival: the song, the beat window, the tap-along tuning, and no score anywhere. */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { beatFor, latencyFrom, songNotes } from '../../src/audio/festival'
+import { beatFor, keptGoing, latencyFrom, songNotes } from '../../src/audio/festival'
 import { FESTIVAL_COPY } from '../../src/content/courage'
 import { BEATS_PER_BAR, COUNT_IN, SONG, songBeats } from '../../src/content/festivalSong'
 import { COURAGE } from '../../src/game/tuning'
@@ -47,6 +47,35 @@ describe('tapping the beat', () => {
   it('the window is generous: more than a third of each beat on either side counts', () => {
     expect(COURAGE.festivalWindow * 2).toBeGreaterThan(SPB * 0.66)
     expect(COURAGE.festivalWindow).toBeLessThan(SPB / 2)
+  })
+})
+
+describe('keeping the drum going', () => {
+  const beats = songBeats()
+  const all = (from: number, to: number) => new Set(Array.from({ length: to - from }, (_, i) => from + i))
+
+  it('says yes when some beats slipped by after she started and she drummed on', () => {
+    const taken = all(COUNT_IN, beats)
+    taken.delete(COUNT_IN + 6)
+    taken.delete(COUNT_IN + 7)
+    expect(keptGoing(taken, beats, COUNT_IN)).toBe(true)
+    expect(keptGoing(new Set([COUNT_IN + 2, COUNT_IN + 9]), beats, COUNT_IN)).toBe(true)
+  })
+
+  it('says no when nothing slipped, when she never tapped, or when she stopped tapping after a slip', () => {
+    expect(keptGoing(all(COUNT_IN, beats), beats, COUNT_IN)).toBe(false)
+    expect(keptGoing(new Set(), beats, COUNT_IN)).toBe(false)
+    expect(keptGoing(all(COUNT_IN, COUNT_IN + 10), beats, COUNT_IN)).toBe(false)
+    // Joining late is not a slip: beats before her first tap don't count.
+    expect(keptGoing(all(COUNT_IN + 20, beats), beats, COUNT_IN)).toBe(false)
+  })
+
+  it('ignores taps in the count-in', () => {
+    expect(keptGoing(new Set([0, 2, COUNT_IN]), beats, COUNT_IN)).toBe(false)
+  })
+
+  it('the words for it say what happened, with no number and no score', () => {
+    expect(plain(FESTIVAL_COPY.keptGoingText)).not.toMatch(/\d/)
   })
 })
 

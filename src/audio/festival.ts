@@ -370,6 +370,23 @@ export function latencyFrom(clicks: readonly number[], taps: readonly number[]):
  * her calibration. Returns the beat's index (each beat answers once: pass the ones already taken), or
  * null. The window is generous on purpose (COURAGE.festivalWindow).
  */
+/**
+ * Did she keep the drum going after some beats slipped by? True when, after her first beat on the
+ * drum, at least one song beat went untapped and she tapped a later beat anyway. Count-in beats
+ * don't count. Only ever a yes or no for one plain sentence at the end: never a number or a score.
+ */
+export function keptGoing(taken: ReadonlySet<number>, beats: number, countIn: number): boolean {
+  let started = false
+  let slipped = false
+  for (let i = countIn; i < beats; i++) {
+    if (taken.has(i)) {
+      if (slipped) return true
+      started = true
+    } else if (started) slipped = true
+  }
+  return false
+}
+
 export function beatFor(songTime: number, spb: number, beats: number, taken: ReadonlySet<number>): number | null {
   const i = Math.round(songTime / spb)
   if (i < 0 || i >= beats || taken.has(i)) return null

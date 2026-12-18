@@ -186,6 +186,7 @@ export const FESTIVAL_COPY = {
   soundOff: 'The sound is off. Tap the speaker at the top to hear the song.',
   endTitle: '{goat} sang the whole song!',
   endText: 'You tapped along on your drum, up on the stage.',
+  keptGoingText: 'Some beats slipped by, and you kept drumming to the end.',
   stoppedTitle: 'The show stopped',
   stoppedText: 'You can sing again any time.',
   story: 'Back to the story',
