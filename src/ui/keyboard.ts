@@ -48,8 +48,20 @@ export function keepInView(el: HTMLElement): void {
   const anchor = want.height <= visBottom - visTop ? want.top : r.top
   const delta = anchor - visTop
   if (Math.abs(delta) < 2) return
-  container.scrollTo({ top: container.scrollTop + delta, behavior: reduceMotion() ? 'auto' : 'smooth' })
+  const target = container.scrollTop + delta
+  const now = performance.now()
+  // Asked again for the same spot soon after (the keyboard's resize and the 380 ms retry both land
+  // while the first glide is still moving): jump there instead of starting a second glide. WebKit
+  // stops a smooth scroll partway when it is asked for the same spot again, which left the field
+  // under the footer or the keyboard.
+  const again =
+    lastScroll !== null && lastScroll.container === container && Math.abs(lastScroll.top - target) < 2 && now - lastScroll.at < 1000
+  lastScroll = { container, top: target, at: now }
+  container.scrollTo({ top: target, behavior: reduceMotion() || again ? 'auto' : 'smooth' })
 }
+
+/** The last scroll keepInView asked for, so a second request for the same spot doesn't restart the glide. */
+let lastScroll: { container: HTMLElement; top: number; at: number } | null = null
 
 function stuck(el: HTMLElement | null): HTMLElement | null {
   if (!el) return null

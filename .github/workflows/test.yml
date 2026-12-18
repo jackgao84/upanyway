@@ -1,0 +1,68 @@
+# Runs every check on pull requests (and on main after a merge). It never deploys: publishing is
+# deploy.yml's job, on a push to main only.
+#
+# The Playwright specs run on macOS, one job per screen size. On GitHub's Linux machines WebKit draws
+# the canvases in software: the climb on an iPad-sized page at 2× gets 2–3 frames a second, and since
+# the game's clock takes at most 0.1 s a frame, the whole game runs at about a fifth of its speed and
+# the climbing specs run out of time. The macOS machines draw it at 60 frames a second, like an iPad.
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run check:stubs
+      - run: npm run validate
+      - run: npx vitest run
+      - run: npm run build
+
+  e2e:
+    name: e2e (${{ matrix.project }})
+    runs-on: macos-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [ipad-portrait, ipad-landscape, phone]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install webkit
+      - run: npx playwright test --project=${{ matrix.project }}
+        env:
+          CI: '1'
+          # One test at a time keeps the machine calm for the tests that depend on timing (the
+          # festival song plays on the real audio clock; the keyboard checks follow scroll
+          # animations). Each screen size still has its own job, so the run takes about 20 minutes.
+          PW_WORKERS: '1'
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.project }}
+          path: test-results
+          retention-days: 7
