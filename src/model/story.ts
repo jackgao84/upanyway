@@ -1,5 +1,6 @@
 /**
- * The goat's stage fright (chapters 1–4 at camp) and its finale, the Mountain Festival: when each
+ * The goat's stage fright (chapters 1–4 at camp), its finale the Mountain Festival, and part two,
+ * "A new song" (chapters 5–7, after the festival): when each
  * part opens, what she has played, and the advice she typed for the goat.
  *
  * Opening rule (the owner's): progress = stones added to the cairn + pitches sent (stats.sends) since
@@ -24,6 +25,18 @@ import { totalStones } from './stones'
 const DAY_MS = 24 * 60 * 60 * 1000
 
 export const chapterIndex = (id: ChapterId): number => CHAPTER_IDS.indexOf(id)
+
+/**
+ * The number a chapter shows ("Chapter 5"): its place among the chapters, not counting the festival,
+ * so part two runs on from 5. The festival itself has no number (0).
+ */
+export const chapterNumber = (id: ChapterId): number =>
+  id === 'festival' ? 0 : CHAPTER_IDS.filter((c) => c !== 'festival').indexOf(id) + 1
+
+/** The newest advice she typed for the goat (part two's Campfire Night quotes it back), or null. */
+export function latestAdvice(d: SaveData): StoryAdvice | null {
+  return d.story.advice.length ? d.story.advice[d.story.advice.length - 1] : null
+}
 
 /** Stones added + pitches sent since this update first loaded (never below 0). */
 export function storyProgress(d: SaveData): number {

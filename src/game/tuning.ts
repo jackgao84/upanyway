@@ -124,9 +124,11 @@ export const COURAGE = {
    * baseline saved by the v3 → v4 migration, or a new game). Chapter 1 is open straight away; each
    * later chapter (and the festival) needs its progress AND at least `chapterGapDays` since the one
    * before it opened. The festival also waits for the grown-ups' optional "festival opens on" date.
-   * Index 0 is chapter 1 (always 0); index 4 is the Mountain Festival.
+   * Index 0 is chapter 1 (always 0); index 4 is the Mountain Festival; 5–7 are part two, "A new song"
+   * (chapters 5–7), which also wait for the festival to be played. Small steps there on purpose: the
+   * week's gap does most of the pacing.
    */
-  chapterProgress: [0, 3, 6, 9, 12] as readonly number[],
+  chapterProgress: [0, 3, 6, 9, 12, 14, 16, 18] as readonly number[],
   chapterGapDays: 7,
 
   /** The festival song: beats per minute, and how far (s) from a beat a tap still counts as on it. */

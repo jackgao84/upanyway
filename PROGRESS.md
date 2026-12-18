@@ -6,6 +6,14 @@
 
 ## Status
 
+- **The goat's story, part two: "A new song" (owner follow-up, Decision 102): built and checked on branch
+  `goat-new-song`; not merged.** Three more chapters after the festival (c5 "Not ready yet", c6 "The hum in
+  the middle", c7 "Campfire Night"), a recall beat that quotes her newest advice back, a "Part two" heading
+  on the story list, new scenes, and grown-up copy. No schema change. Checks (2026-12-18): typecheck clean
+  (both configs); check:stubs clean; vitest 681/681 in 53 files; review 5/5 with REVIEW.md regenerated
+  (part two added); build clean. Playwright story counts updated (8 chapters, 7 waiting) but not yet run.
+  Privacy scan of the diff: clean. Merging next to `keep-going` (Decision 101) will conflict only in this
+  file and REVIEW.md: keep both entries and run `npm run review` again.
 - **How finished it felt, and did anyone notice (owner follow-up, Decision 100): built, checked and
   merged to main and deployed (2026-12-11, the owner said make it live).** Two optional log questions ("How finished does it
   feel?" before, "Did anyone notice a slip?" after), a new happened chip, both answers read back on the
@@ -1564,6 +1572,22 @@ Test mode never writes stats, poses, badges, stones or attempts.
     tests compare whole saves). Tests that meant "the current version" now read `CURRENT_SCHEMA_VERSION`;
     the v3 → v4 step's own output is still checked as 4. Steps are named `howFinished` and `noticed` in
     code (`finished` was already the flow's "saved" flag).
+
+102. **The goat's story, part two: "A new song" (owner follow-up).** The first story ends at the festival,
+    with the goat singing a song it had time to get ready. Part two covers the harder case for a young
+    performer who holds things back until they feel finished: (a) *c5 "Not ready yet":* the goat is asked to
+    sing a new song at Campfire Night and says yes while it "isn't ready yet". (b) *c6 "The hum in the
+    middle":* it hums the unfinished bit, a marmot notices, the friend says they liked that bit, and the goat
+    sets a date after which it stops changing the song and only practises. (c) *c7 "Campfire Night":* her own
+    newest advice is quoted back first (a new `RecallBeat`; a fixed line if she never typed any), then a
+    breath, then the goat forgets a word, someone notices, it keeps singing, and the song ends a little
+    wobbly: "It wasn't perfect. It was mine. And I sang it." The fear is never solved by being told not to be
+    scared, and every close still names the fear, as in part one. *Opening:* the same progress steps and
+    week gap carry on (`chapterProgress` gains three entries), and c5 also waits for the festival to have
+    been played once (the festival's own date does not hold part two back). Grown-ups can still open the
+    next chapter early. *Numbers:* the festival keeps no chapter number, so part two shows as chapters 5 to 7
+    (`chapterNumber`). *Schema:* `CHAPTER_IDS` gains three ids; every story record is optional and keyed by
+    those ids, so no version bump or migration.
 
 ## Known issues
 

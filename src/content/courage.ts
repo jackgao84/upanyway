@@ -157,6 +157,9 @@ export const GOAT_STORY_COPY = {
   sceneLabel: 'You at camp, with {goat} peeking out of the backpack beside you.',
   /** Quoting her own words back (at the cairn after a brave thing, and before the festival). */
   remember: 'Remember what you told {goat}?',
+  /** Part two's heading on the story screen, over chapter 5 (after the festival). */
+  partTwo: 'Part two: A new song',
+  partTwoBlurb: 'After the festival, {goat} writes a song of its own.',
 } as const
 
 /**

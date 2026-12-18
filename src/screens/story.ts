@@ -14,9 +14,9 @@ import type { Screen } from '../app/router'
 import { fill } from '../content/copy'
 import { BREATH_WORDS, FESTIVAL_COPY, GOAT_STORY_COPY } from '../content/courage'
 import { HELPERS } from '../content/helpers'
-import { chapterById, isBreathe, isCoach, type Chapter } from '../content/goatStory'
+import { chapterById, isBreathe, isCoach, isRecall, type Chapter } from '../content/goatStory'
 import { STORY_H, STORY_W, drawStoryScene } from '../game/art/storyScene'
-import { addAdvice, chapterIndex, isChapterOpen, isChapterPlayed, markChapterPlayed, newChapter, refreshStory } from '../model/story'
+import { addAdvice, chapterIndex, chapterNumber, isChapterOpen, isChapterPlayed, latestAdvice, markChapterPlayed, newChapter, refreshStory } from '../model/story'
 import { typeset } from '../model/goatVoice'
 import { isGoatOut } from '../model/unlocks'
 import { CHAPTER_IDS, type ChapterId } from '../storage/schema'
@@ -46,9 +46,9 @@ export const storyScreen: Screen = (root, ctx) => {
     const chapter = isFestival ? null : chapterById(id)
     const title = isFestival ? FESTIVAL_TITLE : (chapter as Chapter).title
     const blurb = isFestival ? fill(FESTIVAL_BLURB, vars) : (chapter as Chapter).blurb
-    const kicker = isFestival ? '' : fill(c.chapter, { n: String(chapterIndex(id) + 1) })
+    const kicker = isFestival ? '' : fill(c.chapter, { n: String(chapterNumber(id)) })
     const go = () => ctx.navigate(isFestival ? '/festival' : `/story/${id}`)
-    return h(
+    const item = h(
       'li',
       { class: 'story-item' + (open ? '' : ' is-waiting') + (fresh === id ? ' is-new' : ''), dataset: { chapter: id } },
       h(
@@ -71,7 +71,13 @@ export const storyScreen: Screen = (root, ctx) => {
           )
         : null,
     )
-  })
+    // Part two starts after the festival: a small heading over chapter 5.
+    if (id !== PART_TWO_FIRST) return [item]
+    return [
+      h('li', { class: 'story-part' }, h('h2', { class: 'story-part__title' }, c.partTwo), h('p', { class: 'story-part__blurb' }, fill(c.partTwoBlurb, vars))),
+      item,
+    ]
+  }).flat()
   root.appendChild(
     screenLayout({
       class: 'story',
@@ -82,6 +88,9 @@ export const storyScreen: Screen = (root, ctx) => {
     }),
   )
 }
+
+/** The first chapter of part two, "A new song". */
+const PART_TWO_FIRST: ChapterId = 'c5'
 
 // The festival (part 6): the list only needs its title, blurb and buttons.
 const FESTIVAL_TITLE = FESTIVAL_COPY.title
@@ -99,7 +108,7 @@ export const chapterScreen: Screen = (root, ctx) => {
     return
   }
   const vars = { goat: goatName() }
-  const n = chapterIndex(id) + 1
+  const n = chapterNumber(id)
   const goatOut = isGoatOut(d)
 
   let mood: GoatMood = 'calm'
@@ -184,6 +193,13 @@ export const chapterScreen: Screen = (root, ctx) => {
             }),
           )
         })
+      } else if (isRecall(beat)) {
+        // Her own words, quoted back in her own bubble (the newest she typed). None yet: the goat's line.
+        const kept = latestAdvice(save())
+        if (kept) {
+          await goatSays(beat.intro, 'calm')
+          await conv.say(her, `“${kept.text}”`)
+        } else await goatSays(beat.none, 'calm')
       } else if (beat.who === 'scene') {
         await conv.say(sceneLine, fill(beat.text, vars))
       } else if (beat.who === 'helper') {
