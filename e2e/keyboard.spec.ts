@@ -102,7 +102,14 @@ async function checkField(page: Page, field: Locator, kb: number, label: string)
   await field.focus()
   await expect(field).toBeFocused()
   await page.evaluate((px) => window.__kb?.(px), kb)
-  await expect.poll(() => fieldInView(field, kb), { message: `${label}: keyboard ${kb}px`, timeout: 5_000 }).toBe('ok')
+  // Say what was wrong at the end (where the field sat, or what covered it), not only that it timed out.
+  let last = ''
+  await expect
+    .poll(async () => (last = await fieldInView(field, kb)), { timeout: 5_000 })
+    .toBe('ok')
+    .catch((e: unknown) => {
+      throw new Error(`${label}: keyboard ${kb}px: ${last}`, { cause: e })
+    })
   await page.evaluate(() => window.__kb?.(0))
   await field.blur()
   await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains('kb-open'))).toBe(false)
