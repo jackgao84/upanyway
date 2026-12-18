@@ -5,7 +5,7 @@ Every built-in idea card she can pick and everything the goat says, in one place
 - 49 brave ideas in 5 groups
 - 22 Oops Missions
 - 286 goat lines in 45 groups
-- the courage update (section 4): 42 more goat lines and 292 lines on screen, in 6 features
+- the courage update (section 4): 42 more goat lines and 350 lines on screen, in 6 features
 
 **This file is generated from the game’s content. Don’t edit it by hand.**
 
@@ -1132,7 +1132,7 @@ A fall with watchers out:
 
 ### 4.5 The goat’s stage fright
 
-A story in four chapters at camp (camp’s “{goat}’s big song” tile): the goat has been asked to sing at the Mountain Festival and is scared of all the other goats watching. At one turn in each chapter she coaches it: three things she could say, or her own words. Her own words are kept and quoted back to her at the cairn (after a brave thing, at most once a day) and before the festival: “Remember what you told {goat}?”. Just before her first advice, the goat tells her that her grown-ups can read what she tells it, so they can cheer her on too. Nobody tells the goat not to be scared; it stays scared and goes anyway. Chapter 1 is open straight away; each later one opens with progress (stones added and pitches sent since the update) and at least a week after the one before. At camp the goat stays in her backpack until Sky Lake. {goat} is the name she gave it.
+A story in four chapters at camp, then three more (camp’s “{goat}’s big song” tile): the goat has been asked to sing at the Mountain Festival and is scared of all the other goats watching. At one turn in each chapter she coaches it: three things she could say, or her own words. Her own words are kept and quoted back to her at the cairn (after a brave thing, at most once a day) and before the festival: “Remember what you told {goat}?”. Just before her first advice, the goat tells her that her grown-ups can read what she tells it, so they can cheer her on too. Nobody tells the goat not to be scared; it stays scared and goes anyway. Chapter 1 is open straight away; each later one opens with progress (stones added and pitches sent since the update) and at least a week after the one before. Part two, “A new song” (chapters 5 to 7), follows once the festival has been played: the goat sings a new song of its own before it feels ready, sets a date after which it stops changing the song, and at Campfire Night forgets a word that a friend notices, keeps singing, and the song ends a little wobbly. At camp the goat stays in her backpack until Sky Lake. {goat} is the name she gave it.
 
 #### Chapter 1: The poster
 
@@ -1225,6 +1225,83 @@ A story in four chapters at camp (camp’s “{goat}’s big song” tile): the 
 - Will you tap the beat for me tomorrow? Up on the stage? *(the goat)*
 - Tomorrow we sing. I’m scared. I’m going anyway. *(the goat, closing the chapter)*
 
+#### Chapter 5: Not ready yet
+
+*When:* A new song in a little songbook.
+
+*Filled in:* {goat} is the name she gave the goat.
+
+- The festival is over. By the fire, {goat} is scribbling in a little songbook. *(the scene)*
+- I’m writing a NEW song. My very own! *(the goat)*
+- Campfire Night is next week. Would anyone like to sing? *(Fern)*
+- Me? My new song? But it isn’t ready yet! *(the goat)*
+- The middle is wobbly. The end has no words. *(the goat)*
+- What if everyone hears the wobbly bits? *(the goat)*
+- {goat} says the song isn’t ready yet. What could you say? *(her turn: the question)*
+- Sing the bits you have. Hum the rest. *(she can say (1))*
+- Hum the rest. Hmm-hmm. My tummy still flips, though. *(the goat answers (1))*
+- Songs get ready by being sung. *(she can say (2))*
+- Ready comes after singing? Not before? My ears went pink. *(the goat answers (2))*
+- Show it to just me first, wobbly bits and all. *(she can say (3))*
+- Just you. Wobbly bits and all. Gulp. Okay. *(the goat answers (3))*
+- I’ll keep that in my songbook. My knees are listening. *(the goat answers her own words (kept and quoted back later))*
+- I’ll sing it at Campfire Night. Not ready. Still scared. *(the goat)*
+- {goat} writes CAMPFIRE NIGHT at the top of the page, with a big wobbly star. *(the scene)*
+- My song isn’t ready. I said yes anyway. Knees knocking. *(the goat, closing the chapter)*
+
+#### Chapter 6: The hum in the middle
+
+*When:* A first try, with the ending still missing.
+
+*Filled in:* {goat} is the name she gave the goat.
+
+- Practice by the fire. The three marmots are back, and Fern is listening too. *(the scene)*
+- Here’s my new song. The ending isn’t written yet. *(the goat)*
+- La la laaa, la la… hmm-hmm-hmm… la! *(the goat)*
+- One marmot tilts its head. It noticed the hum. *(the scene)*
+- It noticed! It knows my song isn’t finished! *(the goat)*
+- I noticed the hum too. I liked that bit. *(Fern)*
+- Someone noticed the unfinished bit. What could {goat} think? *(her turn: the question)*
+- They noticed, and they’re still smiling. *(she can say (1))*
+- Still smiling. Huh. Being noticed was okay. *(the goat answers (1))*
+- An unfinished song is still a song. *(she can say (2))*
+- Still a song. A hummy one. My face is hot, though. *(the goat answers (2))*
+- Practise singing it, not fixing it. *(she can say (3))*
+- Singing, not fixing. My hooves want to fix it. Okay. *(the goat answers (3))*
+- I’ll try thinking that. My ears are still pink. *(the goat answers her own words (kept and quoted back later))*
+- No more changes after the full moon. Then I just practise. *(the goat)*
+- The marmots hum along with the middle. Nobody minds that it’s a hum. *(the scene)*
+- Someone noticed. I’m still scared. The song is still mine. *(the goat, closing the chapter)*
+
+#### Chapter 7: Campfire Night
+
+*When:* The new song, for everyone it knows.
+
+*Filled in:* {goat} is the name she gave the goat.
+
+- Campfire Night. Stars out. Fern, the marmots and the other goats sit round the fire. *(the scene)*
+- They all know me. That makes it scarier, somehow. *(the goat)*
+- What if I forget a word? They’ll all hear. *(the goat)*
+- You told me something once. I kept it in my songbook. *(the goat, then her own newest advice quoted back to her)*
+- You helped me practise. I kept every bit of it. *(the goat, instead, if she never typed her own words)*
+- What could {goat} do if it forgets a word? *(her turn: the question)*
+- Hum that bit and keep going. *(she can say (1))*
+- Hum and keep going. Like the middle. I can do that. *(the goat answers (1))*
+- Look at one friendly face, then carry on. *(she can say (2))*
+- One friendly face. Yours. Then carry on. Okay. *(the goat answers (2))*
+- A slip doesn’t stop the song. *(she can say (3))*
+- The song keeps going. My knees keep knocking. Both! *(the goat answers (3))*
+- I’ll take that up with me. Knees and all. *(the goat answers her own words (kept and quoted back later))*
+- In… and out. Still scared. Ready enough. *(the goat, after a whole breath with the circle (optional; Done any time))*
+- Here goes. Scared and singing, at Campfire Night. *(the goat)*
+- La la laaa… la la… um… hmm-hmm… la! *(the goat)*
+- {goat} forgot a word in the middle. A marmot noticed, and blinked. *(the scene)*
+- I forgot a word! Everyone heard. I kept singing! *(the goat)*
+- The song ends, a little wobbly. Everyone stomps their hooves and paws. *(the scene)*
+- I heard the slip, and I loved the song. Both are true. *(Fern)*
+- It wasn’t perfect. It was mine. And I sang it. *(the goat)*
+- Not ready, still scared, and I sang it anyway. *(the goat, closing the chapter)*
+
 #### On screen
 
 *When:* The story screen, the chapter screens, camp’s tile and the cairn’s quote.
@@ -1255,6 +1332,8 @@ The story’s screens:
 - You *(you)*
 - You at camp, with {goat} peeking out of the backpack beside you. *(sceneLabel)*
 - Remember what you told {goat}? *(remember)*
+- Part two: A new song *(partTwo)*
+- After the festival, {goat} writes a song of its own. *(partTwoBlurb)*
 
 ### 4.6 The Mountain Festival
 

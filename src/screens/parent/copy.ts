@@ -396,7 +396,7 @@ export const PARENT_COPY = {
 export const PARENT_STORY_COPY = {
   title: 'The goat’s story',
   lead:
-    'Your climber coaches their goat through stage fright in four short chapters at camp, then taps the beat while it sings at the Mountain Festival. Progress counts from when this update first loaded: each brave-thing stone and each pitch sent is one step.',
+    'Your climber coaches their goat through stage fright in four short chapters at camp, then taps the beat while it sings at the Mountain Festival. Part two follows: three more chapters about a new song the goat sings before it feels ready, with a slip someone notices. Progress counts from when this update first loaded: each brave-thing stone and each pitch sent is one step.',
   partsTitle: 'The chapters',
   chapter: (n: number) => `Chapter ${n}`,
   festival: 'The Mountain Festival',
@@ -408,6 +408,7 @@ export const PARENT_STORY_COPY = {
   nextAll: 'Everything is open. The festival can be played as often as they like.',
   nextLead: (name: string) => `${name} opens when all of these are true:`,
   needPlay: (prev: string) => `${prev} has been read`,
+  needFestival: 'The Mountain Festival has been played once',
   needProgress: (n: number) => (n === 1 ? '1 more step (a brave-thing stone or a pitch sent)' : `${n} more steps (brave-thing stones or pitches sent)`),
   needDays: (n: number) => (n === 1 ? '1 more day (a week after the last chapter opened)' : `${n} more days (a week after the last chapter opened)`),
   needDate: (day: string) => `the festival date you set: ${day}`,

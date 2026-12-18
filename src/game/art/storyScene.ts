@@ -2,7 +2,8 @@
  * The goat's story pictures (courage update, part 5): her at camp with the backpack set down beside
  * her and the goat peeking out of it (out on its own hooves only after Sky Lake, Decision 54), plus
  * what each chapter is about: the festival poster, three marmots listening, Fern at the festival desk,
- * the stars the night before. SCENE_W × SCENE_H, y-down, drawn in the storybook style.
+ * the stars the night before; in part two, the goat's songbook, the marmots humming along, and
+ * Campfire Night under the stars with Fern and the marmots listening. SCENE_W × SCENE_H, y-down, drawn in the storybook style.
  */
 import type { ChapterId } from '../../storage/schema'
 import type { ClimberLook } from '../../storage/schema'
@@ -134,8 +135,74 @@ const ART_MOOD: Record<BubbleMood, GoatMood> = {
   wobbly: 'wobbly',
 }
 
+/** The goat's songbook, open on a rock: lines of song, one crossed out, a wobbly star at the top. */
+function songbook(ctx: CanvasRenderingContext2D, t: number): void {
+  paintShape(ctx, roundRectPath(262, 158, 76, 16, 6), '#9a9a8e', 1.2, undefined, INK)
+  ctx.save()
+  ctx.translate(300, 140)
+  ctx.rotate(-0.05 + Math.sin(t * 0.8) * 0.01)
+  paintShape(ctx, roundRectPath(-34, -18, 34, 36, 3), '#fff7e6', 1.2, undefined, INK)
+  paintShape(ctx, roundRectPath(0, -18, 34, 36, 3), '#fff7e6', 1.2, undefined, INK)
+  ctx.strokeStyle = '#8fa3c0'
+  ctx.lineWidth = 1
+  for (let i = 0; i < 4; i++) {
+    const y = -6 + i * 7
+    ctx.beginPath()
+    ctx.moveTo(-29, y)
+    ctx.lineTo(-5, y)
+    ctx.moveTo(5, y)
+    ctx.lineTo(i === 3 ? 14 : 29, y)
+    ctx.stroke()
+  }
+  // One line scribbled out, and a wobbly star.
+  ctx.strokeStyle = '#e2725b'
+  ctx.lineWidth = 1.4
+  ctx.beginPath()
+  ctx.moveTo(4, 2)
+  for (let x = 4; x <= 30; x += 4) ctx.lineTo(x, x % 8 === 0 ? -1 : 3)
+  ctx.stroke()
+  ctx.fillStyle = '#f2c14e'
+  ctx.beginPath()
+  for (let i = 0; i < 10; i++) {
+    const a = (i * Math.PI) / 5 - Math.PI / 2
+    const r = (i % 2 ? 2.6 : 6) * (1 + Math.sin(t * 3 + i) * 0.06)
+    ctx.lineTo(-17 + Math.cos(a) * r, -12 + Math.sin(a) * r)
+  }
+  ctx.closePath()
+  ctx.fill()
+  ctx.restore()
+}
+
+/** Marmots by the fire, listening: one munching, one clapping, one napping, at these x positions. */
+function marmots(ctx: CanvasRenderingContext2D, t: number, at: readonly number[]): void {
+  const doing: ('munching' | 'napping' | 'cheering')[] = ['munching', 'cheering', 'napping']
+  at.forEach((x, i) => {
+    ctx.save()
+    ctx.translate(x, 178)
+    ctx.scale(1.5, 1.5)
+    drawCritter(ctx, 'marmot', doing[i % doing.length], t + x, -1)
+    ctx.restore()
+  })
+}
+
+/** Little music notes drifting up from the goat (part two: the new song, hummed). */
+function notes(ctx: CanvasRenderingContext2D, t: number): void {
+  ctx.fillStyle = INK
+  for (let i = 0; i < 3; i++) {
+    const p = (t * 0.35 + i / 3) % 1
+    const x = 214 + i * 12 + Math.sin(t * 2 + i) * 4
+    const y = 146 - p * 60
+    ctx.globalAlpha = 1 - p
+    ctx.beginPath()
+    ctx.ellipse(x, y, 3, 2.2, -0.4, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillRect(x + 2, y - 10, 1.2, 10)
+  }
+  ctx.globalAlpha = 1
+}
+
 export function drawStoryScene(ctx: CanvasRenderingContext2D, o: StorySceneOpts): void {
-  const night = o.chapter === 'c4'
+  const night = o.chapter === 'c4' || o.chapter === 'c7'
   sky(ctx, night)
   if (night) stars(ctx, o.t)
   fire(ctx, 150, 176, o.t)
@@ -159,14 +226,21 @@ export function drawStoryScene(ctx: CanvasRenderingContext2D, o: StorySceneOpts)
   if (o.chapter === 'c1') poster(ctx, o.t)
   else if (o.chapter === 'c2') {
     // Three marmots by the fire, listening (one munching, one napping, one clapping).
-    const kinds: ['munching' | 'napping' | 'cheering', number][] = [['munching', 266], ['cheering', 300], ['napping', 334]]
-    for (const [doing, x] of kinds) {
-      ctx.save()
-      ctx.translate(x, 178)
-      ctx.scale(1.5, 1.5)
-      drawCritter(ctx, 'marmot', doing, o.t + x, -1)
-      ctx.restore()
-    }
+    marmots(ctx, o.t, [266, 300, 334])
+  } else if (o.chapter === 'c5') songbook(ctx, o.t)
+  else if (o.chapter === 'c6') {
+    // The marmots are back, humming along with the unfinished middle.
+    marmots(ctx, o.t, [266, 300, 334])
+    notes(ctx, o.t)
+  } else if (o.chapter === 'c7') {
+    // Campfire Night: two marmots and Fern round the fire, the song drifting up.
+    marmots(ctx, o.t, [252, 284])
+    ctx.save()
+    ctx.translate(330, 150)
+    ctx.scale(0.42, 0.42)
+    drawHelper(ctx, 'desk', 'smile', o.t)
+    ctx.restore()
+    notes(ctx, o.t)
   } else if (o.chapter === 'c3') {
     // Fern at the festival desk by the lake.
     ctx.fillStyle = '#7db3df'

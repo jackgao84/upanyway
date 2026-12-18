@@ -16,7 +16,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { BADGES, type BadgeId } from '../../src/content/badges'
 import { ASK_COPY, BREATH_WORDS, FESTIVAL_COPY, GOAT_STORY_COPY, NERVES_COPY, TRAIL_COPY, WATCHERS_COPY, WINDY_COPY } from '../../src/content/courage'
-import { CHAPTERS, FESTIVAL_GOAT, isBreathe, isCoach } from '../../src/content/goatStory'
+import { CHAPTERS, FESTIVAL_GOAT, isBreathe, isCoach, isRecall } from '../../src/content/goatStory'
 import { WATCHER_SETS } from '../../src/content/watchers'
 import { ASK, HELPERS, MIST_SECTIONS, sectionSteps } from '../../src/content/helpers'
 import { getLevel } from '../../src/game/levels'
@@ -600,6 +600,9 @@ function layoutGoat(placed: Placed): { sections: Section[]; courage: Feature[] }
         bullets.push({ text: typeset(b.own), notes: ['the goat answers her own words (kept and quoted back later)'] })
       } else if (isBreathe(b)) {
         bullets.push({ text: typeset(b.after), notes: ['the goat, after a whole breath with the circle (optional; Done any time)'] })
+      } else if (isRecall(b)) {
+        bullets.push({ text: typeset(b.intro), notes: ['the goat, then her own newest advice quoted back to her'] })
+        bullets.push({ text: typeset(b.none), notes: ['the goat, instead, if she never typed her own words'] })
       } else {
         bullets.push({ text: b.who === 'goat' ? typeset(b.text) : b.text, notes: [b.who === 'goat' ? 'the goat' : b.who === 'helper' ? HELPERS.desk.name : 'the scene'] })
       }
@@ -609,7 +612,7 @@ function layoutGoat(placed: Placed): { sections: Section[]; courage: Feature[] }
   }
   const story: Feature = {
     title: 'The goat’s stage fright',
-    what: 'A story in four chapters at camp (camp’s “{goat}’s big song” tile): the goat has been asked to sing at the Mountain Festival and is scared of all the other goats watching. At one turn in each chapter she coaches it: three things she could say, or her own words. Her own words are kept and quoted back to her at the cairn (after a brave thing, at most once a day) and before the festival: “Remember what you told {goat}?”. Just before her first advice, the goat tells her that her grown-ups can read what she tells it, so they can cheer her on too. Nobody tells the goat not to be scared; it stays scared and goes anyway. Chapter 1 is open straight away; each later one opens with progress (stones added and pitches sent since the update) and at least a week after the one before. At camp the goat stays in her backpack until Sky Lake. {goat} is the name she gave it.',
+    what: 'A story in four chapters at camp, then three more (camp’s “{goat}’s big song” tile): the goat has been asked to sing at the Mountain Festival and is scared of all the other goats watching. At one turn in each chapter she coaches it: three things she could say, or her own words. Her own words are kept and quoted back to her at the cairn (after a brave thing, at most once a day) and before the festival: “Remember what you told {goat}?”. Just before her first advice, the goat tells her that her grown-ups can read what she tells it, so they can cheer her on too. Nobody tells the goat not to be scared; it stays scared and goes anyway. Chapter 1 is open straight away; each later one opens with progress (stones added and pitches sent since the update) and at least a week after the one before. Part two, “A new song” (chapters 5 to 7), follows once the festival has been played: the goat sings a new song of its own before it feels ready, sets a date after which it stops changing the song, and at Campfire Night forgets a word that a friend notices, keeps singing, and the song ends a little wobbly. At camp the goat stays in her backpack until Sky Lake. {goat} is the name she gave it.',
     groups: [
       ...CHAPTERS.map((ch, i) => ({
         title: `Chapter ${i + 1}: ${ch.title}`,

@@ -4,12 +4,15 @@ import { COURAGE } from '../../src/game/tuning'
 import {
   addAdvice,
   adviceToQuote,
+  chapterNumber,
   chapterWait,
   isChapterOpen,
   markAdviceQuoted,
   markChapterPlayed,
   newChapter,
   openNextChapter,
+  latestAdvice,
+  recordFestivalShow,
   refreshStory,
   setFestivalDate,
   storyProgress,
@@ -43,7 +46,7 @@ describe('progress', () => {
 describe('opening chapters', () => {
   it('chapter 1 is open straight away; nothing else is', () => {
     const d = fresh()
-    expect(CHAPTER_IDS.map((id) => isChapterOpen(d, id))).toEqual([true, false, false, false, false])
+    expect(CHAPTER_IDS.map((id) => isChapterOpen(d, id))).toEqual([true, false, false, false, false, false, false, false])
     expect(newChapter(d)).toBe('c1')
   })
 
@@ -103,7 +106,39 @@ describe('opening chapters', () => {
       markChapterPlayed(d, id, DAY1)
     }
     expect(refreshStory(d, days(COURAGE.chapterGapDays))).toBe('festival')
-    expect(chapterWait(d, days(8))).toBeNull()
+    // Next up is part two's first chapter, which waits for the festival to be played.
+    expect(chapterWait(d, days(8))).toMatchObject({ id: 'c5', needPlay: true })
+  })
+
+  it('part two opens after the festival is played, a week on, with its own steps, and then runs in order', () => {
+    const d = fresh()
+    for (const id of ['c1', 'c2', 'c3', 'c4', 'festival'] as const) d.story.opened[id] = DAY1.toISOString()
+    for (const id of ['c1', 'c2', 'c3', 'c4'] as const) markChapterPlayed(d, id, DAY1)
+    d.stats.sends = COURAGE.chapterProgress[5]
+    // Not until the festival has had a show.
+    expect(refreshStory(d, days(30))).toBeNull()
+    expect(chapterWait(d, days(30))).toMatchObject({ id: 'c5', needPlay: true, needProgress: 0, needDays: 0, needDate: '' })
+    recordFestivalShow(d, DAY1)
+    // The festival's date never holds part two back.
+    setFestivalDate(d, '2099-01-01')
+    expect(refreshStory(d, days(COURAGE.chapterGapDays - 1))).toBeNull()
+    expect(refreshStory(d, days(COURAGE.chapterGapDays))).toBe('c5')
+    markChapterPlayed(d, 'c5', days(7))
+    // Chapter 6 needs its own steps and its own week.
+    expect(chapterWait(d, days(14))).toMatchObject({ id: 'c6', needProgress: COURAGE.chapterProgress[6] - COURAGE.chapterProgress[5], needDays: 0 })
+    d.stats.sends = COURAGE.chapterProgress[7]
+    expect(refreshStory(d, days(13))).toBeNull()
+    expect(refreshStory(d, days(14))).toBe('c6')
+    markChapterPlayed(d, 'c6', days(14))
+    expect(refreshStory(d, days(21))).toBe('c7')
+    expect(newChapter(d)).toBe('c7')
+    markChapterPlayed(d, 'c7', days(21))
+    expect(chapterWait(d, days(60))).toBeNull()
+  })
+
+  it('chapters are numbered without the festival, so part two runs on from 5', () => {
+    expect(CHAPTER_IDS.map(chapterNumber)).toEqual([1, 2, 3, 4, 0, 5, 6, 7])
+    expect(COURAGE.chapterProgress).toHaveLength(CHAPTER_IDS.length)
   })
 
   it('a refused date changes nothing; an empty one clears it', () => {
@@ -122,6 +157,9 @@ describe('opening chapters', () => {
     expect(isChapterOpen(d, 'c3')).toBe(true)
     expect(openNextChapter(d, DAY1)).toBe('c4')
     expect(openNextChapter(d, DAY1)).toBe('festival')
+    expect(openNextChapter(d, DAY1)).toBe('c5')
+    expect(openNextChapter(d, DAY1)).toBe('c6')
+    expect(openNextChapter(d, DAY1)).toBe('c7')
     expect(openNextChapter(d, DAY1)).toBeNull()
   })
 
@@ -136,7 +174,7 @@ describe('opening chapters', () => {
     expect(addAdvice(d, 'c1', 'Sing to me first', DAY1)).toBeNull()
     expect(d.story.advice).toEqual([])
     d.testMode = false
-    expect(CHAPTER_IDS.map((id) => isChapterOpen(d, id))).toEqual([true, false, false, false, false])
+    expect(CHAPTER_IDS.map((id) => isChapterOpen(d, id))).toEqual([true, false, false, false, false, false, false, false])
   })
 })
 
@@ -160,5 +198,15 @@ describe('her advice', () => {
     expect(adviceToQuote(d, days(1))?.text).toBe('Second')
     markAdviceQuoted(d, days(1))
     expect(adviceToQuote(d, days(2))?.text).toBe('First')
+  })
+})
+
+describe('part two quotes her newest words', () => {
+  it('latestAdvice is the newest thing she typed, or null', () => {
+    const d = fresh()
+    expect(latestAdvice(d)).toBeNull()
+    addAdvice(d, 'c1', 'Sing to me first', DAY1)
+    addAdvice(d, 'c5', 'Hum the bits you do not know', days(1))
+    expect(latestAdvice(d)).toMatchObject({ chapter: 'c5', text: 'Hum the bits you do not know' })
   })
 })
