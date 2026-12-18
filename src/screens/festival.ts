@@ -16,7 +16,7 @@ import './festival/festival.css'
 import { animate, goatAvatar, now, save, sizeCanvas, update } from '../app/context'
 import type { Screen } from '../app/router'
 import { audio } from '../audio/audio'
-import { beatFor, drumHit, keptGoing, latencyFrom, playSong, playTuneClicks, songNotes, type SongPlayer, type TuneRun } from '../audio/festival'
+import { beatFor, drumHit, keptGoing, latencyFrom, playSong, playTuneClicks, songNotes, songOver, type SongPlayer, type TuneRun } from '../audio/festival'
 import type { BadgeId } from '../content/badges'
 import { fill } from '../content/copy'
 import { FESTIVAL_COPY, GOAT_STORY_COPY } from '../content/courage'
@@ -95,7 +95,7 @@ export const festivalScreen: Screen = (root, ctx) => {
           if (st >= n.at && st < n.at + n.beats * player.spb * 0.92) note = 1
         }
         ring(st)
-        if (st > player.length) finish(false)
+        if (songOver(st, performance.now() / 1000 - player.wallStart, player.length)) finish(false)
       }
       art.draw(g, { t, look: d.profile.look, phase, note, sinceTap: performance.now() / 1000 - lastTap, beatPhase })
     },

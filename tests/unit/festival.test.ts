@@ -1,7 +1,7 @@
 /** The Mountain Festival: the song, the beat window, the tap-along tuning, and no score anywhere. */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { beatFor, keptGoing, latencyFrom, songNotes } from '../../src/audio/festival'
+import { beatFor, keptGoing, latencyFrom, SONG_WALL_GRACE, songNotes, songOver } from '../../src/audio/festival'
 import { FESTIVAL_COPY } from '../../src/content/courage'
 import { BEATS_PER_BAR, COUNT_IN, SONG, songBeats } from '../../src/content/festivalSong'
 import { COURAGE } from '../../src/game/tuning'
@@ -47,6 +47,17 @@ describe('tapping the beat', () => {
   it('the window is generous: more than a third of each beat on either side counts', () => {
     expect(COURAGE.festivalWindow * 2).toBeGreaterThan(SPB * 0.66)
     expect(COURAGE.festivalWindow).toBeLessThan(SPB / 2)
+  })
+})
+
+describe('the end of the song', () => {
+  it('ends by the show clock when the audio keeps time', () => {
+    expect(songOver(49.9, 49.9, 50)).toBe(false)
+    expect(songOver(50.1, 50.1, 50)).toBe(true)
+  })
+  it('still ends by the wall clock when the audio clock stalls (audio interrupted)', () => {
+    expect(songOver(12, 50 + SONG_WALL_GRACE - 0.1, 50)).toBe(false)
+    expect(songOver(12, 50 + SONG_WALL_GRACE + 0.1, 50)).toBe(true)
   })
 })
 

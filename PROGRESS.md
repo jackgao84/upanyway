@@ -1591,7 +1591,11 @@ Test mode never writes stats, poses, badges, stones or attempts.
     "I slipped up, and I kept going". (c) *Ideas:* brave `me-show-unfinished`, `me-no-restart`; Oops
     `oops-practice-slip` (at home), `oops-wrong-line`. All optional, as every idea is; grown-ups can hide
     them. No reward reads any of this, no badge, no schema change. Kept apart from a separate family app's
-    story about performing before you feel ready, so the two don't repeat each other.
+    story about performing before you feel ready, so the two don't repeat each other. (d) *The song always ends:* the
+    end card waited only on the audio clock, so if that clock stalled (iOS can interrupt or suspend audio
+    mid-song) the show never finished. `songOver` also ends it by the wall clock 2 s after the song's
+    length. Found when the festival e2e on iPad landscape timed out waiting for the end card (seen twice on
+    GitHub's Mac runners, once on 2026-12-12 and once here); not reproduced locally (no WebKit here).
 102. **The goat's story, part two: "A new song" (owner follow-up).** The first story ends at the festival,
     with the goat singing a song it had time to get ready. Part two covers the harder case for a young
     performer who holds things back until they feel finished: (a) *c5 "Not ready yet":* the goat is asked to

@@ -243,7 +243,21 @@ export interface SongPlayer {
   beats: number
   /** Seconds the show lasts (to the end of the last note). */
   length: number
+  /** Wall-clock time (performance.now() in seconds) of the first count-in click, for `songOver`. */
+  wallStart: number
   stop(): void
+}
+
+/** Seconds past the song's length by the wall clock after which the show ends anyway. */
+export const SONG_WALL_GRACE = 2
+
+/**
+ * Is the show over? By the show clock (`sinceStart`), or, if the audio clock stalled (iOS can
+ * interrupt or suspend audio mid-song, and then the context's time stops), by the wall clock a
+ * moment later, so the end card always comes.
+ */
+export function songOver(sinceStart: number, wallSinceStart: number, length: number): boolean {
+  return sinceStart > length || wallSinceStart > length + SONG_WALL_GRACE
 }
 
 /**
@@ -256,6 +270,7 @@ export function playSong(): SongPlayer {
   const spb = 60 / COURAGE.festivalBpm
   const beats = songBeats()
   const start = clock.now() + 0.6
+  const wallStart = performance.now() / 1000 + 0.6
   const length = beats * spb + 0.6
   let stopped = false
   let timer: ReturnType<typeof setInterval> | null = null
@@ -298,6 +313,7 @@ export function playSong(): SongPlayer {
     spb,
     beats,
     length,
+    wallStart,
     stop: () => {
       stopped = true
       if (timer) clearInterval(timer)
