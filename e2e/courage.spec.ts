@@ -472,19 +472,24 @@ test('the scrappy sign: draw a line, hang it, and it stays up at camp as drawn',
   expect(d.signs[0].image).toMatch(/^data:image\/jpeg;base64,/)
 })
 
-test('the trail call waits for two scrappy signs, and a grown-up can open it early', async ({ page }) => {
-  const d0 = seeded()
-  await seedSave(page, d0)
+test('the trail call waits for two scrappy signs', async ({ page }) => {
+  const d = seeded()
+  d.extras = { opened: { trailCall: new Date().toISOString() } }
+  await seedSave(page, d)
   await gotoCamp(page)
+  await expect(page.locator('.camp__sign')).toBeVisible()
   await expect(page.locator('.camp__trail-call')).toHaveCount(0)
-  const d1 = seeded()
-  d1.extras = { opened: { trailCall: new Date().toISOString() } }
+})
+
+test('the trail call, opened early by a grown-up, after two scrappy signs: one take to record', async ({ page }) => {
+  const d = seeded()
+  d.extras = { opened: { trailCall: new Date().toISOString() } }
   const pic = 'data:image/png;base64,iVBORw0KGgo='
-  d1.signs = [
+  d.signs = [
     { id: 's1', at: new Date().toISOString(), image: pic },
     { id: 's2', at: new Date().toISOString(), image: pic },
   ]
-  await seedSave(page, d1)
+  await seedSave(page, d)
   await gotoCamp(page)
   await tap(page.locator('.camp__trail-call'))
   await expectRoute(page, '/trail-call')

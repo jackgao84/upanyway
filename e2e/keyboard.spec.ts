@@ -182,6 +182,9 @@ const STAGES: Stage[] = [
       await tap(page.getByRole('button', { name: 'Wobbly, but I did it' }))
       await expect(q).toHaveText('Did anyone notice a slip?')
       await tap(buttonNamed(page, 'Skip'))
+      await expect(q).toHaveText('What would you tell a friend who did that?')
+      await checkField(page, fields(page).first(), kb, `${where}: what she'd tell a friend`)
+      await tap(buttonNamed(page, 'Skip'))
       await expect(q).toHaveText('What did I learn?')
       await checkField(page, fields(page).first(), kb, `${where}: what she learned`)
     },

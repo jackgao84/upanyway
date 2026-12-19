@@ -965,6 +965,11 @@ export async function logDoneBraveThing(page: Page, log: QuickLog): Promise<void
   await tap(page.getByRole('button', { name: log.outcome ?? 'Wobbly, but I did it' }))
   await expect(q).toHaveText('Did anyone notice a slip?')
   await tap(buttonNamed(page, 'Skip'))
+  // After a slip (wobbly or flopped), the optional "tell a friend" question comes first.
+  if ((log.outcome ?? 'Wobbly, but I did it') !== 'Nailed it') {
+    await expect(q).toHaveText('What would you tell a friend who did that?')
+    await tap(buttonNamed(page, 'Skip'))
+  }
   await expect(q).toHaveText('What did I learn?')
   await tap(buttonNamed(page, 'Add my stone'))
   await expectRoute(page, '/cairn')
