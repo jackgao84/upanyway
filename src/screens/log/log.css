@@ -249,18 +249,21 @@
   font-weight: 800;
 }
 /* Did anyone notice a slip? Four plain cards, the same size and tone. */
-.log-choice.log-choice--noticed {
+.log-choice.log-choice--noticed,
+.log-choice.log-choice--will-notice {
   flex-direction: row;
   justify-content: flex-start;
   min-height: 76px;
   padding: 14px 20px;
   text-align: left;
 }
-.log-choice.log-choice--noticed .card__content {
+.log-choice.log-choice--noticed .card__content,
+.log-choice.log-choice--will-notice .card__content {
   align-items: flex-start;
   flex: 1 1 auto;
 }
-.log-choice.log-choice--noticed .card__title {
+.log-choice.log-choice--noticed .card__title,
+.log-choice.log-choice--will-notice .card__title {
   font-size: var(--fs-lg);
 }
 
@@ -680,4 +683,20 @@
   .plans__goat {
     transition: none;
   }
+}
+
+/* A plan's own "No more changes after…" day (v6): her words, quiet, under the plan. */
+.plan__lock-line {
+  margin: 4px 0 0;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.plan-lock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: var(--s-3);
+}
+.plan-lock__date {
+  min-height: 48px;
 }

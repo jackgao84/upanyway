@@ -241,7 +241,7 @@ export const PARENT_COPY = {
         : `${calmer} of ${total} turned out less scary than forecast.`,
     doneTitle: 'Brave things done',
     plansTitle: 'Plans',
-    plansNote: 'Waiting until they’re ready. No dates, no reminders.',
+    plansNote: 'Waiting until they’re ready. No reminders; the only date is a no-more-changes day they picked themselves.',
     forecast: 'Forecast',
     really: 'Really',
     compareLabel: (forecast: number, really: number) => `Forecast ${forecast} out of 10, really ${really} out of 10`,
@@ -257,6 +257,19 @@ export const PARENT_COPY = {
     noneDoneText: 'When your climber logs a brave thing, it shows up here, in their own words.',
     nonePlans: 'No plans waiting.',
     scale: (n: number) => `${n} out of 10`,
+    /**
+     * Her optional answers about showing things before they feel finished (v6). Shown here too, so you
+     * can talk about how showing went. She sees them on her own stones and the Weather Station.
+     */
+    showingNote:
+      'Some brave things also show their answers about showing something unfinished: how finished it felt, their guess about whether anyone would notice a slip, what happened, and what they’d tell a friend. Use them to talk about how it went, never to grade it.',
+    finished: (n: number) => `Felt ${n} out of 10 finished`,
+    guess: 'Their guess: will anyone notice a slip?',
+    noticed: 'Did anyone notice a slip?',
+    friend: 'What they’d tell a friend',
+    willNotice: { nobody: 'Nobody will notice', someone: 'Someone might notice', everyone: 'Everyone will notice', unsure: 'Not sure' },
+    noticedAnswer: { nobody: 'Nobody noticed', someone: 'Someone noticed', none: 'There wasn’t a slip', unsure: 'Not sure' },
+    lockDay: (day: string) => `No more changes after ${day}, then just practise (their own day)`,
   },
   data: {
     title: 'Backup and data',

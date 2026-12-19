@@ -1,11 +1,12 @@
 /**
  * Logging a real brave thing (#/log), one question per screen, big buttons, under a minute:
  *
- *   1 what (type, or 1b Pick an idea) → 2 forecast → 2b how finished (optional) → 3 worry (optional)
- *     → 4 when
+ *   1 what (type, or 1b Pick an idea) → 2 forecast → 2b how finished (optional) → 2c will anyone
+ *     notice if you slip (optional; only after 2b was answered) → 3 worry (optional) → 4 when
  *     "I'll do it later"  → a plan (addBraveThing) → toast → #/plans (the goat greets it there)
  *     "I already did it!" → 5a really → 5b what happened (required) → 5c how it went → 5c2 did anyone
- *                           notice a slip (optional) → 5d what I learned (optional) → completeBraveThing
+ *                           notice a slip (optional) → 5c3 what would you tell a friend (optional;
+ *                           only after a slip) → 5d what I learned (optional) → completeBraveThing
  *                           → #/cairn?new=<id> (the stacking animation)
  *
  * #/log/did/:id runs 5a–5d for a plan ("I did it!" on Plans); how finished it felt was asked when the
@@ -24,7 +25,7 @@ import type { ScreenContext, Unmount } from '../../app/router'
 import { audio } from '../../audio/audio'
 import { sfx } from '../../audio/sfx'
 import type { BadgeId } from '../../content/badges'
-import { HAPPENED_CHIPS } from '../../content/happenedChips'
+import { FRIEND_CHIPS, HAPPENED_CHIPS } from '../../content/happenedChips'
 import type { Idea } from '../../content/ideas'
 import { LEARN_CHIPS } from '../../content/learnChips'
 import { drawPackWithGoat } from '../../game/art/climber'
@@ -33,7 +34,7 @@ import { evaluateBadges } from '../../model/badges'
 import { goatVoice } from '../../model/goatVoice'
 import { visibleIdeas } from '../../model/ideas'
 import { addBraveThing, completeBraveThing } from '../../model/stones'
-import type { BraveNoticed, BraveOutcome } from '../../storage/schema'
+import type { BraveNoticed, BraveOutcome, BraveWillNotice } from '../../storage/schema'
 import {
   button,
   card,
@@ -60,16 +61,18 @@ type Step =
   | 'ideas'
   | 'forecast'
   | 'howFinished'
+  | 'willNotice'
   | 'worry'
   | 'when'
   | 'really'
   | 'happened'
   | 'outcome'
   | 'noticed'
+  | 'friend'
   | 'learned'
 
-const BEFORE: readonly Step[] = ['what', 'forecast', 'howFinished', 'worry', 'when']
-const AFTER: readonly Step[] = ['really', 'happened', 'outcome', 'noticed', 'learned']
+const BEFORE: readonly Step[] = ['what', 'forecast', 'howFinished', 'willNotice', 'worry', 'when']
+const AFTER: readonly Step[] = ['really', 'happened', 'outcome', 'noticed', 'friend', 'learned']
 
 /** "How finished does it feel?" 0 (just started) to 10 (all done), one chip each. */
 const FINISHED_NUMBERS: readonly string[] = Array.from({ length: 11 }, (_, i) => String(i))
@@ -82,11 +85,20 @@ const NOTICED: readonly { id: BraveNoticed; label: string }[] = [
   { id: 'unsure', label: LOG_COPY.noticed.unsure },
 ]
 
+/** "If you slip, will anyone notice?": four guesses, the same size and tone; checked against what happened. */
+const WILL_NOTICE: readonly { id: BraveWillNotice; label: string }[] = [
+  { id: 'nobody', label: LOG_COPY.willNotice.nobody },
+  { id: 'someone', label: LOG_COPY.willNotice.someone },
+  { id: 'everyone', label: LOG_COPY.willNotice.everyone },
+  { id: 'unsure', label: LOG_COPY.willNotice.unsure },
+]
+
 /** Text limits (one line each; long enough for a sentence). */
 const MAX_WHAT = 100
 const MAX_WORRY = 100
 const MAX_HAPPENED = 140
 const MAX_LEARNED = 140
+const MAX_FRIEND = 140
 
 /** A beat after a one-tap answer so she sees her pick light up before the next question. */
 const ADVANCE_MS = 260
@@ -101,6 +113,7 @@ const PEEK_MOODS: Partial<Record<Step, ArtGoatMood>> = {
   what: 'curious',
   forecast: 'nervous',
   howFinished: 'peek',
+  willNotice: 'peek',
   worry: 'peek',
   when: 'curious',
   really: 'proud',
@@ -117,12 +130,16 @@ interface Draft {
   forecast: number | null
   /** "How finished does it feel?" 0–10, or null (not answered or skipped). */
   finished: number | null
+  /** "If you slip, will anyone notice?", or null (not asked, or skipped). Asked only after how finished. */
+  willNotice: BraveWillNotice | null
   worry: string
   really: number | null
   happened: string
   outcome: BraveOutcome | null
   /** "Did anyone notice a slip?", or null (not answered or skipped). */
   noticed: BraveNoticed | null
+  /** "What would you tell a friend who did that?" (asked only after a slip; '' = skipped). */
+  friend: string
   learned: string
 }
 
@@ -150,11 +167,13 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
       oops: plan.oops,
       forecast: plan.forecast,
       finished: plan.finished ?? null,
+      willNotice: plan.willNotice ?? null,
       worry: plan.worry ?? '',
       really: null,
       happened: '',
       outcome: null,
       noticed: null,
+      friend: '',
       learned: '',
     }
   } else {
@@ -163,10 +182,12 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
       oops: false,
       forecast: null,
       finished: null,
+      willNotice: null,
       worry: '',
       really: null,
       happened: '',
       outcome: null,
+      friend: '',
       noticed: null,
       learned: '',
     }
@@ -225,8 +246,10 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
         return 'what'
       case 'howFinished':
         return 'forecast'
-      case 'worry':
+      case 'willNotice':
         return 'howFinished'
+      case 'worry':
+        return draft.finished === null ? 'howFinished' : 'willNotice'
       case 'when':
         return 'worry'
       case 'really':
@@ -237,9 +260,16 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
         return 'happened'
       case 'noticed':
         return 'outcome'
-      case 'learned':
+      case 'friend':
         return 'noticed'
+      case 'learned':
+        return slipped() ? 'friend' : 'noticed'
     }
+  }
+
+  /** A slip to be kind about: it went wobbly or flopped, or someone noticed one. */
+  function slipped(): boolean {
+    return draft.outcome === 'wobbly' || draft.outcome === 'flopped' || draft.noticed === 'someone'
   }
 
   function goBack(): void {
@@ -249,7 +279,9 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
   }
 
   function dots(): HTMLElement {
-    const path: readonly Step[] = mode.kind === 'plan' ? AFTER : did ? [...BEFORE, ...AFTER] : BEFORE
+    const all: readonly Step[] = mode.kind === 'plan' ? AFTER : did ? [...BEFORE, ...AFTER] : BEFORE
+    // The two questions that come only sometimes count only when they come.
+    const path = all.filter((s) => (s !== 'willNotice' || draft.finished !== null) && (s !== 'friend' || slipped()))
     const at = path.indexOf(step === 'ideas' ? 'what' : step)
     return progressDots(path.length, Math.max(0, at))
   }
@@ -277,7 +309,7 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
       text: draft.text,
       oops: draft.oops,
       forecast: step === 'forecast' ? null : draft.forecast,
-      really: step === 'happened' || step === 'outcome' || step === 'noticed' || step === 'learned' ? draft.really : null,
+      really: step === 'happened' || step === 'outcome' || step === 'noticed' || step === 'friend' || step === 'learned' ? draft.really : null,
     })
   }
 
@@ -401,17 +433,49 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
         // The last tap wins; a second tap on the lit number keeps it lit (chips would turn it off).
         draft.finished = i
         numbers.setSelected([item])
-        advance('worry')
+        advance('willNotice')
       },
       { selected, ariaLabel: c.label },
     )
     numbers.classList.add('log-chips', 'log-finished')
     const skip = button(LOG_COPY.skip, { variant: 'secondary', size: 'big', onClick: () => {
       draft.finished = null
+      draft.willNotice = null
       go('worry')
     } })
-    const footer = draft.finished === null ? [skip] : [skip, button(LOG_COPY.next, { size: 'big', iconEnd: 'next', onClick: () => go('worry') })]
+    const footer = draft.finished === null ? [skip] : [skip, button(LOG_COPY.next, { size: 'big', iconEnd: 'next', onClick: () => go('willNotice') })]
     return layout([brief(), h('div', { class: 'ask log-ask' }, ...question(c.q, c.hint), numbers)], footer)
+  }
+
+  /**
+   * "If you slip, will anyone notice?" (optional, and only after she answered how finished it feels, so
+   * a thing that isn't a showing-something thing gets no extra question). Her guess, checked later
+   * against "Did anyone notice a slip?". Every answer is treated the same.
+   */
+  function willNoticeStep(): HTMLElement {
+    const c = LOG_COPY.willNotice
+    const choices = WILL_NOTICE.map((n) =>
+      card({
+        title: n.label,
+        tone: 'sky',
+        class: 'log-choice log-choice--will-notice',
+        selected: draft.willNotice === n.id ? true : undefined,
+        onClick: () => {
+          if (advanceTimer) return
+          draft.willNotice = n.id
+          advance('worry')
+        },
+      }),
+    )
+    const skip = button(LOG_COPY.skip, { variant: 'secondary', size: 'big', onClick: () => {
+      draft.willNotice = null
+      go('worry')
+    } })
+    const footer = draft.willNotice === null ? [skip] : [skip, button(LOG_COPY.next, { size: 'big', iconEnd: 'next', onClick: () => go('worry') })]
+    return layout(
+      [brief(), h('div', { class: 'ask log-ask' }, ...question(c.q, c.hint), h('div', { class: 'log-choices log-choices--three' }, ...choices))],
+      footer,
+    )
   }
 
   function worryStep(): HTMLElement {
@@ -532,19 +596,59 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
         onClick: () => {
           if (advanceTimer) return
           draft.noticed = n.id
-          advance('learned')
+          advance(slipped() ? 'friend' : 'learned')
         },
       }),
     )
     const skip = button(LOG_COPY.skip, { variant: 'secondary', size: 'big', onClick: () => {
       draft.noticed = null
-      go('learned')
+      go(slipped() ? 'friend' : 'learned')
     } })
-    const footer = draft.noticed === null ? [skip] : [skip, button(LOG_COPY.next, { size: 'big', iconEnd: 'next', onClick: () => go('learned') })]
+    const footer = draft.noticed === null ? [skip] : [skip, button(LOG_COPY.next, { size: 'big', iconEnd: 'next', onClick: () => go(slipped() ? 'friend' : 'learned') })]
     return layout(
       [brief(), h('div', { class: 'ask log-ask' }, ...question(c.q, c.hint), h('div', { class: 'log-choices log-choices--three' }, ...choices))],
       footer,
     )
+  }
+
+  /**
+   * After a slip (it went wobbly or flopped, or someone noticed one): "What would you tell a friend who
+   * did that?" (optional; tap a kind line or write her own). Kind words she'd give a friend, tried on for
+   * herself. Kept on the stone's read-back.
+   */
+  function friendStep(): HTMLElement {
+    const c = LOG_COPY.friend
+    const next = button(LOG_COPY.next, { size: 'big', iconEnd: 'next', onClick: () => submit() })
+    const skip = button(LOG_COPY.skip, { variant: 'secondary', size: 'big', onClick: () => {
+      draft.friend = ''
+      go('learned')
+    } })
+    const sync = () => setDisabled(next, !clean(draft.friend))
+    const submit = () => {
+      draft.friend = clean(draft.friend)
+      if (!draft.friend) return
+      field.input.blur()
+      go('learned')
+    }
+    const field = answerField({
+      label: c.label,
+      value: draft.friend,
+      placeholder: c.placeholder,
+      maxLength: MAX_FRIEND,
+      onInput: (v) => {
+        draft.friend = v
+        quick.setSelected(chipFor(FRIEND_CHIPS, v))
+        sync()
+      },
+      onEnter: () => submit(),
+    })
+    const quick = quickChips(FRIEND_CHIPS, draft.friend, c.hint, (v) => {
+      draft.friend = v
+      field.setValue(v)
+      sync()
+    })
+    sync()
+    return layout([brief(), h('div', { class: 'ask log-ask' }, ...question(c.q, c.hint), field, quick)], [skip, next])
   }
 
   function learnedStep(): HTMLElement {
@@ -599,7 +703,7 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
     update((dd) => {
       id = addBraveThing(
         dd,
-        { text: draft.text, forecast: draft.forecast ?? 0, finished: draft.finished, ideaId: draft.ideaId, oops: draft.oops, worry: draft.worry },
+        { text: draft.text, forecast: draft.forecast ?? 0, finished: draft.finished, willNotice: draft.willNotice, ideaId: draft.ideaId, oops: draft.oops, worry: draft.worry },
         now(),
       ).id
     })
@@ -621,7 +725,7 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
       if (mode.kind === 'new') {
         id = addBraveThing(
           dd,
-          { text: draft.text, forecast: draft.forecast ?? 0, finished: draft.finished, ideaId: draft.ideaId, oops: draft.oops, worry: draft.worry },
+          { text: draft.text, forecast: draft.forecast ?? 0, finished: draft.finished, willNotice: draft.willNotice, ideaId: draft.ideaId, oops: draft.oops, worry: draft.worry },
           t,
         ).id
       }
@@ -633,6 +737,7 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
           whatHappened: clean(draft.happened),
           outcome: draft.outcome ?? 'wobbly',
           noticed: draft.noticed,
+          friendWords: slipped() ? clean(draft.friend) : '',
           learned: clean(draft.learned),
         },
         t,
@@ -659,6 +764,8 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
         }, 'howFinished')
       case 'howFinished':
         return howFinishedStep()
+      case 'willNotice':
+        return willNoticeStep()
       case 'worry':
         return worryStep()
       case 'when':
@@ -674,6 +781,8 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
         return outcomeStep()
       case 'noticed':
         return noticedStep()
+      case 'friend':
+        return friendStep()
       case 'learned':
         return learnedStep()
     }
