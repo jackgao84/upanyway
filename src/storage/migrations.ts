@@ -27,6 +27,10 @@ import {
   defaultStory,
   MAX_STORED_ARCS,
   NOTICED_ANSWERS,
+  WILL_NOTICE_ANSWERS,
+  EXTRA_IDS,
+  MAX_SIGNS,
+  MAX_SIGN_CHARS,
   defaultLook,
   defaultSave,
   type Arc,
@@ -40,6 +44,7 @@ import {
   type PitchProgress,
   type PitchRun,
   type SaveData,
+  type ScrappySign,
   type SendRecord,
   type StoryState,
   type WatchTally,
@@ -240,12 +245,30 @@ export function courageStart(save: SaveData, now: Date): Pick<SaveData, 'story' 
   }
 }
 
+/**
+ * v5 → v6: the improvement list. Three optional answers on a brave thing ("will anyone notice?" before,
+ * "what would you tell a friend?" after, and a plan's "no more changes after" day), and three new parts:
+ * scrappy signs at camp (none yet), the trail call (not made yet), and held-back extras (none opened
+ * early). No v5 save has any of them, so nothing else changes.
+ */
+function v5to6(d: Obj): Obj {
+  // Kept if somehow present (normalize() checks them either way); a real v5 save has none.
+  return {
+    ...d,
+    signs: Array.isArray(d.signs) ? d.signs : [],
+    trailCall: isObj(d.trailCall) ? d.trailCall : null,
+    extras: isObj(d.extras) ? d.extras : { opened: {} },
+    schemaVersion: 6,
+  }
+}
+
 export const MIGRATIONS: Record<number, (d: Record<string, unknown>, now: Date) => Record<string, unknown>> = {
   0: v0to1,
   1: v1to2,
   2: v2to3,
   3: v3to4,
   4: v4to5,
+  5: v5to6,
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -448,6 +471,10 @@ function normalizeBraveThing(v: unknown, now: Date): BraveThing | null {
   if (ideaId) b.ideaId = ideaId
   // A whole number 0–10 or nothing (anything else is dropped, never guessed).
   if (typeof v.finished === 'number' && Number.isInteger(v.finished) && v.finished >= 0 && v.finished <= 10) b.finished = v.finished
+  const willNotice = WILL_NOTICE_ANSWERS.find((n) => n === v.willNotice)
+  if (willNotice) b.willNotice = willNotice
+  const lockOn = dayOf(v.lockOn)
+  if (lockOn) b.lockOn = lockOn
   const worry = optStr(v.worry)
   if (worry) b.worry = worry
   const smallerOf = optStr(v.smallerOf)
@@ -462,10 +489,34 @@ function normalizeBraveThing(v: unknown, now: Date): BraveThing | null {
     if (outcome) b.outcome = outcome
     const noticed = NOTICED_ANSWERS.find((n) => n === v.noticed)
     if (noticed) b.noticed = noticed
+    const friendWords = optStr(v.friendWords)
+    if (friendWords) b.friendWords = friendWords.slice(0, MAX_ADVICE_CHARS)
     const learned = optStr(v.learned)
     if (learned) b.learned = learned
   }
   return b
+}
+
+/** Signs as drawn: a JPEG or PNG data URL each, not too big, newest MAX_SIGNS kept, ids unique. */
+function normalizeSigns(v: unknown, now: Date): ScrappySign[] {
+  const out: ScrappySign[] = []
+  for (const s of Array.isArray(v) ? v : []) {
+    if (!isObj(s)) continue
+    const image = str(s.image)
+    if (!/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(image) || image.length > MAX_SIGN_CHARS) continue
+    out.push({ id: str(s.id), at: isoOf(s.at) ?? now.toISOString(), image })
+  }
+  return uniqueIds(out.slice(-MAX_SIGNS), 's')
+}
+
+function normalizeExtras(v: unknown): SaveData['extras']['opened'] {
+  const opened: SaveData['extras']['opened'] = {}
+  const raw = obj(obj(v).opened)
+  for (const id of EXTRA_IDS) {
+    const at = isoOf(raw[id])
+    if (at) opened[id] = at
+  }
+  return opened
 }
 
 function normalizeLetter(v: unknown, now: Date): Letter | null {
@@ -687,6 +738,9 @@ export function normalize(raw: unknown, now: Date = new Date()): SaveData {
     story: def.story,
     watchers: def.watchers,
     helpers: def.helpers,
+    signs: normalizeSigns(r.signs, now),
+    trailCall: isObj(r.trailCall) && isoOf(r.trailCall.at) ? { at: isoOf(r.trailCall.at) as string } : null,
+    extras: { opened: normalizeExtras(r.extras) },
     festival: { latencyMs: Number.isFinite(num(obj(r.festival).latencyMs, NaN)) ? num(obj(r.festival).latencyMs, 0, -1000, 1000, true) : null },
     flags: {
       ropeExplained: bool(flags.ropeExplained, false),

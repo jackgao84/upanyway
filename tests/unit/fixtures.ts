@@ -111,6 +111,7 @@ export function richSave(): SaveData {
       oops: false,
       forecast: 7,
       finished: 3,
+      willNotice: 'everyone',
       worry: 'I might say it wrong',
       status: 'done',
       notTodayCount: 1,
@@ -119,6 +120,7 @@ export function richSave(): SaveData {
       whatHappened: 'The lady smiled',
       outcome: 'nailed',
       noticed: 'someone',
+      friendWords: 'Everyone says a word wrong sometimes',
       learned: 'It was quick',
       stoneDay: '2026-09-01',
     },
@@ -129,6 +131,8 @@ export function richSave(): SaveData {
       oops: false,
       forecast: 9,
       finished: 0,
+      willNotice: 'unsure',
+      lockOn: '2026-09-20',
       status: 'planned',
       notTodayCount: 2,
       stoneDay: null,
@@ -164,6 +168,9 @@ export function richSave(): SaveData {
   d.looksScary = { meadow: { forecast: 8, really: 3, at: at(2026, 9, 2).toISOString() }, hollow: { forecast: 6, really: null, at: at(2026, 9, 3).toISOString() } }
   d.climbTime = { day: '2026-09-05', seconds: 312.5 }
   d.summit = { reached: false, finaleSeen: false }
+  d.signs = [{ id: 's-1', at: at(2026, 9, 3).toISOString(), image: 'data:image/png;base64,iVBORw0KGgo=' }]
+  d.trailCall = { at: at(2026, 9, 4).toISOString() }
+  d.extras = { opened: { messyRoute: at(2026, 9, 4).toISOString() } }
   d.flags = { ropeExplained: true, firstCampVisit: true, braveVsDangerousSeen: true, persistGranted: true }
   d.testMode = false
   return d

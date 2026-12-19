@@ -10,7 +10,7 @@
  * Test mode does not change these rules: logging a brave thing or opening a letter is always real.
  * (Test-mode climbs never touch stones — they don't create any.)
  */
-import { NOTICED_ANSWERS, type BraveNoticed, type BraveOutcome, type BraveThing, type Letter, type SaveData } from '../storage/schema'
+import { MAX_ADVICE_CHARS, NOTICED_ANSWERS, WILL_NOTICE_ANSWERS, type BraveNoticed, type BraveOutcome, type BraveThing, type BraveWillNotice, type Letter, type SaveData } from '../storage/schema'
 import { dayKey, type DayKey } from './clock'
 import { newId } from './ids'
 
@@ -126,6 +126,8 @@ export interface NewBraveThing {
   worry?: string
   /** "How finished does it feel?" 0–10 (optional; a skip leaves it out). Never affects rewards. */
   finished?: number | null
+  /** "If you slip, will anyone notice?" (optional; a skip leaves it out). Never affects rewards. */
+  willNotice?: BraveWillNotice | null
 }
 
 function clampScale(n: number): number {
@@ -153,8 +155,20 @@ export function addBraveThing(d: SaveData, input: NewBraveThing, now: Date): Bra
   const worry = optText(input.worry)
   if (worry) b.worry = worry
   if (typeof input.finished === 'number' && Number.isFinite(input.finished)) b.finished = clampScale(input.finished)
+  if (input.willNotice && WILL_NOTICE_ANSWERS.includes(input.willNotice)) b.willNotice = input.willNotice
   d.brave.push(b)
   return b
+}
+
+/**
+ * A plan's "No more changes after…" day (or '' / null to take it off). Plans only: a done thing keeps
+ * whatever it had. Never a deadline she can miss, and never affects rewards.
+ */
+export function setLockOn(d: SaveData, id: string, day: DayKey | '' | null): void {
+  const b = d.brave.find((x) => x.id === id)
+  if (!b || b.status !== 'planned') return
+  if (day && /^\d{4}-\d{2}-\d{2}$/.test(day)) b.lockOn = day
+  else delete b.lockOn
 }
 
 /** "Not today" on a plan. Costs nothing: only a hidden counter (used by the smaller-step badge). */
@@ -189,6 +203,8 @@ export interface BraveAnswers {
   outcome: BraveOutcome
   /** "Did anyone notice a slip?" (optional; a skip leaves it out). Never affects rewards. */
   noticed?: BraveNoticed | null
+  /** "What would you tell a friend who did that?" in her own words (optional). Never affects rewards. */
+  friendWords?: string | null
   learned?: string
 }
 
@@ -212,6 +228,9 @@ export function completeBraveThing(
   b.outcome = answers.outcome
   if (answers.noticed && NOTICED_ANSWERS.includes(answers.noticed)) b.noticed = answers.noticed
   else delete b.noticed
+  const friendWords = optText(answers.friendWords ?? undefined)
+  if (friendWords) b.friendWords = friendWords.slice(0, MAX_ADVICE_CHARS)
+  else delete b.friendWords
   const learned = optText(answers.learned)
   if (learned) b.learned = learned
   else delete b.learned
