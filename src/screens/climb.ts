@@ -14,6 +14,8 @@ import type { Screen } from '../app/router'
 import { getLevel } from '../game/levels'
 import { PITCH_IDS, type LevelId } from '../game/types'
 import { isTrailClosed } from '../model/helpers'
+import { isExtraOpen } from '../model/extras'
+import { withScramble } from '../game/levels/scramble'
 import { isNightOpen, lockReason, pitchNumber } from '../model/unlocks'
 import './ask/ask.css'
 import { trailClosedCard } from './ask/trailClosed'
@@ -23,7 +25,9 @@ import { ClimbPlay } from './climb/play'
 
 export const climbScreen: Screen = (root, ctx) => {
   const id = ctx.params.id as LevelId
-  const level = PITCH_IDS.includes(id as (typeof PITCH_IDS)[number]) ? getLevel(id) : undefined
+  const base = PITCH_IDS.includes(id as (typeof PITCH_IDS)[number]) ? getLevel(id) : undefined
+  // The scramble line (v6): its extra holds are out once it has opened (by date or a grown-up).
+  const level = base && isExtraOpen(save(), 'messyRoute', now()) ? withScramble(base) : base
   if (!level) {
     ctx.navigate('/camp', { replace: true })
     return
