@@ -29,7 +29,7 @@ import { solutionFrom } from '../../game/levels/solutions'
 import { TUNING } from '../../game/tuning'
 import { ScaryLayer, type ScaryCue, type ScaryPoint } from '../../game/render/scary'
 import { PITCH_IDS, type Level, type LevelId, type LooksScary } from '../../game/types'
-import { needsScaryForecast, needsScaryReally } from '../../model/attempts'
+import { currentRun, keptClimbing, needsScaryForecast, needsScaryReally, type KeptClimbing } from '../../model/attempts'
 import { isSunset, sunProgress } from '../../model/climbTime'
 import { goatVoice, hintMoment, scriptedLine, type GoatContext, type GoatVars, type SpokenLine } from '../../model/goatVoice'
 import { hashString, mulberry32 } from '../../model/rng'
@@ -168,6 +168,8 @@ export class ClimbPlay {
   private watchersFallSaid = false
   /** Her guess for this send, read (and cleared) when the pitch is sent. */
   private sentGuess: number | null = null
+  /** v6: whether she kept climbing after falls this run (read just before the send). */
+  private kept: KeptClimbing = 'none'
 
   // Misty stretches (courage update): the mist itself, and the Ask button at the camp under one.
   private readonly mist: MistLayer
@@ -546,6 +548,8 @@ export class ClimbPlay {
   }
 
   private onSend(): void {
+    // Read before the send clears the run: did she keep climbing after falls?
+    this.kept = keptClimbing(currentRun(save(), this.levelId, this.night)?.fallsBySpot)
     const facts = this.recorder.send()
     if (this.watchers.length) {
       // Her guess goes in the Weather Station's tally (test mode: nothing written).
@@ -1071,6 +1075,7 @@ export class ClimbPlay {
     const orSunset = (go: () => void) => () => (this.sunsetDue ? this.showSunset() : go())
     const card = betaMapCard({
       attempts,
+      kept: this.kept,
       seen: this.words.seen(),
       onSeen: (w: GlossaryWord) => this.words.mark(w),
       onNext: finale
