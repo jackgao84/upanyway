@@ -15,8 +15,8 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { BADGES, type BadgeId } from '../../src/content/badges'
-import { ASK_COPY, BREATH_WORDS, CAMPFIRE_COPY, FESTIVAL_COPY, GOAT_STORY_COPY, NERVES_COPY, TRAIL_COPY, WATCHERS_COPY, WINDY_COPY } from '../../src/content/courage'
-import { CAMPFIRE_GOAT, CHAPTERS, FESTIVAL_GOAT, isBreathe, isCoach, isRecall } from '../../src/content/goatStory'
+import { ASK_COPY, BREATH_WORDS, CAMPFIRE_COPY, FESTIVAL_COPY, SIGN_COPY, TRAIL_CALL_COPY, GOAT_STORY_COPY, NERVES_COPY, TRAIL_COPY, WATCHERS_COPY, WINDY_COPY } from '../../src/content/courage'
+import { CAMPFIRE_GOAT, CHAPTERS, FESTIVAL_GOAT, SIGN_GOAT, TRAIL_CALL_GOAT, isBreathe, isCoach, isRecall } from '../../src/content/goatStory'
 import { WATCHER_SETS } from '../../src/content/watchers'
 import { ASK, HELPERS, MIST_SECTIONS, sectionSteps } from '../../src/content/helpers'
 import { getLevel } from '../../src/game/levels'
@@ -654,9 +654,27 @@ function layoutGoat(placed: Placed): { sections: Section[]; courage: Feature[] }
     ],
   }
 
+  const goatBullets = (o: Record<string, string>) => Object.entries(o).map(([k, v]) => ({ text: typeset(v), notes: [k] }))
+  const sign: Feature = {
+    title: 'The scrappy sign',
+    what: 'A tile at camp. She draws a sign with her finger for about a minute (a ring slowly empties; no numbers) with no undo and no clear, and it hangs at camp exactly as drawn. She can’t take it down or redraw it. “Hang it up” comes once she has drawn a line; when the ring empties it hangs by itself. The newest twelve stay up.',
+    groups: [
+      { title: 'On screen', when: 'Drawing, hanging it, and the signs at camp.', parts: [wordsPart('The sign’s screen', SIGN_COPY)] },
+      { title: 'The goat', when: 'Before she draws, and once it is hung.', parts: [{ bullets: goatBullets(SIGN_GOAT) }] },
+    ],
+  }
+  const trailCall: Feature = {
+    title: 'The trail call',
+    what: 'A tile at camp from 1 February (or sooner when a grown-up opens it), once she has hung two scrappy signs. She records one short hum or sung line, up to ten seconds, one take with no retake, and it plays at camp. The sound stays on the device and is never in a backup. If recording can’t start, nothing is saved and her take isn’t used up.',
+    groups: [
+      { title: 'On screen', when: 'Before, while and after recording.', parts: [wordsPart('The trail call’s screen', TRAIL_CALL_COPY)] },
+      { title: 'The goat', when: 'Before recording, and once it is made.', parts: [{ bullets: goatBullets(TRAIL_CALL_GOAT) }] },
+    ],
+  }
+
   return {
     sections: [firstRun, lesson, endOfSetup, climbing, looksScary, camp, skyLake],
-    courage: [nerves, windy, helpers, watchers, story, festival, campfire],
+    courage: [nerves, windy, helpers, watchers, story, festival, campfire, sign, trailCall],
   }
 }
 

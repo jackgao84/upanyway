@@ -14,7 +14,7 @@
  */
 import { readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
-import { ASK_COPY, CAMPFIRE_COPY, FESTIVAL_COPY, GOAT_STORY_COPY, NERVES_COPY, TRAIL_COPY, WATCHERS_COPY, WINDY_COPY } from '../src/content/courage'
+import { ASK_COPY, CAMPFIRE_COPY, FESTIVAL_COPY, SIGN_COPY, TRAIL_CALL_COPY, GOAT_STORY_COPY, NERVES_COPY, TRAIL_COPY, WATCHERS_COPY, WINDY_COPY } from '../src/content/courage'
 import { fill } from '../src/content/copy'
 import { ASK, HELPERS } from '../src/content/helpers'
 import { CAMPFIRE_GOAT, CHAPTERS, FESTIVAL_GOAT } from '../src/content/goatStory'
@@ -446,4 +446,49 @@ test('the festival for real: the first show earns On Stage; Tune the taps can be
   expect(d.stats.festivals).toBe(1)
   expect(d.badges.festival).toBeTruthy()
   expect(d.story.played.festival).toBeTruthy()
+})
+
+test('the scrappy sign: draw a line, hang it, and it stays up at camp as drawn', async ({ page }) => {
+  await seedSave(page, seeded())
+  await gotoCamp(page)
+  await tap(page.locator('.camp__sign'))
+  await expectRoute(page, '/sign')
+  await expect(mainHeading(page)).toHaveText(SIGN_COPY.title)
+  const hang = buttonNamed(page, SIGN_COPY.hang)
+  await expect(hang, 'nothing drawn yet').toBeDisabled()
+  await checkScreen(page, 'the scrappy sign')
+  const box = await page.locator('.sign__canvas').boundingBox()
+  if (!box) throw new Error('no canvas')
+  await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.5)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.4, { steps: 8 })
+  await page.mouse.up()
+  await expect(page.locator('button', { hasText: /undo|clear|rub/i })).toHaveCount(0)
+  await tap(hang)
+  await expect(page.locator('.sign__hung-title')).toHaveText(SIGN_COPY.hungTitle)
+  await expect(page.locator('.sign-board__img')).toHaveCount(1)
+  const d = await readSave(page)
+  expect(d.signs).toHaveLength(1)
+  expect(d.signs[0].image).toMatch(/^data:image\/jpeg;base64,/)
+})
+
+test('the trail call waits for two scrappy signs, and a grown-up can open it early', async ({ page }) => {
+  const d0 = seeded()
+  await seedSave(page, d0)
+  await gotoCamp(page)
+  await expect(page.locator('.camp__trail-call')).toHaveCount(0)
+  const d1 = seeded()
+  d1.extras = { opened: { trailCall: new Date().toISOString() } }
+  const pic = 'data:image/png;base64,iVBORw0KGgo='
+  d1.signs = [
+    { id: 's1', at: new Date().toISOString(), image: pic },
+    { id: 's2', at: new Date().toISOString(), image: pic },
+  ]
+  await seedSave(page, d1)
+  await gotoCamp(page)
+  await tap(page.locator('.camp__trail-call'))
+  await expectRoute(page, '/trail-call')
+  await expect(mainHeading(page)).toHaveText(TRAIL_CALL_COPY.title)
+  await expect(buttonNamed(page, TRAIL_CALL_COPY.record)).toBeVisible()
+  await checkScreen(page, 'the trail call')
 })

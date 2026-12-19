@@ -212,3 +212,41 @@ export const CAMPFIRE_COPY = {
   stoppedText: 'You can sing it again any time.',
   sceneLabel: 'Campfire Night: {goat} singing its new song by the fire from the backpack beside you, and you drumming, with friends watching.',
 } as const
+
+/** The scrappy sign (v6): a minute's drawing with no undo, hung at camp exactly as drawn. */
+export const SIGN_COPY = {
+  tile: 'Scrappy sign',
+  title: 'Scrappy sign',
+  intro: 'Draw a sign for camp. You have about a minute, and there’s no rubbing out: it goes up just as you draw it.',
+  canvasLabel: 'Your sign. Draw on it with your finger.',
+  colours: 'Colours',
+  colour: (n: number) => `Colour ${n}`,
+  ringLabel: 'About how long is left to draw',
+  hang: 'Hang it up',
+  hungTitle: 'Your sign is up at camp',
+  another: 'Draw another sign',
+  camp: 'Back to camp',
+  boardTitle: 'Signs at camp',
+  boardEmpty: 'No signs yet. Yours will hang here.',
+  signLabel: 'A scrappy sign',
+  cantHang: 'This sign couldn’t be hung on this device. You can draw another one.',
+} as const
+
+/**
+ * The trail call (v6, held back until February or a grown-up opens it, and offered after two scrappy
+ * signs): one short hum or sung line, one take, no retake. The sound stays on this device.
+ */
+export const TRAIL_CALL_COPY = {
+  tile: 'Trail call',
+  title: 'Trail call',
+  intro: 'Record one short hum or a line of a song, about ten seconds. One take, no retake: it plays at camp just as it comes out.',
+  record: 'Record my trail call',
+  recording: 'Recording…',
+  stop: 'Done',
+  ringLabel: 'How much of the ten seconds is used',
+  play: 'Play my trail call',
+  made: 'Your trail call is ready at camp.',
+  noMic: 'This device can’t record right now, so nothing was saved. You can try again any time.',
+  missing: 'Your trail call was made on another device, or this one has lost it. You can record one here.',
+  camp: 'Back to camp',
+} as const

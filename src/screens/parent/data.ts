@@ -19,6 +19,7 @@
  * - Start over: asked twice, with "Save a backup first" offered → store.reset() (the old save is kept
  *   in the backup key; never localStorage.clear) → #/setup.
  */
+import { clearTrailCall } from '../../storage/trailCall'
 import { isStandalone, now, save, update } from '../../app/context'
 import type { Screen } from '../../app/router'
 import { applyUpdateIfSafe, onUpdateReady, updateReady } from '../../app/sw-register'
@@ -638,6 +639,8 @@ export const dataScreen: Screen = (root, ctx) => {
       })
       if (!ok) return
       store().reset(now())
+      // The trail call's sound lives beside the save (on this device only): it goes too.
+      void clearTrailCall()
       ctx.navigate('/setup', { replace: true })
     }
     return panel(

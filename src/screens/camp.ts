@@ -23,7 +23,8 @@ import { goatAvatar, markWordSeen, now, save, update } from '../app/context'
 import type { Screen } from '../app/router'
 import { applyUpdateIfSafe, onUpdateReady, updateReady } from '../app/sw-register'
 import { CAMP_COPY, fill } from '../content/copy'
-import { ASK_COPY, GOAT_STORY_COPY } from '../content/courage'
+import { ASK_COPY, GOAT_STORY_COPY, SIGN_COPY, TRAIL_CALL_COPY } from '../content/courage'
+import { isTrailCallOffered } from '../model/extras'
 import { newChapter, refreshStory } from '../model/story'
 import { dayKey } from '../model/clock'
 import { goatVoice, scriptedLine, type SpokenLine } from '../model/goatVoice'
@@ -203,6 +204,9 @@ export const campScreen: Screen = (root, ctx) => {
       storyNote,
     ),
     tile({ label: ASK_COPY.campDesk, icon: 'question', tone: 'leaf', onClick: go('/ask/desk'), class: 'camp__desk' }),
+    // The improvement list (v6): a scrappy sign any time; the trail call once it is offered.
+    tile({ label: SIGN_COPY.tile, icon: 'pencil', tone: 'sun', onClick: go('/sign'), class: 'camp__sign' }),
+    isTrailCallOffered(d, now()) ? tile({ label: TRAIL_CALL_COPY.tile, icon: 'sound-on', tone: 'sky', onClick: go('/trail-call'), class: 'camp__trail-call' }) : null,
   )
 
   // The way back to the village, only when this page runs inside it. The save is written on the way

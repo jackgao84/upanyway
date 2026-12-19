@@ -73,6 +73,17 @@ export const PARENT_COPY = {
       needOne: 'Keep at least one name.',
       saved: 'Names saved.',
     },
+    /** Held back for later (v6): so there is something new after a few weeks. */
+    extras: {
+      title: 'Saved for later',
+      lead: 'Two extras wait until 1 February, so there’s still something new once the first excitement wears off. You can open either one sooner.',
+      trailCall: 'The trail call: they record one short hum or sung line, one take with no retake, and it plays at camp. It also waits until they’ve hung two scrappy signs, so it comes once showing a drawing feels easy. The recording stays on this device and isn’t in backups.',
+      messyRoute: 'The scramble line: an extra way up some pitches, with more, smaller hops. It reaches the same top and counts as the same send.',
+      openTrailCall: 'Open the trail call now',
+      openMessyRoute: 'Open the scramble line now',
+      open: 'Open',
+      opened: 'Opened',
+    },
     test: {
       title: 'Test mode',
       label: 'Test mode',
