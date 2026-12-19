@@ -144,6 +144,8 @@ export const COURAGE = {
 
   /** The festival song: beats per minute, and how far (s) from a beat a tap still counts as on it. */
   festivalBpm: 88,
+  /** Campfire Night's new song: a little slower and gentler than the festival's. */
+  campfireBpm: 76,
   festivalWindow: 0.24,
   /** Tap-along calibration: clicks to tap with, the fewest matched taps that give a reading, and limits (ms). */
   calibrateClicks: 8,

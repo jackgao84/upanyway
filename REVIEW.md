@@ -5,7 +5,7 @@ Every built-in idea card she can pick and everything the goat says, in one place
 - 51 brave ideas in 5 groups
 - 24 Oops Missions
 - 286 goat lines in 45 groups
-- the courage update (section 4): 42 more goat lines and 352 lines on screen, in 6 features
+- the courage update (section 4): 42 more goat lines and 370 lines on screen, in 7 features
 
 **This file is generated from the game’s content. Don’t edit it by hand.**
 
@@ -1402,3 +1402,39 @@ The festival’s screens:
 - On Stage *(badge name)*
 - You tapped the beat at the Mountain Festival. *(once earned)*
 - Tap the beat with {goat} at the Mountain Festival. *(before it is earned: how to earn it)*
+
+### 4.7 Campfire Night
+
+Part two’s playable ending, open once chapter 7 has been played: the festival’s drum and tuning, at night by a fire, with the goat’s new song (a second original tune). In one bar the goat forgets a word and hums it softly while the beat carries on, and the song ends a little wobbly. As at the festival, a missed beat costs nothing and nothing is counted; if some of her beats slipped by and she kept drumming, the end says so in one plain sentence. It records nothing and earns no badge, and it can be played as often as she likes.
+
+#### On screen
+
+*When:* Before, during and after the song. The drum, the tuning and the sound note use the festival’s words.
+
+*Filled in:* {goat} is the goat’s name.
+
+Campfire Night’s screens:
+
+- Campfire Night *(title)*
+- {goat} sings its new song by the fire. You tap the beat. *(blurb)*
+- Play Campfire Night *(go)*
+- Sing it again *(again)*
+- Round the fire, with friends watching. {goat} sings its new song, and you tap the beat on your drum. *(intro)*
+- {goat} sang its new song! *(endTitle)*
+- You drummed along by the fire, wobbly bits and all. *(endText)*
+- You can sing it again any time. *(stoppedText)*
+- Campfire Night: {goat} singing its new song by the fire from the backpack beside you, and you drumming, with friends watching. *(sceneLabel)*
+
+#### The goat
+
+*When:* Before the song (and before a replay), at the start, in the bar it forgets, at the end, or when she stops the show.
+
+- My new song, at Campfire Night. It still feels unfinished. *(before)*
+- Tap the beat with me? Slips and all. *(before)*
+- Here goes my new song. Scared and singing! *(start)*
+- I forgot a word! Hmm-hmm. Keep the beat going! *(forgot)*
+- It was wobbly. It was mine. And I sang it! *(end)*
+- A slip, a hum, and the song went on. *(end)*
+- Some beats slipped by for you too. We both kept going! *(keptGoing)*
+- We stopped. That’s allowed. The fire will still be here. *(stopped)*
+- Again? It still isn’t perfect. Let’s sing it anyway! *(again)*

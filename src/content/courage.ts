@@ -196,3 +196,19 @@ export const FESTIVAL_COPY = {
   camp: 'Back to camp',
   sceneLabel: 'The festival stage by the lake: {goat} out of the backpack, singing, and you drumming beside it, with goats watching.',
 } as const
+
+/**
+ * Campfire Night's show (after chapter 7): the festival's drum and tuning, with its own words. Words not
+ * here are the festival's (the drum, the tuning, the sound note).
+ */
+export const CAMPFIRE_COPY = {
+  title: 'Campfire Night',
+  blurb: '{goat} sings its new song by the fire. You tap the beat.',
+  go: 'Play Campfire Night',
+  again: 'Sing it again',
+  intro: 'Round the fire, with friends watching. {goat} sings its new song, and you tap the beat on your drum.',
+  endTitle: '{goat} sang its new song!',
+  endText: 'You drummed along by the fire, wobbly bits and all.',
+  stoppedText: 'You can sing it again any time.',
+  sceneLabel: 'Campfire Night: {goat} singing its new song by the fire from the backpack beside you, and you drumming, with friends watching.',
+} as const

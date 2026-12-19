@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { fill } from '../../src/content/copy'
-import { CHAPTERS, FESTIVAL_GOAT, isBreathe, isCoach, isRecall, type Beat, type CoachBeat } from '../../src/content/goatStory'
+import { CAMPFIRE_GOAT, CHAPTERS, FESTIVAL_GOAT, isBreathe, isCoach, isRecall, type Beat, type CoachBeat } from '../../src/content/goatStory'
 import { MAX_GOAT_WORDS, bannedIn, plain, wordCount } from './voice'
 
 const GOAT = { goat: 'Butterscotch' }
@@ -30,6 +30,10 @@ function goatLines(): [string, string][] {
   for (const [k, v] of Object.entries(FESTIVAL_GOAT)) {
     if (typeof v === 'string') out.push([`festival.${k}`, v])
     else v.forEach((t, i) => out.push([`festival.${k}[${i}]`, t]))
+  }
+  for (const [k, v] of Object.entries(CAMPFIRE_GOAT)) {
+    if (typeof v === 'string') out.push([`campfire.${k}`, v])
+    else v.forEach((t, i) => out.push([`campfire.${k}[${i}]`, t]))
   }
   return out
 }

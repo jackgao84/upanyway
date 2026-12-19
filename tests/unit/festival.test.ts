@@ -1,11 +1,13 @@
 /** The Mountain Festival: the song, the beat window, the tap-along tuning, and no score anywhere. */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { beatFor, keptGoing, latencyFrom, SONG_WALL_GRACE, songNotes, songOver } from '../../src/audio/festival'
-import { FESTIVAL_COPY } from '../../src/content/courage'
+import { barStart, beatFor, keptGoing, latencyFrom, SONG_WALL_GRACE, songNotes, songOver } from '../../src/audio/festival'
+import { CAMPFIRE_COPY, FESTIVAL_COPY } from '../../src/content/courage'
+import { CAMPFIRE_FORGOT_BAR, CAMPFIRE_SONG } from '../../src/content/campfireSong'
+import { CAMPFIRE_GOAT } from '../../src/content/goatStory'
 import { BEATS_PER_BAR, COUNT_IN, SONG, songBeats } from '../../src/content/festivalSong'
 import { COURAGE } from '../../src/game/tuning'
-import { festivalLatency, recordFestivalShow, setFestivalLatency } from '../../src/model/story'
+import { festivalLatency, isCampfireOpen, recordFestivalShow, setFestivalLatency } from '../../src/model/story'
 import { DAY1, fresh } from './fixtures'
 import { plain } from './voice'
 
@@ -154,6 +156,63 @@ describe('the show', () => {
 
   it('has no score of any kind on screen', () => {
     for (const text of Object.values(FESTIVAL_COPY)) {
+      expect(plain(text), text).not.toMatch(/score|%|percent|stars?\b|grade|accura|perfect|missed|great|good|points|hits?\b/)
+    }
+  })
+})
+
+describe('Campfire Night', () => {
+  const CSPB = 60 / COURAGE.campfireBpm
+
+  it('its new song: every bar adds up to four beats, in D major pentatonic over D, G, A and Bm', () => {
+    CAMPFIRE_SONG.forEach((bar, i) => expect(bar.melody.reduce((n, [, b]) => n + b, 0), `bar ${i + 1}`).toBe(BEATS_PER_BAR))
+    for (const bar of CAMPFIRE_SONG) {
+      for (const [m] of bar.melody) if (m > 0) expect([2, 4, 6, 9, 11], `midi ${m}`).toContain(m % 12)
+      expect(['50,54,57', '55,59,62', '57,61,64', '47,50,54']).toContain(bar.chord.join(','))
+    }
+    expect(COURAGE.campfireBpm, 'a little slower than the festival').toBeLessThan(COURAGE.festivalBpm)
+  })
+
+  it('is short, and is a different tune from the festival’s', () => {
+    expect(songBeats(CAMPFIRE_SONG) * CSPB).toBeGreaterThan(40)
+    expect(songBeats(CAMPFIRE_SONG) * CSPB).toBeLessThan(55)
+    expect(JSON.stringify(CAMPFIRE_SONG.map((b) => b.melody))).not.toBe(JSON.stringify(SONG.map((b) => b.melody)))
+  })
+
+  it('the goat forgets one word in the middle and hums it, and the song ends a little wobbly', () => {
+    expect(CAMPFIRE_SONG.filter((b) => b.hum)).toHaveLength(1)
+    expect(CAMPFIRE_FORGOT_BAR).toBeGreaterThan(2)
+    expect(CAMPFIRE_FORGOT_BAR).toBeLessThan(CAMPFIRE_SONG.length - 3)
+    expect(CAMPFIRE_SONG[CAMPFIRE_SONG.length - 1].wobble).toBe(true)
+    const notes = songNotes(CSPB, CAMPFIRE_SONG)
+    const hummed = notes.filter((n) => n.hum)
+    expect(hummed.length).toBeGreaterThan(0)
+    expect(hummed[0].at).toBeCloseTo(barStart(CAMPFIRE_FORGOT_BAR, CSPB))
+    expect(notes[notes.length - 1].wobble).toBe(true)
+    // The festival's song has neither.
+    expect(songNotes().some((n) => n.hum || n.wobble)).toBe(false)
+  })
+
+  it('opens once chapter 7 has been played (test mode: always), and records nothing', () => {
+    const d = fresh()
+    expect(isCampfireOpen(d)).toBe(false)
+    d.story.played.c7 = DAY1.toISOString()
+    expect(isCampfireOpen(d)).toBe(true)
+    const t = fresh()
+    t.testMode = true
+    expect(isCampfireOpen(t)).toBe(true)
+    const src = readFileSync(new URL('../../src/screens/festival.ts', import.meta.url), 'utf8')
+    expect(src).toMatch(/started: \(\) => \[\]/)
+  })
+
+  it('its goat line in the forgotten bar names the slip, and the end keeps the fear', () => {
+    expect(plain(CAMPFIRE_GOAT.forgot)).toMatch(/forgot/)
+    expect(plain(CAMPFIRE_GOAT.end[0])).toMatch(/wobbly/)
+    expect(plain(CAMPFIRE_GOAT.start)).toMatch(/scared/i)
+  })
+
+  it('has no score of any kind on screen', () => {
+    for (const text of Object.values(CAMPFIRE_COPY)) {
       expect(plain(text), text).not.toMatch(/score|%|percent|stars?\b|grade|accura|perfect|missed|great|good|points|hits?\b/)
     }
   })

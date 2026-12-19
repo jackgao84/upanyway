@@ -180,3 +180,8 @@ export function setFestivalLatency(d: SaveData, ms: number): void {
 export function clearTestLatency(): void {
   testLatency = null
 }
+
+/** Campfire Night's show is open once chapter 7 has been played (test mode: always). It records nothing. */
+export function isCampfireOpen(d: SaveData): boolean {
+  return d.testMode || isChapterPlayed(d, 'c7')
+}

@@ -10,7 +10,7 @@
  * device. With no running audio (never unlocked) a performance-clock stand-in keeps the show going in
  * silence, beats and all.
  */
-import { BEATS_PER_BAR, COUNT_IN, SONG, midiHz, songBeats } from '../content/festivalSong'
+import { BEATS_PER_BAR, COUNT_IN, SONG, midiHz, songBeats, type Bar } from '../content/festivalSong'
 import { COURAGE } from '../game/tuning'
 import { audio } from './audio'
 
@@ -62,22 +62,27 @@ function out(): AudioNode | null {
   return audio.out()
 }
 
-/** The goat's singing voice: a bleaty "baa" on each note, scooping up into the pitch. */
-function voice(ctx: AudioContext, dest: AudioNode, midi: number, t: number, dur: number): void {
+/**
+ * The goat's singing voice: a bleaty "baa" on each note, scooping up into the pitch. `hum`: softer, with
+ * a closed "mm" vowel (the forgotten word). `wobble`: the note sags a little and its vibrato widens (a
+ * wobbly ending).
+ */
+function voice(ctx: AudioContext, dest: AudioNode, midi: number, t: number, dur: number, how: { hum?: boolean; wobble?: boolean } = {}): void {
   const f = midiHz(midi)
+  const level = how.hum ? 0.06 : 0.16
   const g = ctx.createGain()
   g.gain.setValueAtTime(0.0001, t)
-  g.gain.exponentialRampToValueAtTime(0.16, t + 0.04)
-  g.gain.setValueAtTime(0.16, t + Math.max(0.05, dur - 0.12))
+  g.gain.exponentialRampToValueAtTime(level, t + 0.04)
+  g.gain.setValueAtTime(level, t + Math.max(0.05, dur - 0.12))
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.08)
   // The "aa" vowel: two soft resonances.
   const f1 = ctx.createBiquadFilter()
   f1.type = 'bandpass'
-  f1.frequency.value = 820
+  f1.frequency.value = how.hum ? 320 : 820
   f1.Q.value = 2.2
   const f2 = ctx.createBiquadFilter()
   f2.type = 'bandpass'
-  f2.frequency.value = 1250
+  f2.frequency.value = how.hum ? 900 : 1250
   f2.Q.value = 3
   const mix = ctx.createGain()
   mix.gain.value = 1.4
@@ -88,6 +93,8 @@ function voice(ctx: AudioContext, dest: AudioNode, midi: number, t: number, dur:
   for (const o of [o1, o2]) {
     o.frequency.setValueAtTime(f * 0.94, t)
     o.frequency.exponentialRampToValueAtTime(f, t + 0.07)
+    // A wobbly ending: the note sags a little before it ends.
+    if (how.wobble) o.frequency.exponentialRampToValueAtTime(f * 0.97, t + Math.max(0.1, dur))
   }
   o2.detune.value = 6
   // Vibrato that grows into the note, and a quick goat flutter at its start ("ba-a-a").
@@ -95,7 +102,7 @@ function voice(ctx: AudioContext, dest: AudioNode, midi: number, t: number, dur:
   vib.frequency.value = 5.8
   const vibDepth = ctx.createGain()
   vibDepth.gain.setValueAtTime(0, t)
-  vibDepth.gain.linearRampToValueAtTime(f * 0.008, t + Math.min(0.3, dur))
+  vibDepth.gain.linearRampToValueAtTime(f * (how.wobble ? 0.02 : 0.008), t + Math.min(0.3, dur))
   vib.connect(vibDepth)
   vibDepth.connect(o1.frequency)
   vibDepth.connect(o2.frequency)
@@ -218,19 +225,35 @@ export interface SongEvent {
   kind: 'note'
   midi: number
   beats: number
+  /** Hummed softly (the forgotten word), and sagging at the end (a wobbly ending). */
+  hum?: boolean
+  wobble?: boolean
 }
 
-/** When each melody note starts, in seconds from the first count-in click (for the goat's mouth and notes). */
-export function songNotes(spb = 60 / COURAGE.festivalBpm): SongEvent[] {
+/**
+ * When each melody note starts, in seconds from the first count-in click (for the goat's mouth and
+ * notes). The festival song unless another is given (Campfire Night's).
+ */
+export function songNotes(spb = 60 / COURAGE.festivalBpm, song: readonly Bar[] = SONG): SongEvent[] {
   const out: SongEvent[] = []
   let beat = COUNT_IN
-  for (const bar of SONG) {
+  for (const bar of song) {
     for (const [midi, beats] of bar.melody) {
-      if (midi > 0) out.push({ at: beat * spb, kind: 'note', midi, beats })
+      if (midi > 0) {
+        const e: SongEvent = { at: beat * spb, kind: 'note', midi, beats }
+        if (bar.hum) e.hum = true
+        if (bar.wobble) e.wobble = true
+        out.push(e)
+      }
       beat += beats
     }
   }
   return out
+}
+
+/** Seconds from the first count-in click to the start of a bar (0-based, after the count-in). */
+export function barStart(bar: number, spb: number): number {
+  return (COUNT_IN + bar * BEATS_PER_BAR) * spb
 }
 
 export interface SongPlayer {
@@ -264,11 +287,11 @@ export function songOver(sinceStart: number, wallSinceStart: number, length: num
  * Start the song: the count-in, then the goat sings with the chords and pulse under her. Scheduling
  * runs a little ahead in small slices, so stopping is immediate and nothing piles up.
  */
-export function playSong(): SongPlayer {
+export function playSong(song: readonly Bar[] = SONG, bpm: number = COURAGE.festivalBpm): SongPlayer {
   const clock = showClock()
   const ctx = clock.ctx
-  const spb = 60 / COURAGE.festivalBpm
-  const beats = songBeats()
+  const spb = 60 / bpm
+  const beats = songBeats(song)
   const start = clock.now() + 0.6
   const wallStart = performance.now() / 1000 + 0.6
   const length = beats * spb + 0.6
@@ -278,7 +301,7 @@ export function playSong(): SongPlayer {
     // On the context's own clock: the first click at `start` as heard, so schedule it latency earlier.
     const ahead = ctx.currentTime - clock.now()
     const ctxStart = start + ahead
-    const notes = songNotes(spb)
+    const notes = songNotes(spb, song)
     let ni = 0
     let bi = 0
     let bar = 0
@@ -292,15 +315,15 @@ export function playSong(): SongPlayer {
         if (dest && t >= ctx.currentTime - 0.02) pulse(ctx, dest, t, bi % 2 === 0 && bi >= COUNT_IN, bi < COUNT_IN)
         bi++
       }
-      while (bar < SONG.length && ctxStart + (COUNT_IN + bar * BEATS_PER_BAR) * spb < horizon) {
+      while (bar < song.length && ctxStart + (COUNT_IN + bar * BEATS_PER_BAR) * spb < horizon) {
         const t = ctxStart + (COUNT_IN + bar * BEATS_PER_BAR) * spb
-        if (dest && t >= ctx.currentTime - 0.02) pad(ctx, dest, SONG[bar].chord, t, BEATS_PER_BAR * spb)
+        if (dest && t >= ctx.currentTime - 0.02) pad(ctx, dest, song[bar].chord, t, BEATS_PER_BAR * spb)
         bar++
       }
       while (ni < notes.length && ctxStart + notes[ni].at < horizon) {
         const n = notes[ni]
         const t = ctxStart + n.at
-        if (dest && t >= ctx.currentTime - 0.02) voice(ctx, dest, n.midi, t, n.beats * spb * 0.92)
+        if (dest && t >= ctx.currentTime - 0.02) voice(ctx, dest, n.midi, t, n.beats * spb * 0.92, { hum: n.hum, wobble: n.wobble })
         ni++
       }
     }
