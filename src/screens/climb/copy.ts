@@ -46,6 +46,9 @@ export const CLIMB_COPY = {
     sentOne: 'in 1 attempt.',
     every: 'Every whipper got you here.',
     everyOne: 'Every leap got you here.',
+    /** v6: after falls on this climb, one plain sentence (never a number). */
+    kept: 'You fell on the way up and kept climbing.',
+    sameSpot: 'You fell at the same spot more than once, and still got past it.',
     camp: 'Back to camp',
     next: 'Next pitch',
     /** After the summit pitch: on to the Sky Lake finale. */

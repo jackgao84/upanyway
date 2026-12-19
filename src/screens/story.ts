@@ -12,11 +12,11 @@ import './story/story.css'
 import { animate, now, save, sizeCanvas, update } from '../app/context'
 import type { Screen } from '../app/router'
 import { fill } from '../content/copy'
-import { BREATH_WORDS, FESTIVAL_COPY, GOAT_STORY_COPY } from '../content/courage'
+import { BREATH_WORDS, CAMPFIRE_COPY, FESTIVAL_COPY, GOAT_STORY_COPY } from '../content/courage'
 import { HELPERS } from '../content/helpers'
 import { chapterById, isBreathe, isCoach, isRecall, type Chapter } from '../content/goatStory'
 import { STORY_H, STORY_W, drawStoryScene } from '../game/art/storyScene'
-import { addAdvice, chapterIndex, chapterNumber, isChapterOpen, isChapterPlayed, latestAdvice, markChapterPlayed, newChapter, refreshStory } from '../model/story'
+import { addAdvice, chapterIndex, isCampfireOpen, chapterNumber, isChapterOpen, isChapterPlayed, latestAdvice, markChapterPlayed, newChapter, refreshStory } from '../model/story'
 import { typeset } from '../model/goatVoice'
 import { isGoatOut } from '../model/unlocks'
 import { CHAPTER_IDS, type ChapterId } from '../storage/schema'
@@ -68,6 +68,10 @@ export const storyScreen: Screen = (root, ctx) => {
               icon: isFestival ? 'festival' : 'book',
               onClick: go,
             }),
+            // After chapter 7: the new song, to play.
+            id === CAMPFIRE_AFTER && isCampfireOpen(d)
+              ? button(CAMPFIRE_COPY.go, { variant: 'secondary', icon: 'festival', class: 'story-item__campfire', onClick: () => ctx.navigate('/campfire') })
+              : null,
           )
         : null,
     )
@@ -88,6 +92,9 @@ export const storyScreen: Screen = (root, ctx) => {
     }),
   )
 }
+
+/** Campfire Night's show opens after this chapter. */
+const CAMPFIRE_AFTER: ChapterId = 'c7'
 
 /** The first chapter of part two, "A new song". */
 const PART_TWO_FIRST: ChapterId = 'c5'
@@ -220,6 +227,10 @@ export const chapterScreen: Screen = (root, ctx) => {
     await goatSays(chapter.close, 'happy')
     const nextId = CHAPTER_IDS[chapterIndex(chapter.id) + 1]
     const buttons: HTMLElement[] = []
+    // The end of part two: the new song, to play.
+    if (chapter.id === CAMPFIRE_AFTER && isCampfireOpen(save())) {
+      buttons.push(button(CAMPFIRE_COPY.go, { variant: 'primary', icon: 'festival', onClick: () => ctx.navigate('/campfire', { replace: true }) }))
+    }
     if (nextId && isChapterOpen(save(), nextId)) {
       buttons.push(
         button(nextId === 'festival' ? FESTIVAL_GO : c.next, {

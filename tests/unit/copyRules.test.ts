@@ -16,7 +16,7 @@ import { CHAPTERS } from '../../src/content/goatStory'
 import { CAMP_COPY, GATE_COPY, RECOVERY_COPY, SETUP_COPY } from '../../src/content/copy'
 import { FALL_POSES } from '../../src/content/fallPoses'
 import { glossary } from '../../src/content/glossary'
-import { HAPPENED_CHIPS } from '../../src/content/happenedChips'
+import { FRIEND_CHIPS, HAPPENED_CHIPS } from '../../src/content/happenedChips'
 import { IDEAS, IDEA_GROUPS, OOPS_INTRO } from '../../src/content/ideas'
 import { LEARN_CHIPS } from '../../src/content/learnChips'
 import { GOAT_NAMES, MOUNTAIN_NAMES } from '../../src/content/names'
@@ -95,6 +95,7 @@ const DISPLAYED = {
   FALL_POSES: FALL_POSES.map((p) => ({ name: p.name, description: p.description })),
   IDEAS: IDEAS.map((i) => i.text),
   HAPPENED_CHIPS,
+  FRIEND_CHIPS,
   LEARN_CHIPS,
   GOAT_NAMES,
   MOUNTAIN_NAMES,

@@ -73,6 +73,17 @@ export const PARENT_COPY = {
       needOne: 'Keep at least one name.',
       saved: 'Names saved.',
     },
+    /** Held back for later (v6): so there is something new after a few weeks. */
+    extras: {
+      title: 'Saved for later',
+      lead: 'Two extras wait until 1 February, so there’s still something new once the first excitement wears off. You can open either one sooner.',
+      trailCall: 'The trail call: they record one short hum or sung line, one take with no retake, and it plays at camp. It also waits until they’ve hung two scrappy signs, so it comes once showing a drawing feels easy. The recording stays on this device and isn’t in backups.',
+      messyRoute: 'The scramble line: an extra way up some pitches, with more, smaller hops. It reaches the same top and counts as the same send.',
+      openTrailCall: 'Open the trail call now',
+      openMessyRoute: 'Open the scramble line now',
+      open: 'Open',
+      opened: 'Opened',
+    },
     test: {
       title: 'Test mode',
       label: 'Test mode',
@@ -241,7 +252,7 @@ export const PARENT_COPY = {
         : `${calmer} of ${total} turned out less scary than forecast.`,
     doneTitle: 'Brave things done',
     plansTitle: 'Plans',
-    plansNote: 'Waiting until they’re ready. No dates, no reminders.',
+    plansNote: 'Waiting until they’re ready. No reminders; the only date is a no-more-changes day they picked themselves.',
     forecast: 'Forecast',
     really: 'Really',
     compareLabel: (forecast: number, really: number) => `Forecast ${forecast} out of 10, really ${really} out of 10`,
@@ -257,6 +268,19 @@ export const PARENT_COPY = {
     noneDoneText: 'When your climber logs a brave thing, it shows up here, in their own words.',
     nonePlans: 'No plans waiting.',
     scale: (n: number) => `${n} out of 10`,
+    /**
+     * Her optional answers about showing things before they feel finished (v6). Shown here too, so you
+     * can talk about how showing went. She sees them on her own stones and the Weather Station.
+     */
+    showingNote:
+      'Some brave things also show their answers about showing something unfinished: how finished it felt, their guess about whether anyone would notice a slip, what happened, and what they’d tell a friend. Use them to talk about how it went, never to grade it.',
+    finished: (n: number) => `Felt ${n} out of 10 finished`,
+    guess: 'Their guess: will anyone notice a slip?',
+    noticed: 'Did anyone notice a slip?',
+    friend: 'What they’d tell a friend',
+    willNotice: { nobody: 'Nobody will notice', someone: 'Someone might notice', everyone: 'Everyone will notice', unsure: 'Not sure' },
+    noticedAnswer: { nobody: 'Nobody noticed', someone: 'Someone noticed', none: 'There wasn’t a slip', unsure: 'Not sure' },
+    lockDay: (day: string) => `No more changes after ${day}, then just practise (their own day)`,
   },
   data: {
     title: 'Backup and data',

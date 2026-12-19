@@ -5,7 +5,7 @@
 import type { DayKey } from '../model/clock'
 import type { LevelId, ZoneId } from '../game/types'
 
-export const CURRENT_SCHEMA_VERSION = 5
+export const CURRENT_SCHEMA_VERSION = 6
 
 /** Flattened [x0, y0, x1, y1, …] world units, rounded to integers, ≤ ARC_POINTS points. */
 export type Arc = number[]
@@ -33,6 +33,14 @@ export type BraveOutcome = 'nailed' | 'wobbly' | 'flopped'
 export type BraveNoticed = 'nobody' | 'someone' | 'none' | 'unsure'
 export const NOTICED_ANSWERS: readonly BraveNoticed[] = ['nobody', 'someone', 'none', 'unsure']
 
+/**
+ * "If you slip, will anyone notice?" (v6, optional, before she does it): her guess, set beside "Did anyone
+ * notice a slip?" afterwards, so real people join the game's watchers on the Weather Station. Every
+ * answer is as good as the others.
+ */
+export type BraveWillNotice = 'nobody' | 'someone' | 'everyone' | 'unsure'
+export const WILL_NOTICE_ANSWERS: readonly BraveWillNotice[] = ['nobody', 'someone', 'everyone', 'unsure']
+
 export interface BraveThing {
   id: string
   createdAt: string
@@ -49,6 +57,13 @@ export interface BraveThing {
    * things went fine. Read back on the stone only; never a score, never affects rewards.
    */
   finished?: number
+  /** v6, optional: "If you slip, will anyone notice?" (asked before, beside the forecast). */
+  willNotice?: BraveWillNotice
+  /**
+   * v6, optional, on a plan: "No more changes after…", the day she stops changing it and just practises
+   * it. Shown on Plans; never a deadline she can miss, and never affects rewards.
+   */
+  lockOn?: DayKey
   worry?: string
   status: 'planned' | 'done'
   /** Times she tapped "Not today" (costs nothing; used for the smaller-step badge). */
@@ -64,6 +79,8 @@ export interface BraveThing {
   outcome?: BraveOutcome
   /** v5, optional: "Did anyone notice a slip?" (done things only). Read back on the stone only. */
   noticed?: BraveNoticed
+  /** v6, optional, after a slip: "What would you tell a friend who did that?" in her own words. */
+  friendWords?: string
   learned?: string
   /** Local day its stone was placed; null = done but waiting for room under the daily cap (or not done). */
   stoneDay: DayKey | null
@@ -203,6 +220,26 @@ export interface StoryState {
   quoteNext: number
 }
 
+/**
+ * v6: a scrappy sign. She draws for about a minute with no undo, and it hangs at camp exactly as drawn.
+ * It can't be deleted or redrawn (a grown-up's full reset aside). `image` is a small JPEG data URL.
+ */
+export interface ScrappySign {
+  id: string
+  at: string
+  image: string
+}
+/** Signs kept at camp (the oldest come down to make room) and the longest image kept. */
+export const MAX_SIGNS = 12
+export const MAX_SIGN_CHARS = 80_000
+
+/**
+ * v6: things held back for a while so there is still something new after January (model/extras.ts).
+ * Each opens on COURAGE.extrasOpenOn, or sooner when a grown-up opens it.
+ */
+export type ExtraId = 'trailCall' | 'messyRoute'
+export const EXTRA_IDS: readonly ExtraId[] = ['trailCall', 'messyRoute']
+
 /** One pitch where watchers were out: how many she guessed would laugh if she fell (none ever do). */
 export interface WatchTally {
   pitch: LevelId
@@ -298,6 +335,16 @@ export interface SaveData {
   helpers: { read: string[]; closedTrail: LevelId | null; trailAsked: string | null }
   /** v4: the festival's tap-along calibration on this device (ms her taps land after the beat; null = not tuned). */
   festival: { latencyMs: number | null }
+  /** v6: scrappy signs hanging at camp, oldest first. */
+  signs: ScrappySign[]
+  /**
+   * v6: her trail call, a hum or sung line recorded once with no retake. The sound itself is kept on this
+   * device only (storage/trailCall.ts, in IndexedDB) and is never in a backup; this records that she made
+   * one, and when. null = not yet.
+   */
+  trailCall: { at: string } | null
+  /** v6: held-back extras a grown-up has opened early (id → when). */
+  extras: { opened: Partial<Record<ExtraId, string>> }
   flags: {
     ropeExplained: boolean
     firstCampVisit: boolean
@@ -377,6 +424,9 @@ export function defaultSave(now: Date = new Date()): SaveData {
     watchers: { from: 'p02', guesses: {}, tally: [] },
     helpers: { read: [], closedTrail: 'p03', trailAsked: null },
     festival: { latencyMs: null },
+    signs: [],
+    trailCall: null,
+    extras: { opened: {} },
     flags: { ropeExplained: false, firstCampVisit: false, braveVsDangerousSeen: false, persistGranted: null },
     testMode: false,
   }

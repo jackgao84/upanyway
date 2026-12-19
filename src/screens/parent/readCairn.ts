@@ -5,6 +5,11 @@
  * words, forecast and worry only: never a date,
  * never how often she said "Not today" (notTodayCount is not read here at all), never a nudge.
  * A gentle card points to How to cheer before any of it.
+ *
+ * v6 (the grown-ups' read-out): her optional answers about showing something before it feels finished
+ * (how finished it felt, her guess whether anyone would notice a slip, whether anyone did, what she'd
+ * tell a friend) show on each brave thing she answered them for, and a plan shows the no-more-changes
+ * day she picked. Her answers only: never a total, a rate or a comparison.
  */
 import { now, save } from '../../app/context'
 import type { Screen } from '../../app/router'
@@ -15,6 +20,7 @@ import { h } from '../../ui/dom'
 import { icon, weatherIcon, weatherLabel } from '../../ui/icons'
 import { PARENT_COPY } from './copy'
 import { newestFirst, panel, parentLayout, parentPath, shortDate, tag } from './parts'
+import { lockDayWords } from '../plans'
 
 const c = PARENT_COPY.cairn
 
@@ -49,9 +55,22 @@ function doneItem(b: BraveThing, today: Date): HTMLElement {
       typeof b.really === 'number' ? weather(c.really, b.really) : h('div', { class: 'pp-weather pp-weather--none' }, c.noReally),
     ),
     worried(b),
+    showing(b),
     b.whatHappened?.trim() ? h('p', { class: 'pp-brave__story' }, h('strong', null, c.happened), ' ', b.whatHappened.trim()) : null,
     b.learned?.trim() ? h('p', { class: 'pp-brave__story pp-brave__learned' }, h('strong', null, c.learned), ' ', b.learned.trim()) : null,
   )
+}
+
+/** Her optional answers about showing something unfinished, each only when she gave it. */
+function showing(b: BraveThing): HTMLElement | null {
+  const line = (label: string, text: string, cls: string) => h('p', { class: `pp-brave__story ${cls}` }, h('strong', null, label), ' ', text)
+  const parts = [
+    typeof b.finished === 'number' ? h('p', { class: 'pp-brave__story pp-brave__finished' }, c.finished(b.finished)) : null,
+    b.willNotice ? line(c.guess, c.willNotice[b.willNotice], 'pp-brave__guess') : null,
+    b.noticed ? line(c.noticed, c.noticedAnswer[b.noticed], 'pp-brave__noticed') : null,
+    b.friendWords ? line(c.friend, b.friendWords, 'pp-brave__friend') : null,
+  ].filter(Boolean) as HTMLElement[]
+  return parts.length ? h('div', { class: 'pp-brave__showing' }, ...parts) : null
 }
 
 /** Her answer to "What are you worried might happen?", when she gave one (her cairn shows it too). */
@@ -77,6 +96,8 @@ function planItem(b: BraveThing): HTMLElement {
         b.smallerOf ? h('span', { class: 'pp-plan__tag' }, ' · ', c.smaller) : null,
       ),
       worried(b),
+      showing(b),
+      b.lockOn ? h('p', { class: 'pp-brave__story pp-plan__lock' }, c.lockDay(lockDayWords(b.lockOn))) : null,
     ),
   )
 }
@@ -119,8 +140,10 @@ export const readCairnScreen: Screen = (root, ctx) => {
     ),
   )
 
+  const anyShowing = d.brave.some((b) => typeof b.finished === 'number' || b.willNotice || b.noticed || b.friendWords)
   const donePanel = panel(
     { title: c.doneTitle, icon: 'cairn', tone: 'leaf', lead: compared.length ? c.weather(calmer, compared.length) : undefined },
+    anyShowing ? h('p', { class: 'pp__text pp__text--faint pp-showing-note' }, c.showingNote) : null,
     done.length ? h('ul', { class: 'pp-list' }, ...done.map((b) => doneItem(b, today))) : emptyState({ icon: 'cairn', title: c.noneDone, text: c.noneDoneText }),
   )
 

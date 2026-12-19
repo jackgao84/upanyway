@@ -4,6 +4,7 @@
  * over SaveData (call them inside update()); unit-tested (tests/unit/parentRecords.test.ts).
  * Nothing here ever touches her brave things, stones or stats.
  */
+import { clearTestSigns } from '../../model/signs'
 import { clearTestAsked } from '../../model/helpers'
 import { clearTestLatency } from '../../model/story'
 import { clearTestGuesses } from '../../model/watchers'
@@ -47,6 +48,7 @@ export function applyTestMode(d: SaveData, on: boolean): void {
   clearTestAsked()
   clearTestGuesses()
   clearTestLatency()
+  clearTestSigns()
   if (!on) d.profile.look.gear = pruneGear(d.profile.look.gear, new Set(unlockedGear(d).map((g) => g.id)))
 }
 

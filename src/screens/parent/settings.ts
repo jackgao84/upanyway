@@ -1,12 +1,15 @@
 /**
  * Grown-ups' settings (#/parent/settings): daily climbing minutes (5–120 in fives, or no limit — shown
  * to the climber as a sinking sun, never a countdown), sound (the same master flag as the corner
- * toggle) and music, the names the climber calls the grown-ups, and test mode.
+ * toggle) and music, the names the climber calls the grown-ups, extras saved for later (v6: open the
+ * trail call or the scramble line before 1 February), and test mode.
  *
  * Changes save straight away (the store debounces). Switches follow the save, so pressing the corner
  * speaker button while this page is open moves the Sound switch too.
  */
-import { save, update } from '../../app/context'
+import { now, save, update } from '../../app/context'
+import { isExtraOpen, openExtra } from '../../model/extras'
+import type { ExtraId } from '../../storage/schema'
 import type { Screen } from '../../app/router'
 import { MAX_PARENT_NAMES } from '../../storage/migrations'
 import { store } from '../../storage/store'
@@ -175,6 +178,31 @@ export const settingsScreen: Screen = (root, ctx) => {
     para(c.test.pill, 'pp__text--faint'),
   )
 
+  // ---- Saved for later (v6) ------------------------------------------------------------------
+  const extraRow = (id: ExtraId, text: string, label: string): HTMLElement => {
+    const row = h('div', { class: 'pp-extra', dataset: { extra: id } }, para(text))
+    const paint = () => {
+      const s = save()
+      const open = !s.testMode && isExtraOpen(s, id, now())
+      row.querySelector('.pp-extra__action')?.remove()
+      row.appendChild(
+        open
+          ? h('p', { class: 'pp-extra__action pp__text--faint' }, icon('check', 20), ' ', c.extras.opened)
+          : h('div', { class: 'pp-extra__action pp-actions' }, button(label, { variant: 'secondary', icon: 'next', onClick: () => {
+              update((draft) => openExtra(draft, id, now()))
+              paint()
+            } })),
+      )
+    }
+    paint()
+    return row
+  }
+  const extrasPanel = panel(
+    { title: c.extras.title, icon: 'idea', tone: 'sky', class: 'pp-extras', lead: c.extras.lead },
+    extraRow('trailCall', c.extras.trailCall, c.extras.openTrailCall),
+    extraRow('messyRoute', c.extras.messyRoute, c.extras.openMessyRoute),
+  )
+
   // Keep the switches in step with the save (the corner speaker button, test mode turned off at home).
   const paintFromSave = () => {
     const s = save()
@@ -191,7 +219,7 @@ export const settingsScreen: Screen = (root, ctx) => {
     parentLayout(ctx, {
       title: c.title,
       class: 'parent--settings',
-      body: [timePanel, soundPanel, namesPanel, testPanel],
+      body: [timePanel, soundPanel, namesPanel, extrasPanel, testPanel],
     }),
   )
 

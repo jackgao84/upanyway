@@ -18,3 +18,16 @@ export const HAPPENED_CHIPS: readonly string[] = [
   // So the chips never suggest that it always went fine.
   'It was still scary, and I did it anyway',
 ]
+
+/**
+ * Quick answers for "What would you tell a friend who did that?" (optional, after a slip): kind, plain
+ * words she might say to a friend, so she can try them on for herself. Never "be brave" or "don't be
+ * scared": the fear is allowed.
+ */
+export const FRIEND_CHIPS: readonly string[] = [
+  'Slips happen to everyone',
+  'You kept going, and that counts',
+  'It was still worth doing',
+  'Nobody remembers the slip for long',
+  'I’d still want to watch you again',
+]

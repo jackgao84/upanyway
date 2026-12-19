@@ -508,3 +508,10 @@
   font-size: var(--fs-sm);
   font-weight: 850;
 }
+
+/* v6: she fell and kept climbing — one quiet sentence under the attempts line. */
+.climb-map__kept {
+  margin: 4px 0 0;
+  font-weight: 700;
+  color: var(--ink-soft);
+}

@@ -31,8 +31,8 @@ function withRaw(finished: unknown, noticed: unknown): Record<string, any> {
 }
 
 describe('v4 → v5', () => {
-  it('is the current version, and the step changes nothing but the version', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(5)
+  it('the step changes nothing but the version', () => {
+    expect(CURRENT_SCHEMA_VERSION).toBeGreaterThanOrEqual(5)
     const before = v4doc()
     const out = MIGRATIONS[4](JSON.parse(JSON.stringify(before)), DAY1)
     expect(out).toEqual({ ...before, schemaVersion: 5 })

@@ -10,17 +10,20 @@
  *                       at home first) or her own words, then that step's own Fear Forecast: a NEW plan
  *                       joins the list and the original stays (Decision 22).
  *
- * No dates, counts, streaks or expiry anywhere: a plan waits as long as she likes.
+ * No counts, streaks or expiry anywhere: a plan waits as long as she likes. The one date is her own
+ * choice (v6): "No more changes after…", the day she stops changing a thing she'll show and just
+ * practises it. It is shown as her words on the plan; nothing happens on the day, and nothing is late.
  */
 import './log/log.css'
-import { goatAvatar, save, update } from '../app/context'
+import { goatAvatar, now, save, update } from '../app/context'
 import type { Screen } from '../app/router'
 import { audio } from '../audio/audio'
 import { sfx } from '../audio/sfx'
 import { goatVoice, scriptedLine, type SpokenLine } from '../model/goatVoice'
-import { markNotToday } from '../model/stones'
+import { dayKey } from '../model/clock'
+import { markNotToday, setLockOn } from '../model/stones'
 import type { BraveThing } from '../storage/schema'
-import { button, emptyState, screenLayout, type OverlayHandle } from '../ui/components'
+import { button, emptyState, screenLayout, sheet, type OverlayHandle } from '../ui/components'
 import { Disposer, clear, h, prefersReducedMotion } from '../ui/dom'
 import { goatBubble, type GoatBubble } from '../ui/goatBubble'
 import { icon, weatherIcon, weatherLabel } from '../ui/icons'
@@ -33,6 +36,17 @@ import { showBadgeCards } from './log/ticket'
 const BADGE_AFTER_MS = 2600
 /** The goat's second Not today line follows its first (the brief's words) after this long. */
 const NOT_TODAY_MORE_MS = 4200
+
+/** "Sat 3 Jan": a lock day as words (in her device's language). */
+export function lockDayWords(day: string): string {
+  const [y, m, d] = day.split('-').map(Number)
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })
+}
+
+/** Her lock day's words: before or on the day, "No more changes after …"; after it, "No more changes now". */
+export function lockLine(day: string, today: string): string {
+  return today > day ? PLANS_COPY.lock.after : PLANS_COPY.lock.before(lockDayWords(day))
+}
 
 /** Her plans, newest first (by when they were made; later in the list = newer on a tie). */
 export function plansNewestFirst(brave: readonly BraveThing[]): BraveThing[] {
@@ -119,6 +133,7 @@ export const plansScreen: Screen = (root, ctx) => {
         { class: 'plan__words' },
         tags.length ? h('div', { class: 'plan__tags' }, ...tags) : null,
         h('p', { class: 'plan__text' }, plan.text),
+        plan.lockOn ? h('p', { class: 'plan__lock-line' }, lockLine(plan.lockOn, dayKey(now()))) : null,
       ),
       forecast,
     )
@@ -180,6 +195,13 @@ export const plansScreen: Screen = (root, ctx) => {
           ariaLabel: `${c.smaller}: ${short}`,
           onClick: () => makeSmaller(plan.id),
         }),
+        button(plan.lockOn ? c.lock.change : c.lock.set, {
+          variant: 'ghost',
+          icon: 'plans',
+          class: 'plan__lock',
+          ariaLabel: `${plan.lockOn ? c.lock.change : c.lock.set}: ${short}`,
+          onClick: () => openLockSheet(plan),
+        }),
       )
     }
 
@@ -193,6 +215,38 @@ export const plansScreen: Screen = (root, ctx) => {
       paper,
       lower,
     )
+  }
+
+  /** "No more changes after…": a day she picks (today or later), saved on the plan, or taken off. */
+  function openLockSheet(plan: BraveThing): void {
+    const today = dayKey(now())
+    const input = h('input', {
+      type: 'date',
+      class: 'field__input plan-lock__date',
+      min: today,
+      value: plan.lockOn ?? '',
+      'aria-label': c.lock.label,
+    }) as HTMLInputElement
+    const setDay = (day: string) => {
+      update((d) => setLockOn(d, plan.id, day))
+      render()
+    }
+    sheet({
+      title: c.lock.title,
+      body: [h('p', null, c.lock.text), h('label', { class: 'field plan-lock' }, h('span', { class: 'field__label' }, c.lock.label), input)],
+      actions: [
+        ...(plan.lockOn ? [{ label: c.lock.remove, variant: 'secondary' as const, onClick: () => setDay('') }] : [{ label: c.lock.cancel, variant: 'secondary' as const }]),
+        {
+          label: c.lock.save,
+          variant: 'primary' as const,
+          onClick: () => {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(input.value)) return false
+            setDay(input.value)
+          },
+        },
+      ],
+      class: 'plan-lock-sheet',
+    })
   }
 
   function render(): void {

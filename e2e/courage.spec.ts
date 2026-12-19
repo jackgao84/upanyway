@@ -14,10 +14,10 @@
  */
 import { readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
-import { ASK_COPY, FESTIVAL_COPY, GOAT_STORY_COPY, NERVES_COPY, TRAIL_COPY, WATCHERS_COPY, WINDY_COPY } from '../src/content/courage'
+import { ASK_COPY, CAMPFIRE_COPY, FESTIVAL_COPY, SIGN_COPY, TRAIL_CALL_COPY, GOAT_STORY_COPY, NERVES_COPY, TRAIL_COPY, WATCHERS_COPY, WINDY_COPY } from '../src/content/courage'
 import { fill } from '../src/content/copy'
 import { ASK, HELPERS } from '../src/content/helpers'
-import { CHAPTERS, FESTIVAL_GOAT } from '../src/content/goatStory'
+import { CAMPFIRE_GOAT, CHAPTERS, FESTIVAL_GOAT } from '../src/content/goatStory'
 import { GOAT_LINES } from '../src/content/goatLines'
 import { PARENT_STORY_COPY } from '../src/screens/parent/copy'
 import { typeset } from '../src/model/goatVoice'
@@ -398,6 +398,36 @@ test('test mode: the festival — stop the show, sing again, then the whole song
   expect(d.stats.festivals, 'test mode writes nothing').toBe(0)
 })
 
+test('test mode: Campfire Night — the new song by the fire, from the story list, with no score', async ({ page }) => {
+  await seedSave(page, seeded({ test: true }))
+  await page.goto('./#/story')
+  await expectRoute(page, '/story')
+  await tap(page.locator('.story-item[data-chapter="c7"] .story-item__campfire'))
+  await expectRoute(page, '/campfire')
+  await expect(mainHeading(page)).toHaveText(CAMPFIRE_COPY.title)
+  await expect(page.locator('.festival__stage')).toHaveAttribute('aria-label', fill(CAMPFIRE_COPY.sceneLabel, { goat: GOAT }))
+  await checkScreen(page, 'campfire night')
+  await tap(buttonNamed(page, FESTIVAL_COPY.start))
+  const tune = page.getByRole('dialog', { name: FESTIVAL_COPY.tuneTitle })
+  if (await tune.isVisible().catch(() => false)) await tap(buttonNamed(tune, FESTIVAL_COPY.tuneSkip))
+  const pad = page.locator('.fest-pad').first()
+  await expect(pad).toBeVisible()
+  await tap(pad, { gapMs: 300 })
+  await tap(buttonNamed(page, FESTIVAL_COPY.stop))
+  await expect(page.locator('.festival__end-title')).toHaveText(FESTIVAL_COPY.stoppedTitle)
+  await expect(page.locator('.festival .goat-bubble__text')).toHaveText(typeset(CAMPFIRE_GOAT.stopped))
+  await expect(page.locator('.festival__controls')).not.toContainText(/%|score|stars?|grade|hits|missed/i)
+  const d = await readSave(page)
+  expect(d.stats.festivals, 'records nothing').toBe(0)
+})
+
+test('Campfire Night waits for chapter 7', async ({ page }) => {
+  await seedSave(page, seeded())
+  await page.goto('./#/campfire')
+  await expectRoute(page, '/story')
+  await expect(page.locator('.story-item__campfire')).toHaveCount(0)
+})
+
 test('the festival for real: the first show earns On Stage; Tune the taps can be tried any time', async ({ page }) => {
   const d0 = seeded()
   d0.story.opened.festival = new Date().toISOString()
@@ -416,4 +446,54 @@ test('the festival for real: the first show earns On Stage; Tune the taps can be
   expect(d.stats.festivals).toBe(1)
   expect(d.badges.festival).toBeTruthy()
   expect(d.story.played.festival).toBeTruthy()
+})
+
+test('the scrappy sign: draw a line, hang it, and it stays up at camp as drawn', async ({ page }) => {
+  await seedSave(page, seeded())
+  await gotoCamp(page)
+  await tap(page.locator('.camp__sign'))
+  await expectRoute(page, '/sign')
+  await expect(mainHeading(page)).toHaveText(SIGN_COPY.title)
+  const hang = buttonNamed(page, SIGN_COPY.hang)
+  await expect(hang, 'nothing drawn yet').toBeDisabled()
+  await checkScreen(page, 'the scrappy sign')
+  const box = await page.locator('.sign__canvas').boundingBox()
+  if (!box) throw new Error('no canvas')
+  await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.5)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.4, { steps: 8 })
+  await page.mouse.up()
+  await expect(page.locator('button', { hasText: /undo|clear|rub/i })).toHaveCount(0)
+  await tap(hang)
+  await expect(page.locator('.sign__hung-title')).toHaveText(SIGN_COPY.hungTitle)
+  await expect(page.locator('.sign-board__img')).toHaveCount(1)
+  const d = await readSave(page)
+  expect(d.signs).toHaveLength(1)
+  expect(d.signs[0].image).toMatch(/^data:image\/jpeg;base64,/)
+})
+
+test('the trail call waits for two scrappy signs', async ({ page }) => {
+  const d = seeded()
+  d.extras = { opened: { trailCall: new Date().toISOString() } }
+  await seedSave(page, d)
+  await gotoCamp(page)
+  await expect(page.locator('.camp__sign')).toBeVisible()
+  await expect(page.locator('.camp__trail-call')).toHaveCount(0)
+})
+
+test('the trail call, opened early by a grown-up, after two scrappy signs: one take to record', async ({ page }) => {
+  const d = seeded()
+  d.extras = { opened: { trailCall: new Date().toISOString() } }
+  const pic = 'data:image/png;base64,iVBORw0KGgo='
+  d.signs = [
+    { id: 's1', at: new Date().toISOString(), image: pic },
+    { id: 's2', at: new Date().toISOString(), image: pic },
+  ]
+  await seedSave(page, d)
+  await gotoCamp(page)
+  await tap(page.locator('.camp__trail-call'))
+  await expectRoute(page, '/trail-call')
+  await expect(mainHeading(page)).toHaveText(TRAIL_CALL_COPY.title)
+  await expect(buttonNamed(page, TRAIL_CALL_COPY.record)).toBeVisible()
+  await checkScreen(page, 'the trail call')
 })

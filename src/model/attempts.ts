@@ -249,6 +249,19 @@ export function recordRopeCatch(d: SaveData, levelId: LevelId, night: boolean): 
  * beta map ("Sent in N attempts"), stores it as lastSend and ends the run. The first day send of the
  * summit pitch also marks the summit reached (the finale plays until summit.finaleSeen).
  */
+/**
+ * Did she keep climbing after falls this run (v6, the improvement list)? 'sameSpot': she fell more than
+ * once at one spot and still got past it; 'kept': she fell and kept climbing; 'none': no falls. Read
+ * just before the send (the run is cleared by it). Only ever one plain sentence on the Beta Map: never
+ * a number, a badge or a counter.
+ */
+export type KeptClimbing = 'none' | 'kept' | 'sameSpot'
+export function keptClimbing(fallsBySpot: Readonly<Record<string, number>> | null | undefined): KeptClimbing {
+  const falls = Object.values(fallsBySpot ?? {})
+  if (!falls.some((n) => n > 0)) return 'none'
+  return falls.some((n) => n >= 2) ? 'sameSpot' : 'kept'
+}
+
 export function recordSend(d: SaveData, levelId: LevelId, night: boolean, now: Date): SendRecord {
   const run = currentRun(d, levelId, night)
   const send: SendRecord = {

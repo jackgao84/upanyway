@@ -7,6 +7,7 @@
  * When the next pitch is still hidden, the card says "The trail ahead is hidden." and what still opens
  * it — after a day send that is a stone: "Add a stone to your cairn to find the way." — and its big
  * button is Log a brave thing (the real-life half comes in).
+ * v6: when she fell this run and kept climbing, one plain sentence says so (never a number).
  *
  * Portrait: a card along the bottom, the pitch framed above it. Landscape (a phone on its side too):
  * a card on the right, the pitch in the middle.
@@ -15,10 +16,13 @@ import { button } from '../../ui/components'
 import { h } from '../../ui/dom'
 import { firstMentionText } from '../../ui/term'
 import type { GlossaryWord } from '../../content/glossary'
+import type { KeptClimbing } from '../../model/attempts'
 import { CLIMB_COPY } from './copy'
 
 export interface BetaMapCardOpts {
   attempts: number
+  /** v6: whether she kept climbing after falls this run (one plain sentence when she did). */
+  kept?: KeptClimbing
   /** Words she has met (for the first-time definitions of beta, send and whipper). */
   seen: readonly string[]
   onSeen: (word: GlossaryWord) => void
@@ -98,6 +102,7 @@ export function betaMapCard(opts: BetaMapCardOpts): BetaMapCard {
     { class: 'climb-map', role: 'dialog', 'aria-modal': 'false', 'aria-label': 'Beta map' },
     h('h2', { class: 'climb-map__title' }, c.title),
     line,
+    opts.kept === 'kept' || opts.kept === 'sameSpot' ? h('p', { class: 'climb-map__kept' }, opts.kept === 'kept' ? c.kept : c.sameSpot) : null,
     lockedNote,
     notes.length ? h('div', { class: 'climb-map__words' }, ...notes) : null,
     h('div', { class: 'climb-map__actions' }, primary, secondary.length ? h('div', { class: 'climb-map__row' }, ...secondary) : null),

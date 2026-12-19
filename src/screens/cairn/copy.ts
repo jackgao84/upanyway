@@ -2,7 +2,7 @@
  * Words for the Cairn (#/cairn) and the Weather Station (#/weather). Plain English for a
  * young climber (audience and reading level: see .brief/): warm, never a score, never a comparison, never a nudge.
  */
-import type { BraveNoticed, BraveOutcome } from '../../storage/schema'
+import type { BraveWillNotice, BraveNoticed, BraveOutcome } from '../../storage/schema'
 
 export const CAIRN_COPY = {
   title: 'Your cairn',
@@ -58,6 +58,16 @@ export const STORY_COPY = {
   /** Her own "How finished does it feel?" answer, read back as she gave it (never a score). */
   howFinished: 'How finished it felt',
   finished: (n: number) => `Felt ${n} out of 10 finished`,
+  /** Her guess before ("If you slip, will anyone notice?"), read back beside what really happened. */
+  willNoticeQ: 'My guess: will anyone notice a slip?',
+  willNotice: {
+    nobody: 'Nobody will notice',
+    someone: 'Someone might notice',
+    everyone: 'Everyone will notice',
+    unsure: 'I’m not sure',
+  } satisfies Record<BraveWillNotice, string>,
+  /** Her words for a friend who slipped. */
+  friend: 'What I’d tell a friend',
   worried: 'I was worried that…',
   happened: 'What happened',
   howItWent: 'How it went',
@@ -112,4 +122,13 @@ export const WEATHER_COPY = {
   yesterday: 'Yesterday',
   rowLabel: (text: string, when: string, f: number, fl: string, r: number, rl: string) =>
     `${text}${when ? `, done ${when}` : ''}. Forecast ${f}, ${fl}. Really ${r}, ${rl}.`,
+  /** Things she did before they felt finished (her own "how finished" answer), and how they went. */
+  unfinishedTitle: 'Before it felt finished',
+  unfinishedCaption: 'Things you did when they still felt unfinished, and how they went.',
+  unfinishedFelt: (n: number) => `Felt ${n} out of 10 finished`,
+  /** Her guess before and her answer after, for real people watching. */
+  noticeTitle: 'Will anyone notice? In real life',
+  noticeCaption: 'Your guess before, and what you saw afterwards.',
+  noticeGuess: 'Your guess',
+  noticeReally: 'Afterwards',
 } as const

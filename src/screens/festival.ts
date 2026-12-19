@@ -11,44 +11,113 @@
  *
  * Once open it can be played as often as she likes. The first show counts for the On Stage badge.
  * Camp, not climbing: none of this uses the day's climbing time. Test mode writes nothing.
+ *
+ * Campfire Night (#/campfire) is the same show for part two's new song (content/campfireSong.ts), at
+ * night by a fire, once chapter 7 has been played: in one bar the goat forgets a word and hums
+ * (CAMPFIRE_GOAT.forgot), and the song ends a little wobbly. It records nothing and earns nothing.
  */
 import './festival/festival.css'
 import { animate, goatAvatar, now, save, sizeCanvas, update } from '../app/context'
 import type { Screen } from '../app/router'
 import { audio } from '../audio/audio'
-import { beatFor, drumHit, keptGoing, latencyFrom, playSong, playTuneClicks, songNotes, songOver, type SongPlayer, type TuneRun } from '../audio/festival'
+import { barStart, beatFor, drumHit, keptGoing, latencyFrom, playSong, playTuneClicks, songNotes, songOver, type SongPlayer, type TuneRun } from '../audio/festival'
 import type { BadgeId } from '../content/badges'
+import { CAMPFIRE_FORGOT_BAR, CAMPFIRE_SONG } from '../content/campfireSong'
 import { fill } from '../content/copy'
-import { FESTIVAL_COPY, GOAT_STORY_COPY } from '../content/courage'
-import { COUNT_IN } from '../content/festivalSong'
-import { FESTIVAL_GOAT } from '../content/goatStory'
+import { CAMPFIRE_COPY, FESTIVAL_COPY, GOAT_STORY_COPY } from '../content/courage'
+import { COUNT_IN, SONG, type Bar } from '../content/festivalSong'
+import { CAMPFIRE_GOAT, FESTIVAL_GOAT } from '../content/goatStory'
+import { COURAGE } from '../game/tuning'
+import type { SaveData } from '../storage/schema'
+import { campfireSinger } from '../game/art/campfireSinger'
 import { FEST_H, FEST_W, FestivalArt } from '../game/art/festivalScene'
+import { isGoatOut } from '../model/unlocks'
 import { evaluateBadges } from '../model/badges'
 import { typeset } from '../model/goatVoice'
-import { festivalLatency, isChapterOpen, isChapterPlayed, recordFestivalShow, setFestivalLatency } from '../model/story'
+import { festivalLatency, isCampfireOpen, isChapterOpen, isChapterPlayed, recordFestivalShow, setFestivalLatency } from '../model/story'
 import { button, screenLayout, sheet, type OverlayHandle } from '../ui/components'
 import { h } from '../ui/dom'
 import { goatBubble } from '../ui/goatBubble'
 import { badgeCards, CardQueue } from './climb/cards'
-
-const c = FESTIVAL_COPY
 
 type Phase = 'waiting' | 'singing' | 'done'
 
 /** Tuned this visit already (the first Start offers it once). */
 let offeredTune = false
 
-export const festivalScreen: Screen = (root, ctx) => {
+type ShowCopy = { -readonly [K in keyof typeof FESTIVAL_COPY]: string }
+interface ShowGoat {
+  before: readonly [string, string]
+  start: string
+  end: readonly [string, string]
+  keptGoing: string
+  stopped: string
+  again: string
+  /** Said as the goat hums the bar it forgot (Campfire Night). */
+  forgot?: string
+}
+
+/** One show: the festival, or Campfire Night. */
+interface Show {
+  copy: ShowCopy
+  goat: ShowGoat
+  song: readonly Bar[]
+  bpm: number
+  /** The bar the goat forgets and hums (null: none). */
+  forgotBar: number | null
+  night: boolean
+  isOpen(d: SaveData): boolean
+  /** Played before (the goat's "again?" line). */
+  playedBefore(d: SaveData): boolean
+  /** At Start: what the show records, and the badges it earns. */
+  started(draft: SaveData, at: Date): BadgeId[]
+}
+
+const FESTIVAL_SHOW: Show = {
+  copy: FESTIVAL_COPY,
+  goat: FESTIVAL_GOAT,
+  song: SONG,
+  bpm: COURAGE.festivalBpm,
+  forgotBar: null,
+  night: false,
+  isOpen: (d) => isChapterOpen(d, 'festival'),
+  playedBefore: (d) => isChapterPlayed(d, 'festival'),
+  started: (draft, at) => {
+    recordFestivalShow(draft, at)
+    return evaluateBadges(draft, at)
+  },
+}
+
+const CAMPFIRE_SHOW: Show = {
+  copy: { ...FESTIVAL_COPY, ...CAMPFIRE_COPY },
+  goat: CAMPFIRE_GOAT,
+  song: CAMPFIRE_SONG,
+  bpm: COURAGE.campfireBpm,
+  forgotBar: CAMPFIRE_FORGOT_BAR,
+  night: true,
+  isOpen: isCampfireOpen,
+  playedBefore: () => false,
+  started: () => [],
+}
+
+export const festivalScreen: Screen = (root, ctx) => showScreen(FESTIVAL_SHOW, root, ctx)
+export const campfireScreen: Screen = (root, ctx) => showScreen(CAMPFIRE_SHOW, root, ctx)
+
+function showScreen(show: Show, root: HTMLElement, ctx: Parameters<Screen>[1]): ReturnType<Screen> {
+  const c = show.copy
   const d = save()
-  if (!isChapterOpen(d, 'festival')) {
+  if (!show.isOpen(d)) {
     ctx.navigate('/story', { replace: true })
     return
   }
   const goatName = d.profile.goatName || 'Goat'
   const vars = { goat: goatName }
-  const art = new FestivalArt()
+  const art = new FestivalArt(show.night ? { night: true, singer: campfireSinger(d.profile.look, isGoatOut(d)) } : {})
   const cards = new CardQueue()
-  const notes = songNotes()
+  const spbOf = 60 / show.bpm
+  const notes = songNotes(spbOf, show.song)
+  const forgotAt = show.forgotBar !== null && show.forgotBar >= 0 ? barStart(show.forgotBar, spbOf) : null
+  let saidForgot = false
 
   let phase: Phase = 'waiting'
   let player: SongPlayer | null = null
@@ -95,6 +164,10 @@ export const festivalScreen: Screen = (root, ctx) => {
           if (st >= n.at && st < n.at + n.beats * player.spb * 0.92) note = 1
         }
         ring(st)
+        if (forgotAt !== null && !saidForgot && st >= forgotAt && show.goat.forgot) {
+          saidForgot = true
+          say(show.goat.forgot, 'wobbly', 3200)
+        }
         if (songOver(st, performance.now() / 1000 - player.wallStart, player.length)) finish(false)
       }
       art.draw(g, { t, look: d.profile.look, phase, note, sinceTap: performance.now() / 1000 - lastTap, beatPhase })
@@ -170,11 +243,11 @@ export const festivalScreen: Screen = (root, ctx) => {
     phase = 'waiting'
     player?.stop()
     player = null
-    if (again) say(FESTIVAL_GOAT.again, 'wobbly')
+    if (again) say(show.goat.again, 'wobbly')
     else {
-      say(FESTIVAL_GOAT.before[0], 'scared')
+      say(show.goat.before[0], 'scared')
       later(() => {
-        if (phase === 'waiting') say(FESTIVAL_GOAT.before[1], 'wobbly')
+        if (phase === 'waiting') say(show.goat.before[1], 'wobbly')
       }, 3500)
     }
     const advice = save().story.advice.slice(-3)
@@ -214,13 +287,13 @@ export const festivalScreen: Screen = (root, ctx) => {
     if (phase === 'singing') return
     phase = 'singing'
     taken.clear()
+    saidForgot = false
     let badges: BadgeId[] = []
     update((draft) => {
-      recordFestivalShow(draft, now())
-      badges = evaluateBadges(draft, now())
+      badges = show.started(draft, now())
     })
     badgeCards(badges, cards)
-    say(FESTIVAL_GOAT.start, 'happy', 2600)
+    say(show.goat.start, 'happy', 2600)
     controls.replaceChildren(
       countIn,
       soundNote,
@@ -229,7 +302,7 @@ export const festivalScreen: Screen = (root, ctx) => {
     )
     // Give the audio a moment to wake (the Start tap unlocks it on a first visit), then start.
     later(() => {
-      if (phase === 'singing') player = playSong()
+      if (phase === 'singing') player = playSong(show.song, show.bpm)
     }, audio.ctx() ? 0 : 350)
     requestAnimationFrame(() => pad.focus({ preventScroll: true }))
   }
@@ -242,11 +315,11 @@ export const festivalScreen: Screen = (root, ctx) => {
     player?.stop()
     player = null
     approach.style.opacity = '0'
-    if (stopped) say(FESTIVAL_GOAT.stopped, 'calm')
+    if (stopped) say(show.goat.stopped, 'calm')
     else {
-      say(FESTIVAL_GOAT.end[0], 'happy')
+      say(show.goat.end[0], 'happy')
       later(() => {
-        if (phase === 'done') say(kept ? FESTIVAL_GOAT.keptGoing : FESTIVAL_GOAT.end[1], 'giggly')
+        if (phase === 'done') say(kept ? show.goat.keptGoing : show.goat.end[1], 'giggly')
       }, 4000)
     }
     controls.replaceChildren(
@@ -361,7 +434,7 @@ export const festivalScreen: Screen = (root, ctx) => {
       body: [h('div', { class: 'festival__frame scene' }, canvas), h('div', { class: 'festival__bubble' }, bubble.el), controls],
     }),
   )
-  intro(isChapterPlayed(d, 'festival'))
+  intro(show.playedBefore(d))
 
   return () => {
     phase = 'done'
