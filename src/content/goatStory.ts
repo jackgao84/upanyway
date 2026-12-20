@@ -271,6 +271,39 @@ export const FESTIVAL_GOAT = {
   again: 'Again? My knees are still a bit wobbly. Yes!',
 } as const
 
+/**
+ * Campfire Night's show (part two's playable ending, after chapter 7): the goat's new song, round the
+ * fire. In the middle it forgets a word, hums, and keeps going; the song ends a little wobbly.
+ */
+export const CAMPFIRE_GOAT = {
+  /** Before she taps Start. */
+  before: ['My new song, at Campfire Night. It still feels unfinished.', 'Tap the beat with me? Slips and all.'],
+  /** Just before the first note. */
+  start: 'Here goes my new song. Scared and singing!',
+  /** The bar it forgets: said as it hums. */
+  forgot: 'I forgot a word! Hmm-hmm. Keep the beat going!',
+  /** The song is over. */
+  end: ['It was wobbly. It was mine. And I sang it!', 'A slip, a hum, and the song went on.'],
+  /** Instead of end[1], when some of her beats slipped by too and she kept drumming. */
+  keptGoing: 'Some beats slipped by for you too. We both kept going!',
+  /** She stopped the show early (that's allowed). */
+  stopped: "We stopped. That's allowed. The fire will still be here.",
+  /** A replay, before Start. */
+  again: "Again? It still isn't perfect. Let's sing it anyway!",
+} as const
+
+/** The scrappy sign at camp (v6): drawn for about a minute with no undo, hung as drawn. */
+export const SIGN_GOAT = {
+  before: 'Signs at camp are meant to be scrappy. Wobbly lines welcome!',
+  after: "It's up! Scrappy and real. Everyone at camp can see it.",
+} as const
+
+/** The trail call at camp (v6): one short hum or sung line, one take, no retake. */
+export const TRAIL_CALL_GOAT = {
+  before: "One hum, one take. However it comes out, it's yours.",
+  after: "That's your trail call. It plays at camp now.",
+} as const
+
 export function chapterById(id: ChapterId): Chapter | undefined {
   return CHAPTERS.find((c) => c.id === id)
 }

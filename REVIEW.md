@@ -5,7 +5,7 @@ Every built-in idea card she can pick and everything the goat says, in one place
 - 51 brave ideas in 5 groups
 - 24 Oops Missions
 - 286 goat lines in 45 groups
-- the courage update (section 4): 42 more goat lines and 352 lines on screen, in 6 features
+- the courage update (section 4): 42 more goat lines and 400 lines on screen, in 9 features
 
 **This file is generated from the game’s content. Don’t edit it by hand.**
 
@@ -1402,3 +1402,101 @@ The festival’s screens:
 - On Stage *(badge name)*
 - You tapped the beat at the Mountain Festival. *(once earned)*
 - Tap the beat with {goat} at the Mountain Festival. *(before it is earned: how to earn it)*
+
+### 4.7 Campfire Night
+
+Part two’s playable ending, open once chapter 7 has been played: the festival’s drum and tuning, at night by a fire, with the goat’s new song (a second original tune). In one bar the goat forgets a word and hums it softly while the beat carries on, and the song ends a little wobbly. As at the festival, a missed beat costs nothing and nothing is counted; if some of her beats slipped by and she kept drumming, the end says so in one plain sentence. It records nothing and earns no badge, and it can be played as often as she likes.
+
+#### On screen
+
+*When:* Before, during and after the song. The drum, the tuning and the sound note use the festival’s words.
+
+*Filled in:* {goat} is the goat’s name.
+
+Campfire Night’s screens:
+
+- Campfire Night *(title)*
+- {goat} sings its new song by the fire. You tap the beat. *(blurb)*
+- Play Campfire Night *(go)*
+- Sing it again *(again)*
+- Round the fire, with friends watching. {goat} sings its new song, and you tap the beat on your drum. *(intro)*
+- {goat} sang its new song! *(endTitle)*
+- You drummed along by the fire, wobbly bits and all. *(endText)*
+- You can sing it again any time. *(stoppedText)*
+- Campfire Night: {goat} singing its new song by the fire from the backpack beside you, and you drumming, with friends watching. *(sceneLabel)*
+
+#### The goat
+
+*When:* Before the song (and before a replay), at the start, in the bar it forgets, at the end, or when she stops the show.
+
+- My new song, at Campfire Night. It still feels unfinished. *(before)*
+- Tap the beat with me? Slips and all. *(before)*
+- Here goes my new song. Scared and singing! *(start)*
+- I forgot a word! Hmm-hmm. Keep the beat going! *(forgot)*
+- It was wobbly. It was mine. And I sang it! *(end)*
+- A slip, a hum, and the song went on. *(end)*
+- Some beats slipped by for you too. We both kept going! *(keptGoing)*
+- We stopped. That’s allowed. The fire will still be here. *(stopped)*
+- Again? It still isn’t perfect. Let’s sing it anyway! *(again)*
+
+### 4.8 The scrappy sign
+
+A tile at camp. She draws a sign with her finger for about a minute (a ring slowly empties; no numbers) with no undo and no clear, and it hangs at camp exactly as drawn. She can’t take it down or redraw it. “Hang it up” comes once she has drawn a line; when the ring empties it hangs by itself. The newest twelve stay up.
+
+#### On screen
+
+*When:* Drawing, hanging it, and the signs at camp.
+
+The sign’s screen:
+
+- Scrappy sign *(tile)*
+- Scrappy sign *(title)*
+- Draw a sign for camp. You have about a minute, and there’s no rubbing out: it goes up just as you draw it. *(intro)*
+- Your sign. Draw on it with your finger. *(canvasLabel)*
+- Colours *(colours)*
+- About how long is left to draw *(ringLabel)*
+- Hang it up *(hang)*
+- Your sign is up at camp *(hungTitle)*
+- Draw another sign *(another)*
+- Back to camp *(camp)*
+- Signs at camp *(boardTitle)*
+- No signs yet. Yours will hang here. *(boardEmpty)*
+- A scrappy sign *(signLabel)*
+- This sign couldn’t be hung on this device. You can draw another one. *(cantHang)*
+
+#### The goat
+
+*When:* Before she draws, and once it is hung.
+
+- Signs at camp are meant to be scrappy. Wobbly lines welcome! *(before)*
+- It’s up! Scrappy and real. Everyone at camp can see it. *(after)*
+
+### 4.9 The trail call
+
+A tile at camp from 1 February (or sooner when a grown-up opens it), once she has hung two scrappy signs. She records one short hum or sung line, up to ten seconds, one take with no retake, and it plays at camp. The sound stays on the device and is never in a backup. If recording can’t start, nothing is saved and her take isn’t used up.
+
+#### On screen
+
+*When:* Before, while and after recording.
+
+The trail call’s screen:
+
+- Trail call *(tile)*
+- Trail call *(title)*
+- Record one short hum or a line of a song, about ten seconds. One take, no retake: it plays at camp just as it comes out. *(intro)*
+- Record my trail call *(record)*
+- Recording… *(recording)*
+- Done *(stop)*
+- How much of the ten seconds is used *(ringLabel)*
+- Play my trail call *(play)*
+- Your trail call is ready at camp. *(made)*
+- This device can’t record right now, so nothing was saved. You can try again any time. *(noMic)*
+- Your trail call was made on another device, or this one has lost it. You can record one here. *(missing)*
+- Back to camp *(camp)*
+
+#### The goat
+
+*When:* Before recording, and once it is made.
+
+- One hum, one take. However it comes out, it’s yours. *(before)*
+- That’s your trail call. It plays at camp now. *(after)*

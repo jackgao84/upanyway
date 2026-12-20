@@ -6,6 +6,16 @@
 
 ## Status
 
+- **The improvement list (owner follow-up, Decision 103): built and checked on branch `improve-list`;
+  not merged.** Schema v6. Campfire Night (a playable show for part two's new song); "Will anyone notice?"
+  before and "What would you tell a friend?" after a slip, read back on the stone; the Weather Station's
+  "Before it felt finished" and "Will anyone notice? In real life"; a plan's own no-more-changes day; the
+  grown-ups' cairn page shows these answers; the scrappy sign; the trail call and the scramble line (both
+  held back until 2027-02-01 or a grown-up opens them); one plain line on the Beta Map when she kept
+  climbing after falls. Checks (2026-12-19): typecheck clean (both configs); check:stubs clean; validate
+  passed (8 files, 28 tests, the scramble line's own 7 included); vitest 728/728 in 58 files; review 5/5
+  with REVIEW.md regenerated; build clean. Playwright specs added or updated (brave, courage) but not run
+  here: they run on the pull request. Privacy scan of the diff: clean.
 - **Keep going after a slip (owner follow-up, Decision 101): built and checked on branch `keep-going`; NOT
   merged.** Part two of the goat's story (Decision 102) is merged into this branch.
   The festival's end card and goat notice, in one plain sentence with no number, when some beats slipped by
@@ -594,7 +604,7 @@ e2e/*.spec.ts  e2e/helpers.ts
 
 ---
 
-## Data schema (`src/storage/schema.ts`, schemaVersion 5 — written; keep this in sync)
+## Data schema (`src/storage/schema.ts`, schemaVersion 6 — written; keep this in sync)
 
 ```ts
 type DayKey = string                       // local 'YYYY-MM-DD'
@@ -1611,6 +1621,39 @@ Test mode never writes stats, poses, badges, stones or attempts.
     next chapter early. *Numbers:* the festival keeps no chapter number, so part two shows as chapters 5 to 7
     (`chapterNumber`). *Schema:* `CHAPTER_IDS` gains three ids; every story record is optional and keyed by
     those ids, so no version bump or migration.
+
+103. **The improvement list (owner follow-up).** The owner asked for every item on a list of ways the game
+    could better help a young performer show things before they feel finished. Built, each small, optional
+    and never scored:
+    (a) *Campfire Night* (#/campfire, once chapter 7 has been played): the festival screen now plays either
+    show from a small config. A second original tune (content/campfireSong.ts, D major pentatonic, 76 bpm,
+    ~47 s) at night by a fire; one bar is hummed softly as the goat "forgets a word" (it says so), and the
+    last notes sag a little. The goat sings from the backpack set down beside her (campfireSinger.ts), as
+    everywhere at camp before Sky Lake: the festival stays the one place it leaves the pack (Decision 98).
+    It records nothing and earns nothing. (b) *Will anyone notice?* (log step after "How finished does it
+    feel?", only when that was answered, so ordinary things get no extra question) and *What would you tell
+    a friend?* (after "Did anyone notice a slip?", only after a slip: wobbly, flopped or someone noticed;
+    quick kind chips or her own words). Both optional, read back on the stone, and never read by rewards.
+    (c) *Weather Station*: "Before it felt finished" lists done things she rated 7 or less with how they
+    went, and "Will anyone notice? In real life" pairs her guess with what she saw. Lists of her own things,
+    newest first, never totals. This reverses Decision 100's "shown nowhere but the stone" on the owner's
+    choice. (d) *A plan's no-more-changes day* (Plans → a small sheet with a date): her own day, shown as
+    her words ("No more changes after Sat 3 Jan. Then I just practise."); nothing happens on the day and
+    nothing is ever late. (e) *Grown-ups' cairn page* shows these answers and the lock day, with a note to
+    use them for talking, never grading. (f) *Scrappy sign* (#/sign): about a minute (a ring that empties,
+    no numbers), no undo or clear, hung at camp as a small JPEG in the save (newest 12); she can't delete
+    it. (g) *Trail call* (#/trail-call): one short recording, one take, no retake; the sound stays in
+    IndexedDB ('upanyway:sounds') on the device, never in a backup, and a full reset clears it. A failed
+    start saves nothing and doesn't use up the take. (h) *Kept climbing*: one sentence on the Beta Map when
+    she fell this run and still sent it (a stronger one when she fell at the same spot more than once);
+    never a number. (i) *Scramble line*: one extra hold on the Big Leaps of p03, p13 and p15
+    (game/levels/scramble.ts, outside the pitch files so hashes and saved solutions are unchanged), drawn
+    like any hold, the same landing and send. tests/levels/scramble.test.ts proves each hop forgiving and
+    landing more often than the leap it splits, and that every saved solution still lands where it did.
+    *Held back:* the trail call and the scramble line open on COURAGE.extrasOpenOn (2027-02-01) or when a
+    grown-up opens them in Settings ("Saved for later"); the trail call also waits for two signs. Test mode
+    opens both. *Schema v6:* optional willNotice / lockOn / friendWords on a brave thing, and signs,
+    trailCall and extras; v5 → v6 adds the empty parts (migrationV6.test.ts).
 
 ## Known issues
 

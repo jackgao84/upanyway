@@ -103,6 +103,17 @@ export type Tuning = typeof TUNING
  */
 export const COURAGE = {
   /**
+   * Extras held back so there is still something new after January (model/extras.ts): the trail call and
+   * the scramble line open on this local day, or sooner when a grown-up opens them.
+   */
+  extrasOpenOn: '2027-02-01',
+  /** The scrappy sign: about how long she draws (s; a ring that empties, never a countdown in numbers). */
+  signSeconds: 60,
+  /** The trail call: the longest recording (s). One take, no retake. */
+  trailCallSeconds: 10,
+  /** Signs she hangs before the trail call is offered (once the sign feels easy). */
+  signsBeforeTrailCall: 2,
+  /**
    * Nerves meter: how long the heart takes to fill (s, visual only) and how much of the reference
    * flight the aiming line shows once she has used it ("I'm excited!" or a breath). The usual line is
    * TUNING.previewFraction (0.4; a Big Leap's 0.18). 0.5 reaches the top of an upward leap's curve and
@@ -133,6 +144,8 @@ export const COURAGE = {
 
   /** The festival song: beats per minute, and how far (s) from a beat a tap still counts as on it. */
   festivalBpm: 88,
+  /** Campfire Night's new song: a little slower and gentler than the festival's. */
+  campfireBpm: 76,
   festivalWindow: 0.24,
   /** Tap-along calibration: clicks to tap with, the fewest matched taps that give a reading, and limits (ms). */
   calibrateClicks: 8,

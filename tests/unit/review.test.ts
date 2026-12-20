@@ -15,8 +15,8 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { BADGES, type BadgeId } from '../../src/content/badges'
-import { ASK_COPY, BREATH_WORDS, FESTIVAL_COPY, GOAT_STORY_COPY, NERVES_COPY, TRAIL_COPY, WATCHERS_COPY, WINDY_COPY } from '../../src/content/courage'
-import { CHAPTERS, FESTIVAL_GOAT, isBreathe, isCoach, isRecall } from '../../src/content/goatStory'
+import { ASK_COPY, BREATH_WORDS, CAMPFIRE_COPY, FESTIVAL_COPY, SIGN_COPY, TRAIL_CALL_COPY, GOAT_STORY_COPY, NERVES_COPY, TRAIL_COPY, WATCHERS_COPY, WINDY_COPY } from '../../src/content/courage'
+import { CAMPFIRE_GOAT, CHAPTERS, FESTIVAL_GOAT, SIGN_GOAT, TRAIL_CALL_GOAT, isBreathe, isCoach, isRecall } from '../../src/content/goatStory'
 import { WATCHER_SETS } from '../../src/content/watchers'
 import { ASK, HELPERS, MIST_SECTIONS, sectionSteps } from '../../src/content/helpers'
 import { getLevel } from '../../src/game/levels'
@@ -642,9 +642,39 @@ function layoutGoat(placed: Placed): { sections: Section[]; courage: Feature[] }
     ],
   }
 
+  const campfireGoat = (Object.entries(CAMPFIRE_GOAT) as [string, string | readonly string[]][]).flatMap(([k, v]) =>
+    (typeof v === 'string' ? [v] : v).map((t) => ({ text: typeset(t), notes: [k] })),
+  )
+  const campfire: Feature = {
+    title: 'Campfire Night',
+    what: 'Part two’s playable ending, open once chapter 7 has been played: the festival’s drum and tuning, at night by a fire, with the goat’s new song (a second original tune). In one bar the goat forgets a word and hums it softly while the beat carries on, and the song ends a little wobbly. As at the festival, a missed beat costs nothing and nothing is counted; if some of her beats slipped by and she kept drumming, the end says so in one plain sentence. It records nothing and earns no badge, and it can be played as often as she likes.',
+    groups: [
+      { title: 'On screen', when: 'Before, during and after the song. The drum, the tuning and the sound note use the festival’s words.', fills: '{goat} is the goat’s name.', parts: [wordsPart('Campfire Night’s screens', CAMPFIRE_COPY)] },
+      { title: 'The goat', when: 'Before the song (and before a replay), at the start, in the bar it forgets, at the end, or when she stops the show.', parts: [{ bullets: campfireGoat }] },
+    ],
+  }
+
+  const goatBullets = (o: Record<string, string>) => Object.entries(o).map(([k, v]) => ({ text: typeset(v), notes: [k] }))
+  const sign: Feature = {
+    title: 'The scrappy sign',
+    what: 'A tile at camp. She draws a sign with her finger for about a minute (a ring slowly empties; no numbers) with no undo and no clear, and it hangs at camp exactly as drawn. She can’t take it down or redraw it. “Hang it up” comes once she has drawn a line; when the ring empties it hangs by itself. The newest twelve stay up.',
+    groups: [
+      { title: 'On screen', when: 'Drawing, hanging it, and the signs at camp.', parts: [wordsPart('The sign’s screen', SIGN_COPY)] },
+      { title: 'The goat', when: 'Before she draws, and once it is hung.', parts: [{ bullets: goatBullets(SIGN_GOAT) }] },
+    ],
+  }
+  const trailCall: Feature = {
+    title: 'The trail call',
+    what: 'A tile at camp from 1 February (or sooner when a grown-up opens it), once she has hung two scrappy signs. She records one short hum or sung line, up to ten seconds, one take with no retake, and it plays at camp. The sound stays on the device and is never in a backup. If recording can’t start, nothing is saved and her take isn’t used up.',
+    groups: [
+      { title: 'On screen', when: 'Before, while and after recording.', parts: [wordsPart('The trail call’s screen', TRAIL_CALL_COPY)] },
+      { title: 'The goat', when: 'Before recording, and once it is made.', parts: [{ bullets: goatBullets(TRAIL_CALL_GOAT) }] },
+    ],
+  }
+
   return {
     sections: [firstRun, lesson, endOfSetup, climbing, looksScary, camp, skyLake],
-    courage: [nerves, windy, helpers, watchers, story, festival],
+    courage: [nerves, windy, helpers, watchers, story, festival, campfire, sign, trailCall],
   }
 }
 

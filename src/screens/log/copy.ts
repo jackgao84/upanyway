@@ -40,6 +40,14 @@ export const LOG_COPY = {
     hint: 'Only if you want to. 0 is just started, 10 is all done.',
     label: 'How finished does it feel? 0 to 10',
   },
+  willNotice: {
+    q: 'If you slip, will anyone notice?',
+    hint: 'Only if you want to. Make a guess, and you can check afterwards.',
+    nobody: 'Nobody will notice',
+    someone: 'Someone might notice',
+    everyone: 'Everyone will notice',
+    unsure: 'I’m not sure',
+  },
   worry: {
     q: 'What are you worried might happen?',
     hint: 'Only if you want to. One line is plenty.',
@@ -77,6 +85,12 @@ export const LOG_COPY = {
     someone: 'Someone noticed',
     none: 'There wasn’t a slip',
     unsure: 'I’m not sure',
+  },
+  friend: {
+    q: 'What would you tell a friend who did that?',
+    hint: 'Only if you want to. Tap one, or write your own.',
+    label: 'What I would tell a friend',
+    placeholder: 'I would say…',
   },
   learned: {
     q: 'What did I learn?',
@@ -116,6 +130,22 @@ export const PLANS_COPY = {
     title: 'No plans right now',
     text: 'When you save a brave thing for later, it waits here.',
     action: 'Log a brave thing',
+  },
+  /**
+   * A plan's "No more changes after…" day (v6): the day she stops changing it and just practises it.
+   * Her own choice, never a deadline: nothing happens on the day but the words.
+   */
+  lock: {
+    set: 'Pick a no-more-changes day',
+    change: 'Change the day',
+    before: (day: string) => `No more changes after ${day}. Then I just practise.`,
+    after: 'No more changes now. I just practise it.',
+    title: 'No more changes after…',
+    text: 'Pick a day. After it, you stop changing this and just practise it the way it is.',
+    label: 'The day',
+    save: 'Save the day',
+    remove: 'Take the day off',
+    cancel: 'Not now',
   },
   sheet: {
     title: 'Make it smaller',

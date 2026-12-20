@@ -1,0 +1,86 @@
+/* The scrappy sign (v6): a page to draw on, a ring that empties, and the signs at camp. */
+.sign__intro {
+  margin: 0 0 var(--s-3);
+}
+.sign__frame {
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 2px 0 rgba(74, 51, 40, 0.25);
+  border: 3px solid #4a3328;
+  background: #fffaf0;
+}
+.sign__canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+  touch-action: none;
+}
+.sign__canvas.is-hung {
+  touch-action: auto;
+}
+.sign__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-3);
+}
+.sign__inks {
+  display: flex;
+  gap: 10px;
+}
+.sign__ink {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 3px solid #fffaf0;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px #4a3328;
+}
+.sign__ink.is-on {
+  box-shadow: 0 0 0 4px #4a3328;
+}
+.sign__ring {
+  --left: 1;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: conic-gradient(var(--leaf, #6aa86a) calc(var(--left) * 360deg), rgba(74, 51, 40, 0.12) 0);
+  mask: radial-gradient(circle, transparent 13px, #000 14px);
+  -webkit-mask: radial-gradient(circle, transparent 13px, #000 14px);
+}
+.sign__hung-title {
+  flex: 1 0 100%;
+  margin: 0;
+}
+.sign__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+.sign-board {
+  margin-top: var(--s-4);
+}
+.sign-board__title {
+  margin: 0 0 var(--s-2);
+}
+.sign-board__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+.sign-board__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 3px solid #a87448;
+  background: #fffaf0;
+}
+.sign-board__empty {
+  color: var(--ink-soft);
+}

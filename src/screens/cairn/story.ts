@@ -2,7 +2,8 @@
  * Read a stone back: the sheet that opens when she taps a stone in the cairn (or a day in the
  * Weather Station). A brave thing's stone tells its whole story — the brave thing, "Forecast 7 →
  * Really 2" with the weather, how finished it felt, what she was worried about, what happened, how
- * it went, whether anyone noticed a slip, what she learned and when (each only if she answered it).
+ * it went, whether anyone noticed a slip, what she learned and when (each only if she answered it). v6
+ * adds her guess beforehand ("will anyone notice?") and what she'd tell a friend after a slip.
  * A letter's stone shows the Spotted! note and who wrote it. A waiting stone says when it goes on.
  */
 import { now, releaseCanvas, save } from '../../app/context'
@@ -92,6 +93,7 @@ function braveBody(b: BraveThing, when: WaitingWhen | null, t: Date): Child[] {
       'article',
       { class: 'note story__note' },
       typeof b.finished === 'number' ? qa(c.howFinished, c.finished(b.finished), 'story__qa--finished') : null,
+      b.willNotice ? qa(c.willNoticeQ, c.willNotice[b.willNotice], 'story__qa--will-notice') : null,
       b.worry ? qa(c.worried, b.worry) : null,
       b.whatHappened ? qa(c.happened, b.whatHappened) : null,
       b.outcome
@@ -102,6 +104,7 @@ function braveBody(b: BraveThing, when: WaitingWhen | null, t: Date): Child[] {
           )
         : null,
       b.noticed ? qa(c.noticedQ, c.noticed[b.noticed], 'story__qa--noticed') : null,
+      b.friendWords ? qa(c.friend, b.friendWords, 'story__qa--friend') : null,
       b.learned ? qa(c.learned, b.learned, 'story__qa--learned') : null,
     ),
     done ? h('p', { class: 'story__when' }, c.doneOn(done)) : null,

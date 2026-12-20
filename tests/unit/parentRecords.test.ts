@@ -188,4 +188,11 @@ describe('read the cairn', () => {
     expect(src).toMatch(/b\.worry/)
     expect(src.match(/worried\(b\)/g)?.length).toBe(2)
   })
+
+  it('shows her showing-it answers on done things and plans, and a plan’s own lock day (v6)', () => {
+    const src = readFileSync(join(__dirname, '../../src/screens/parent/readCairn.ts'), 'utf8')
+    expect(src.match(/showing\(b\)/g)?.length).toBe(2)
+    expect(src).toMatch(/b\.lockOn/)
+    expect(src).toMatch(/b\.friendWords/)
+  })
 })

@@ -18,6 +18,10 @@ const C = [48, 52, 55] as const
 export interface Bar {
   melody: readonly Note[]
   chord: readonly number[]
+  /** The goat hums this bar softly instead of singing it (the forgotten word in Campfire Night). */
+  hum?: boolean
+  /** The last notes sag a little and wobble (Campfire Night's ending: a little wobbly, still a song). */
+  wobble?: boolean
 }
 
 const B4 = 71
@@ -56,8 +60,8 @@ export const BEATS_PER_BAR = 4
 export const COUNT_IN = 4
 
 /** Every beat she can tap, counting from the first count-in click (0) to the song's last beat. */
-export function songBeats(): number {
-  return COUNT_IN + SONG.length * BEATS_PER_BAR
+export function songBeats(song: readonly Bar[] = SONG): number {
+  return COUNT_IN + song.length * BEATS_PER_BAR
 }
 
 export function midiHz(midi: number): number {

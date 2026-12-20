@@ -10,6 +10,10 @@
  * - A friendly empty state until there are 3, saying how many she has.
  * - Guessed vs really (courage update): on each pitch she climbed with watchers out, how many she
  *   guessed would laugh if she fell, and how many really did (always none). Plain facts, no score.
+ * - Before it felt finished (v6): things she did while they still felt unfinished (her own "how
+ *   finished" answer, 7 or less), each with how it went. A list of her things, never a total.
+ * - Will anyone notice? In real life (v6): her guess before beside what she saw afterwards, for real
+ *   people watching. Only things she answered both for; every answer reads the same.
  */
 import './cairn/cairn.css'
 import './cairn/weather.css'
@@ -24,7 +28,8 @@ import { WATCHERS_COPY } from '../content/courage'
 import { pitchNumber } from '../model/unlocks'
 import { tallyTotals } from '../model/watchers'
 import type { SaveData } from '../storage/schema'
-import { WEATHER_COPY } from './cairn/copy'
+import { unfinishedShown, noticeGuesses } from '../model/showing'
+import { STORY_COPY, WEATHER_COPY } from './cairn/copy'
 import { openStoneStory } from './cairn/story'
 import { weatherChart, type WeatherChart } from './cairn/weatherChart'
 import { WEATHER_MIN, weatherEntries, type WeatherEntry } from './cairn/weatherData'
@@ -87,6 +92,71 @@ function watchTally(d: SaveData): HTMLElement {
         )
       : h('p', { class: 'wx-watch__empty' }, w.tallyEmpty),
     rows.length ? h('p', { class: 'wx-watch__totals' }, fill(w.tallyTotals, { n: String(totals.guessed) })) : null,
+  )
+}
+
+/** Before it felt finished: her unfinished things that she did anyway, and how each went. */
+function unfinishedList(d: SaveData, t: Date, onPick: (id: string) => void): HTMLElement | null {
+  const items = unfinishedShown(d)
+  if (!items.length) return null
+  return h(
+    'section',
+    { class: 'wx-card wx-watch wx-unfinished' },
+    h('h2', { class: 'wx-list-title' }, c.unfinishedTitle),
+    h('p', { class: 'wx-watch__caption' }, c.unfinishedCaption),
+    h(
+      'ul',
+      { class: 'wx-watch__list' },
+      ...items.map((u) => {
+        const when = dayPhrase(u.doneAt, t)
+        const el = h(
+          'button',
+          { type: 'button', class: 'wx-unfinished__row' },
+          h('span', { class: 'wx-row__what' }, u.text),
+          when ? h('span', { class: 'wx-row__when' }, when.charAt(0).toUpperCase() + when.slice(1)) : null,
+          h(
+            'span',
+            { class: 'wx-unfinished__pair' },
+            h('span', { class: 'wx-watch__pill wx-watch__pill--guess' }, c.unfinishedFelt(u.finished)),
+            h('span', { class: 'wx-row__arrow', 'aria-hidden': 'true' }, '→'),
+            h('span', { class: 'wx-watch__pill wx-watch__pill--really' }, STORY_COPY.outcome[u.outcome]),
+          ),
+        )
+        pressable(el)
+        el.addEventListener('click', () => onPick(u.id))
+        return h('li', null, el)
+      }),
+    ),
+  )
+}
+
+/** Will anyone notice? In real life: her guess before beside what she saw afterwards. */
+function noticeList(d: SaveData): HTMLElement | null {
+  const items = noticeGuesses(d)
+  if (!items.length) return null
+  return h(
+    'section',
+    { class: 'wx-card wx-watch wx-notice' },
+    h('h2', { class: 'wx-list-title' }, c.noticeTitle),
+    h('p', { class: 'wx-watch__caption' }, c.noticeCaption),
+    h(
+      'ul',
+      { class: 'wx-watch__list' },
+      ...items.map((n) =>
+        h(
+          'li',
+          { class: 'wx-notice__row' },
+          h('span', { class: 'wx-row__what' }, n.text),
+          h(
+            'span',
+            { class: 'wx-unfinished__pair' },
+            h('span', { class: 'wx-watch__pill wx-watch__pill--guess', 'aria-label': `${c.noticeGuess}: ${STORY_COPY.willNotice[n.guess]}` }, STORY_COPY.willNotice[n.guess]),
+            h('span', { class: 'wx-row__arrow', 'aria-hidden': 'true' }, '→'),
+            h('span', { class: 'wx-watch__pill wx-watch__pill--really', 'aria-label': `${c.noticeReally}: ${STORY_COPY.noticed[n.really]}` }, STORY_COPY.noticed[n.really]),
+          ),
+        ),
+      ),
+    ),
   )
 }
 
@@ -166,7 +236,11 @@ export const weatherScreen: Screen = (root, ctx) => {
     )
   }
 
+  const unfinished = unfinishedList(d, t, pick)
+  if (unfinished) body.push(unfinished)
   body.push(watchTally(d))
+  const notice = noticeList(d)
+  if (notice) body.push(notice)
 
   root.appendChild(
     screenLayout({
