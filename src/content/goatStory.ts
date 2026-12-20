@@ -92,7 +92,7 @@ export const CHAPTERS: readonly Chapter[] = [
         ],
         own: "I'm keeping that in the backpack with me. Thank you.",
       },
-      { who: 'goat', text: "I'm still scared. But I'm going to sign up. Gulp!", mood: 'wobbly' },
+      { who: 'goat', text: "I'm still scared. But I'm signing up. Okay.", mood: 'wobbly' },
       { who: 'scene', text: '{goat} writes its name on the poster, very small, at the bottom.' },
     ],
     close: 'My name is on the poster. My knees know it.',
@@ -103,7 +103,7 @@ export const CHAPTERS: readonly Chapter[] = [
     blurb: 'Practice time, with an audience of marmots.',
     beats: [
       { who: 'scene', text: 'Practice time by the fire. Three marmots wander over to listen.' },
-      { who: 'goat', text: 'An audience already? Eek. Okay. Here goes.', mood: 'scared' },
+      { who: 'goat', text: 'An audience already? Okay. Here goes.', mood: 'scared' },
       { who: 'goat', text: 'La la laaa, la la la-SQUEAK!', mood: 'giggly' },
       { who: 'goat', text: 'I squeaked. Right in the middle. Everyone heard.', mood: 'wobbly' },
       { who: 'goat', text: 'My face is hot. I want to hide in the backpack.', mood: 'scared' },
@@ -156,7 +156,7 @@ export const CHAPTERS: readonly Chapter[] = [
       {
         ask: 'What could {goat} do with a boom-boom heart?',
         options: [
-          { says: 'Call it excited. It’s singing power!', reply: 'EXCITED! Boom boom means ready. Still a bit scared too.' },
+          { says: 'Call it excited. It’s fuel for the song.', reply: 'Excited, then. Pounding means ready. Still a bit scared too.' },
           { says: 'Breathe with me: in slowly, out slower.', reply: "Okay. Let's breathe. You go first?" },
           { says: 'Remember the squeak? You kept going.', reply: 'I squeaked and kept going. I can do that again.' },
         ],

@@ -101,8 +101,8 @@ export const BADGES: readonly Badge[] = [
   },
   {
     id: 'stormy-5',
-    name: 'Stormy Forecasts ×5',
-    description: 'Five times, the fear forecast was stormier than the real weather.',
+    name: 'Called It High ×5',
+    description: 'Five times, the pressure turned out lower than your forecast.',
     icon: 'stormy',
   },
   // The courage update: trying only (a tap, a breath, a question, a show), never how well.

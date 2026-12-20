@@ -19,12 +19,12 @@ export const BREATH_WORDS = {
 /** 1. The nerves meter: before Big Leaps and Looks Scary moments. Never blocks a leap. */
 export const NERVES_COPY = {
   /** Over the heart while it fills. */
-  title: 'Thump, thump',
-  label: 'Your heart is thumping. You can leap whenever you like.',
-  excited: 'I’m excited!',
+  title: 'Big moment',
+  label: 'Your heart is pounding. You can leap whenever you like.',
+  excited: 'I’m pumped',
   breathe: 'Breathe',
   /** After "I'm excited!": the aiming line glows warm. */
-  excitedDone: 'Jump power!',
+  excitedDone: 'Fired up.',
   /** After a whole breath: the aiming line glows cool. */
   calmDone: 'Steady feet.',
   /** Under either: what changed. */
@@ -93,7 +93,7 @@ export const TRAIL_COPY = {
  * Nobody ever laughs, so "really" is always 0, and the words say so plainly.
  */
 export const WATCHERS_COPY = {
-  title: 'Watchers!',
+  title: 'Watchers',
   intro: 'Climbers and animals are on the ledges nearby. If you fall, how many will laugh?',
   guessLabel: 'How many will laugh?',
   go: 'Let’s climb',
@@ -116,7 +116,7 @@ export const WATCHERS_COPY = {
     munching: 'Munching a seed. Not looking.',
     preening: 'Fluffing its feathers. Not looking.',
     napping: 'Having a nap. Not looking.',
-    cheering: 'Cheering for you!',
+    cheering: 'Cheering for you.',
   },
   /** For screen readers: who each one is. */
   kind: { climber: 'A climber', marmot: 'A marmot', bird: 'A bird', pika: 'A pika' },

@@ -39,7 +39,7 @@ describe('badge content', () => {
       'Flopped — and Still Here',
       'A Smaller Step',
       'Asked for Beta',
-      'Stormy Forecasts ×5',
+      'Called It High ×5',
       'I’m Excited!',
       'Breathing With the Wind',
       'First Question',

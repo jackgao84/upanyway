@@ -219,7 +219,8 @@ describe('the words', () => {
   }
 
   it('keeps the caption exactly as the brief says', () => {
-    expect(WEATHER_COPY.caption).toBe('Fear forecasts usually come in stormier than the real weather.')
+    // Owner's change (Decision 104): pressure, not fear.
+    expect(WEATHER_COPY.caption).toBe('Pressure forecasts usually come in higher than the real thing.')
     expect(WEATHER_COPY.emptyTitle).toBe('Your weather station needs 3 brave things to start forecasting.')
     expect(STORY_COPY.waitingTomorrow).toBe('This stone goes on tomorrow.')
   })

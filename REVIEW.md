@@ -30,15 +30,15 @@ Cards a grown-up adds in parent mode show under “Extra ideas”, just before t
 - Say “I don’t know” out loud in class <sub>`school-dont-know`</sub>
 - Read out loud in front of the class <sub>`school-read-aloud`</sub>
 - Tell the teacher when I’m stuck <sub>`school-stuck`</sub>
-- Ask to go to the toilet during a lesson <sub>`school-toilet`</sub>
+- Share my work with the class before it’s perfect <sub>`school-share-unfinished`</sub>
 - Order my own food at the canteen <sub>`school-canteen`</sub>
 - Jump into the deep end at swimming lessons <sub>`school-deep-end`</sub>
 - Swim a whole length at swimming lessons <sub>`school-length`</sub>
-- Put my whole face under the water at swimming <sub>`school-face-under`</sub>
+- Give a short talk or presentation in class <sub>`school-talk`</sub>
 - Have a go at a PE game I find hard <sub>`school-pe-game`</sub>
 - Say something in front of the whole assembly <sub>`school-assembly`</sub>
 - Try a club I’ve never been to <sub>`school-club`</sub>
-- Go on the school trip, nervous tummy and all <sub>`school-trip`</sub>
+- Go on the school trip or camp, nerves and all <sub>`school-trip`</sub>
 - Run in a race on sports day <sub>`school-sports-day`</sub>
 - Ask a question, even if it might sound silly <sub>`school-silly-question`</sub>
 
@@ -48,7 +48,7 @@ Cards a grown-up adds in parent mode show under “Extra ideas”, just before t
 - Sit with someone new at lunch <sub>`friends-new-lunch`</sub>
 - Say what I actually want, even when it’s different <sub>`friends-what-i-want`</sub>
 - Say sorry first after a falling-out <sub>`friends-sorry-first`</sub>
-- Ask someone new to play at break time <sub>`friends-ask-play`</sub>
+- Ask someone new to hang out at break <sub>`friends-ask-play`</sub>
 - Say “no thanks” when I don’t want to <sub>`friends-no-thanks`</sub>
 - Tell a friend how I really feel <sub>`friends-feelings`</sub>
 - Say hi to the new kid in my class <sub>`friends-new-kid`</sub>
@@ -61,7 +61,7 @@ Cards a grown-up adds in parent mode show under “Extra ideas”, just before t
 - Put on a song or dance show for my family <sub>`family-show`</sub>
 - Tell my family about a mistake I made <sub>`family-mistake`</sub>
 - Tell a grown-up something that’s worrying me <sub>`family-worry`</sub>
-- Sleep with the light off <sub>`family-light-off`</sub>
+- Try out for a team, a part or a solo <sub>`family-try-out`</sub>
 - Sleep over at a relative’s house <sub>`family-sleepover`</sub>
 - Ask a grown-up for help with something hard <sub>`family-help`</sub>
 
@@ -85,7 +85,7 @@ Cards a grown-up adds in parent mode show under “Extra ideas”, just before t
 - Show someone a drawing I made <sub>`me-show-drawing`</sub>
 - Wear something I love, even if it’s different <sub>`me-wear-love`</sub>
 - Keep going on something tricky for five more minutes <sub>`me-five-more`</sub>
-- Walk into a dark room to switch the light on <sub>`me-dark-room`</sub>
+- Ask a teacher or coach for feedback on my work <sub>`me-ask-feedback`</sub>
 - Show someone a song or dance that isn’t finished yet <sub>`me-show-unfinished`</sub>
 - Perform for someone, and keep going if I slip <sub>`me-no-restart`</sub>
 
@@ -140,9 +140,9 @@ Setup, once a grown-up has handed it over.
 
 *When:* After she designs her climber, the goat peeks out of the backpack. She taps Next between the lines.
 
-- Oh! Hello. I’m a baby mountain goat.
-- Funny thing about me: I’m scared of heights.
-- But I want to see the top. Can I come anyway?
+- Oh. Hi. I’m a young mountain goat.
+- Awkward fact about me: I’m scared of heights.
+- I still want to see the top. Mind if I come anyway?
 
 #### Naming the goat (1)
 
@@ -150,13 +150,13 @@ Setup, once a grown-up has handed it over.
 
 *Filled in:* {goat} is the name she gave it.
 
-- {goat}? I love it!
+- {goat}. Yeah, that works.
 
 #### Naming her mountain (1)
 
 *When:* On the screen where she names her mountain.
 
-- Whoa, that’s tall. My knees are wobbling already.
+- That’s tall. My knees have opinions already.
 
 ### 3.2 The lesson (6 lines)
 
@@ -166,27 +166,27 @@ The short lesson at the end of setup: one leap up to a ledge, then fall practice
 
 *When:* The lesson starts with the first line. If she waits 6 seconds without leaping, the goat says one of the others.
 
-- Drag back, then let go. That’s how we leap! *(said first)*
+- Drag back, then let go. That’s a leap. *(said first)*
 - Pull back like a slingshot, then let go!
-- Drag back, let go, and I’ll hold on tight!
+- Drag back, let go, and I’ll hold on tight.
 
 #### The first leap lands (1)
 
 *When:* Her first leap in the lesson lands on the ledge.
 
-- Our first leap! My tummy’s still down there.
+- First leap. Okay, I didn’t hate that.
 
 #### Fall practice (1)
 
 *When:* Two seconds later: fall practice, from a spot where every leap ends on the rope.
 
-- Now we practise falling. Gulp. Leap anywhere you like!
+- Now we practise falling. Leap anywhere you like.
 
 #### The rope’s first catch (1)
 
 *When:* The first time the rope ever catches her (the lesson’s fall practice). It says why the rope is there.
 
-- The rope catches us. That’s why climbers can try hard moves!
+- The rope catches us. That’s why climbers can try hard moves.
 
 ### 3.3 The end of setup (2 lines)
 
@@ -194,13 +194,13 @@ The short lesson at the end of setup: one leap up to a ledge, then fall practice
 
 *When:* The setup screen that says brave means safe but scary, and that if something could really hurt her or someone else, the brave move is to stop and tell a grown-up.
 
-- Like me in your backpack: scared, but safe.
+- Like me in your backpack: nervous, but safe.
 
 #### Off to Pitch 1 (1)
 
 *When:* The last setup screen, just before Pitch 1.
 
-- My knees are knocking. Let’s go up anyway?
+- My knees are knocking. Going up anyway.
 
 ### 3.4 Climbing (169 lines)
 
@@ -210,43 +210,43 @@ On a pitch, in a small bubble beside her. Each group says when its lines come up
 
 *When:* She drags back to aim: her first aim on a climb, then about every fourth new spot she aims from.
 
-- My legs are jelly. Let’s go anyway?
-- Gulp. Okay. I’m scared, and I’m coming.
-- My tummy’s doing flips. Still coming!
-- Hold on tight, ears. Here we go!
-- If I squeak, that’s my scared noise. It’s coming too!
-- Scared and ready at the same time. That’s a thing!
-- You pull back. I’ll do the squeaking.
-- Deep breath. Mine’s very squeaky.
-- Eyes open… mostly. Let’s go!
-- Aim for it! I’ll cheer with my eyes shut.
+- Legs not totally on board. Let’s go anyway?
+- Okay. Nervous, and coming.
+- Stomach’s doing something weird. Still coming.
+- Ears back. Here we go.
+- If I yelp, that’s just my nerves tagging along.
+- Nervous and ready at the same time. Apparently allowed.
+- You aim. I’ll handle the worrying.
+- Deep breath. Mine’s a bit shaky.
+- Eyes open… mostly. Go.
+- Your call. I’ll watch through my hooves.
 - That looks far. Let’s find out anyway?
-- My heart’s going thumpity-thump. That’s okay. Let’s leap.
+- Heart’s pounding. Fine. Let’s leap.
 - I’m gripping the backpack with all four hooves. *(only while the goat is in the backpack)*
 - Even the daisies look high from here. Let’s go anyway. *(only in Meadow Slopes)*
-- It’s dark in here. Stay close, fireflies! *(only in Firefly Hollow)*
-- Some ledges here crumble. We’ll find out which! *(only in Crumble Cliffs)*
-- So windy! My ears are flapping like flags. *(only in Gusty Ridge)*
+- Dark in here. I’m sticking close. *(only in Firefly Hollow)*
+- Some ledges here crumble. We’ll find out which. *(only in Crumble Cliffs)*
+- So windy. My ears are basically flags now. *(only in Gusty Ridge)*
 - I can’t see the bottom. Somehow that helps? *(only in Cloud Steps)*
-- Nearly at the top. My legs are extra jelly now. *(only on the summit pitch)*
-- My own hooves on the rock! Still wobbly. Going anyway. *(only on night climbs, with the goat climbing beside her)*
+- Nearly at the top. My legs have stopped cooperating. *(only on the summit pitch)*
+- My own hooves on the rock. Still shaky. Going anyway. *(only on night climbs, with the goat climbing beside her)*
 
 #### Aiming at a Big Leap (12)
 
 *When:* The first time she aims at each Big Leap on a climb (the camera pulls back and her knees wobble).
 
-- That’s a BIG gap. I’m covering my eyes. Go!
-- Big leap. I’m scared, and we’re going anyway.
-- I can’t look! Tell me when we’re across.
-- My heart’s going boom-boom-boom. Let’s leap anyway?
+- That’s a big gap. I’m not looking. Go.
+- Big leap. Lots of pressure. Going anyway.
+- Tell me when we’re across. I’m not watching.
+- My heart’s doing a drum solo. Leap anyway?
 - Trying this one counts, landed or not. Ready?
-- Hooves over eyes. Okay. Go, go, go!
-- Let’s be scared and leap anyway.
-- Here’s my biggest gulp ever. GULP. Okay, go!
-- The rope’s got us either way. Big breath. Leap!
-- This is the part where I squeak. Ready? SQUEAK!
-- It’s far. Don’t tell me how far. Just leap!
-- A big leap into the fog. Wheee anyway? *(only in Cloud Steps)*
+- Hooves over eyes. Okay. Go.
+- Nerves are coming with us. Leap anyway?
+- Biggest gulp of my life. Okay. Go.
+- The rope’s got us either way. Big breath. Leap.
+- This is where I make a weird noise. Ready?
+- It’s far. Don’t tell me how far. Just go.
+- A big leap into fog. Bold. Let’s do it. *(only in Cloud Steps)*
 
 #### A Big Leap lands (9)
 
@@ -254,29 +254,29 @@ On a pitch, in a small bubble beside her. Each group says when its lines come up
 
 *Filled in:* {n} is how many goes it took at that gap.
 
-- We did the big leap! I peeked halfway. Worth it.
-- We FLEW. Over the whole gap!
-- Huh. The big leap was scary AND we landed it.
-- Across the gap! My eyes were shut the whole time.
+- Big leap, done. I peeked halfway. Worth it.
+- We flew over the whole gap. Casual.
+- Huh. Big pressure, and we landed it anyway.
+- Across the gap. My eyes were shut the whole time.
 - Big leap: done. My heart: still doing the leap.
-- {n} goes at that gap, and now we’re across!
-- That gap looked huge. Now we’re on the other side!
+- {n} goes at that gap, and now we’re across.
+- That gap looked huge. Now it’s behind us.
 - I’m telling every goat I meet about this leap.
-- Through the fog, and we landed! I’m all fluffy. *(only in Cloud Steps)*
+- Through the fog, and we landed. My fur’s all damp. *(only in Cloud Steps)*
 
 #### A Big Leap tried, not landed (9)
 
 *When:* She leapt for a Big Leap and fell. Trying one counts as brave whether or not she lands it.
 
-- We tried the big one! That counts. Rope’s got us. *(only when the rope catches her; only while the goat is in the backpack)*
-- A big leap, tried for real! The rope caught us. *(only when the rope catches her; only while the goat is in the backpack)*
-- You tried the big one! I saw it all from here. *(only on night climbs, with the goat climbing beside her)*
-- We leapt the big gap! Landing is next time’s job.
-- Big leap tried! Now we know how far it is.
-- We actually jumped it! That’s the scary part done.
+- We tried the big one. That counts. Rope’s got us. *(only when the rope catches her; only while the goat is in the backpack)*
+- A big leap, tried for real. The rope caught us. *(only when the rope catches her; only while the goat is in the backpack)*
+- You tried the big one. I saw it all from here. *(only on night climbs, with the goat climbing beside her)*
+- We went for the gap. Landing is next time’s job.
+- Big leap tried. Now we know how far it is.
+- We actually jumped. That was the hard part.
 - Look at that chalk. Now we know the gap.
-- We went for it! My ears are VERY impressed.
-- Leaping was the scary bit, and we did that bit!
+- We went for it. My ears are impressed.
+- Leaping was the big moment, and we did it.
 
 #### Landing (17)
 
@@ -284,43 +284,43 @@ On a pitch, in a small bubble beside her. Each group says when its lines come up
 
 *Filled in:* {n} is how many tries it took at that spot.
 
-- We’re on! Legs still jelly, but we’re on.
-- Landed! I opened one eye just in time.
-- Feet down. My tummy’s still catching up.
+- We’re on. Legs still shaking, but we’re on.
+- Landed. I opened one eye just in time.
+- Feet down. My stomach’s still catching up.
 - Huh. That was closer than it looked.
-- We did that leap scared, and here we are!
-- Up we go! I only squeaked a tiny bit.
-- We made it! My ears are still flapping.
-- Higher than before. Still scared. Still here.
+- We did that one nervous, and here we are.
+- Up we go. I only yelped a little.
+- Made it. My ears are still recovering.
+- Higher than before. Still nervous. Still here.
 - Look how high we are! Actually, don’t. Okay, peek.
-- Try number {n} did it! The chalk showed us how.
-- {n} tries at that one, and now we’re up!
-- That one took {n} goes. My ears flapped the whole time.
-- We got here, and my scared came along too.
-- Got it! I’m hugging the backpack so hard. *(only while the goat is in the backpack)*
-- Got it! The fireflies are cheering. I think. *(only in Firefly Hollow)*
+- Try number {n} did it. The chalk showed us how.
+- {n} tries at that one, and now we’re up.
+- That one took {n} goes. Worth it.
+- We got here, and my nerves came along too.
+- Got it. I may have dented the backpack. *(only while the goat is in the backpack)*
+- Got it. The fireflies seem impressed. I think. *(only in Firefly Hollow)*
 - Solid ground in the clouds! Mostly solid. Solid-ish. *(only in Cloud Steps)*
-- We both made it! Me on my own hooves! *(only on night climbs, with the goat climbing beside her)*
+- We both made it. Me on my own hooves. *(only on night climbs, with the goat climbing beside her)*
 
 #### A little hop (4)
 
 *When:* A leap comes back down on the ledge it started from (it isn’t counted as an attempt): every third hop on a pitch, every hop in the lesson.
 
-- Boing. Back where we started. Hi again, spot!
-- A little hop! My tummy enjoyed that.
-- Up and down, same place. Warm-up done!
-- We hopped on the spot. Legs: warmed up!
+- Back where we started. Hi again, spot.
+- A little hop. Nice warm-up.
+- Up and down, same place. Legs: awake.
+- We hopped on the spot. Legs: warmed up.
 
 #### Reaching a camp (6)
 
 *When:* She reaches a new camp partway up a pitch. The rope ties on there, so a fall only brings her back to it.
 
-- A camp! The rope’s tied on here now.
-- Camp! If we fall now, we only come back here.
-- Ahh, a camp. My knees can stop wobbling for a bit.
-- New camp! Look how far below the last one is.
-- Camp! Every bit below us, we climbed scared.
-- Scared the whole way here. Scared is allowed to come. *(moral)*
+- A camp. The rope’s tied on here now.
+- Camp. If we fall now, we only come back here.
+- A camp. My knees can take a break.
+- New camp. Look how far below the last one is.
+- Camp. Every bit below us, we climbed nervous.
+- Nervous the whole way here. Nerves are allowed to come. *(moral)*
 
 #### Falling (20)
 
@@ -328,25 +328,25 @@ On a pitch, in a small bubble beside her. Each group says when its lines come up
 
 *Filled in:* {pose} is the name of the fall pose she just did, like “The Starfish”.
 
-- WHEEE — rope’s got us. Now we know. *(only when the rope catches her; only while the goat is in the backpack)*
-- Boing! Rope’s got you. I’m cheering from up here! *(only when the rope catches her; only on night climbs, with the goat climbing beside her)*
-- Boing! That’s what the rope is for. *(only when the rope catches her)*
+- Rope’s got us. Now we know. *(only when the rope catches her; only while the goat is in the backpack)*
+- Rope’s got you. Cheering from up here. *(only when the rope catches her; only on night climbs, with the goat climbing beside her)*
+- And that’s what the rope is for. *(only when the rope catches her)*
 - AAAA— oh. The rope. Hi, rope! *(only when the rope catches her)*
-- Whoosh! The rope caught us. My ears are inside out. *(only when the rope catches her; only while the goat is in the backpack)*
-- I squeaked SO loud. The rope didn’t even mind. *(only when the rope catches her)*
+- The rope caught us. My ears are inside out. *(only when the rope catches her; only while the goat is in the backpack)*
+- I yelled so loud. The rope didn’t even mind. *(only when the rope catches her)*
 - {pose}! Very dramatic. Ten out of ten.
 - {pose}! My ears went everywhere.
 - {pose}! I’d clap, but I’m holding on. *(only while the goat is in the backpack)*
-- Flop! Now we know that way goes down. Bouncy!
+- So that way goes down. Noted.
 - Now we know where that one goes.
-- The chalk line shows exactly where we went. Handy!
-- Down we go! Scared, wobbly and totally fine. *(only while the goat is in the backpack)*
-- Ears up, tummy down. We’re okay!
+- The chalk line shows exactly where we went. Handy.
+- Down we go. Shaky, and totally fine. *(only while the goat is in the backpack)*
+- Ears up, stomach down. We’re okay.
 - We fell, and we’re fine. I keep being surprised. *(only while the goat is in the backpack)*
 - One more chalk line for our map of this bit.
-- Plop! A lower spot caught us. Comfy, actually. *(only when she slips onto a lower spot)*
-- Bump! Landed lower. Not lost, just lower. *(only when she slips onto a lower spot)*
-- Crumble, crumble, whoosh! Now we know that one crumbles. *(only when a crumbly ledge gives way)*
+- A lower spot caught us. Comfy, actually. *(only when she slips onto a lower spot)*
+- Landed lower. Not lost, just lower. *(only when she slips onto a lower spot)*
+- So that one crumbles. Good to know. *(only when a crumbly ledge gives way)*
 - The ledge crumbled, and we’re fine. Crumbly ones do that. *(only when a crumbly ledge gives way)*
 
 #### Falling again at the same spot (12)
@@ -355,18 +355,18 @@ On a pitch, in a small bubble beside her. Each group says when its lines come up
 
 *Filled in:* {n} is how many times she has fallen at that spot.
 
-- Fall number {n} here! This spot knows us now.
-- Attempt {n}! The chalk lines are making a map.
+- Fall number {n} here. This spot knows us now.
+- Attempt {n}. The chalk lines are making a map.
 - {n} goes at this one. Each chalk line shows us more.
-- My ears have flapped {n} times here. Strong ears!
+- Go number {n} here. My ears have seen things.
 - The rope’s caught us {n} times here. It never gets tired. *(only when the rope catches her; only while the goat is in the backpack)*
-- The rope’s caught you {n} times here. Still cheering! *(only when the rope catches her; only on night climbs, with the goat climbing beside her)*
-- Again! I’m getting good at falling. So are you.
-- This one’s tricky! My ears are taking notes.
+- The rope’s caught you {n} times here. Still cheering. *(only when the rope catches her; only on night climbs, with the goat climbing beside her)*
+- Again. We’re getting good at falling.
+- This one’s tricky. I’m taking notes.
 - Look at all that chalk. We’re working this out.
-- Still scared, still trying, still bouncing. Again?
-- Every chalk line here is a clue. Lots of clues!
-- Again! This bit and I are getting to know each other.
+- Still nervous, still trying. Again?
+- Every chalk line here is a clue. Lots of clues.
+- Again. This bit and I are getting acquainted.
 
 #### Offering beta (4)
 
@@ -385,21 +385,21 @@ Too short:
 
 - We were a bit short. More power?
 - Didn’t quite reach! Pull back further?
-- Our chalk stops before it. More oomph?
+- Our chalk stops before it. More power, maybe?
 - A longer drag might get us there. Want to try?
 - Just short! Drag back a bit more?
 
 Too far:
 
 - We flew right past it! A bit less pull?
-- Too much zoom! Try a shorter drag?
-- Whoosh, right over it! Gentler this time?
+- Too much power. A shorter drag?
+- Right over it. Gentler this time?
 - We had loads of power. Maybe a bit less?
 
 Too steep (lots of up, not much across):
 
 - Lots of up, not much across. Aim more sideways?
-- We went up like a rocket! Lean the aim over?
+- Straight up like a rocket. Lean the aim over?
 - Too high, not far enough. Aim a little lower?
 - We popped straight up. Tip the aim toward it?
 
@@ -412,16 +412,16 @@ Too flat:
 
 Bumped into a ledge on the way:
 
-- We bonked a ledge on the way. Different angle?
-- Bonk! Something got in the way. Try a new arc?
+- We clipped a ledge on the way. Different angle?
+- Something got in the way. New arc?
 - A ledge bumped us. Can we arc around it?
-- Bump! Shall we find an arc that misses that ledge?
+- Shall we find an arc that misses that ledge?
 
 Pushed by a gust:
 
 - The wind shoved us! Wait for it to calm?
 - Watch the grass. Leap when it’s still?
-- A gust got us. Leap between the whooshes?
+- A gust got us. Leap between the gusts?
 - The wind has a rhythm. Leap in the quiet bit?
 
 The ledge crumbled under her:
@@ -445,7 +445,7 @@ The ledge crumbled under her:
 *When:* A fall reveals a hidden shortcut hold. The first line comes with the first one she finds on a climb; after that, one of the others.
 
 - Spotted a hold on the way down! *(the first one on a climb)*
-- Ooh! A secret hold. Falling found it!
+- A secret hold. Falling found it.
 - See that? A hidden hold! That fall found it.
 - A shortcut hold! We’d never have seen it without falling.
 
@@ -453,10 +453,10 @@ The ledge crumbled under her:
 
 *When:* The first time she lands on each crumbly ledge (from then on it’s drawn cracked).
 
-- This ledge is crumbly! Let’s hop off quick!
-- Eek, crumbly! Let’s not stay long.
+- This ledge is crumbly. Let’s hop off quick.
+- Crumbly. Let’s not stay long.
 - It’s crumbling! Now we know. Leap off fast?
-- Cracks! That means go, go, go!
+- Cracks. Time to go.
 
 #### A gust is coming (4)
 
@@ -464,7 +464,7 @@ The ledge crumbled under her:
 
 - Ears up! Wind’s coming.
 - The grass is bending. A gust is on the way!
-- Whoosh incoming! Maybe wait for the calm bit?
+- Gust incoming. Maybe wait for the calm bit?
 - Feel that? The wind’s taking a big breath.
 
 #### The send: the top of a pitch (7)
@@ -475,8 +475,8 @@ The ledge crumbled under her:
 
 - We sent it on attempt number {n}!
 - {n} attempts to send it. I felt every whoosh.
-- Top of the pitch! Jelly legs went all the way.
-- We sent it! I was scared the whole way. Ha!
+- Top of the pitch. Shaky legs went all the way.
+- We sent it. I was nervous the whole way. Ha.
 - Sent! Look at all that chalk below. That’s our map.
 - The top! My knees wobbled up every single bit.
 - We sent this pitch, scared and wobbly and all.
@@ -486,9 +486,9 @@ The ledge crumbled under her:
 *When:* The day’s climbing time is used up, once she finishes the attempt she’s on. The first line is the first time each day; if she taps Climb again, one of the others.
 
 - The sun’s going down. The mountain will be here tomorrow. *(the first time each day)*
-- The sun’s sleepy. Me too. Fire time?
-- Orange sky! That’s the sun saying goodnight.
-- The mountain isn’t going anywhere. More climbing tomorrow!
+- Sun’s going down. Fire time?
+- Orange sky. The day’s nearly done.
+- The mountain isn’t going anywhere. More climbing tomorrow.
 
 ### 3.5 Looks Scary (30 lines)
 
@@ -500,13 +500,13 @@ One moment in each of the first five zones, on the middle pitch: something looks
 
 Before, as it comes into view:
 
-- That gap looks HUGE. My knees are melting.
-- Is that a gap or a canyon? Gulp.
+- That gap looks enormous. My knees disagree with it.
+- Is that a gap or a canyon?
 
 After, up close:
 
-- That giant gap? Just a big hop! My knees still wobbled, though.
-- Up close, the giant gap was just a big step!
+- That giant gap? Just a big hop. Knees still shook, though.
+- Up close, the giant gap was just a big step.
 
 #### Glowing eyes: Firefly Hollow, Pitch 5 (4)
 
@@ -514,13 +514,13 @@ After, up close:
 
 Before, as it comes into view:
 
-- Glowing eyes in the cave! Lots of them!
-- Something in that cave is looking at us. Eek.
+- Glowing eyes in the cave. A lot of them.
+- Something in that cave is looking at us.
 
 After, up close:
 
-- The eyes were fireflies! Hello, tiny lights!
-- Fireflies! Not eyes at all. They’re blinking hello!
+- The eyes were fireflies. Okay, that’s actually cool.
+- Fireflies, not eyes. I’ll pretend I knew.
 
 #### The rumbling cliff: Crumble Cliffs, Pitch 8 (4)
 
@@ -528,13 +528,13 @@ After, up close:
 
 Before, as it comes into view:
 
-- The whole cliff is rumbling! What IS that?
-- Grrrumble. Did the mountain just growl at us?
+- The whole cliff is rumbling. What is that?
+- Did the mountain just growl at us?
 
 After, up close:
 
-- It was just a sleepy bear, snoring! Shh, tiptoe.
-- The rumble was a bear, snoring! A sleepy, cozy bear.
+- It was a bear, snoring. Let’s tiptoe.
+- The rumble was a bear, snoring. Loudly.
 
 #### The rickety rope bridge: Gusty Ridge, Pitch 11 (4)
 
@@ -542,13 +542,13 @@ After, up close:
 
 Before, as it comes into view:
 
-- A wobbly rope bridge. Wobblier than my knees!
+- A rope bridge. Wobblier than my knees.
 - That bridge creaks. My hooves are not happy.
 
 After, up close:
 
-- The bridge held! Wobbly, and totally fine.
-- It creaked and swayed, and it held us up!
+- The bridge held. Wobbly, and totally fine.
+- It creaked and swayed, and it held us up.
 
 #### The giant shadow: Cloud Steps, Pitch 14 (4)
 
@@ -556,13 +556,13 @@ After, up close:
 
 Before, as it comes into view:
 
-- A GIANT shadow in the fog! How big is it?
-- Something enormous is up there. I can see its ears!
+- A giant shadow in the fog. How big is that?
+- Something enormous is up there. I can see its ears.
 
 After, up close:
 
-- The giant was a fluffy marmot! Fluffier than me!
-- The giant shadow? A marmot, sunbathing! So fluffy.
+- The giant was a marmot. Very dramatic lighting.
+- The giant shadow? A marmot, sunbathing. Embarrassing for me.
 
 #### Any of the five, on later climbs (10)
 
@@ -570,19 +570,19 @@ After, up close:
 
 Before, as it comes into view:
 
-- What IS that? It looks super scary.
-- My ears are hiding. That thing looks scary.
-- That looks SO scary. Let’s go and see anyway?
-- Gulp. How scary does that look to you?
-- I’m scared of that. Let’s get close and find out.
+- What is that? That does not look friendly.
+- I do not like the look of that.
+- That looks bad. Let’s go and see anyway?
+- How bad does that look to you?
+- Not a fan of that. Let’s get close and find out.
 
 After, up close:
 
-- Huh. Looked way scarier from down there.
+- Huh. Looked way worse from down there.
 - Up close it’s… kind of nice?
-- My scary guess was way bigger than the real thing.
-- Scary from far away. Cozy up close. Huh!
-- We went anyway. It’s nothing like I imagined!
+- My guess was way bigger than the real thing.
+- Bad from far away. Fine up close. Huh.
+- We went anyway. It’s nothing like I imagined.
 
 ### 3.6 Camp (65 lines)
 
@@ -598,29 +598,29 @@ At camp and the screens around it: logging a brave thing, the cairn and Plans.
 
 *When:* One line each visit to camp, and another each time she taps the picture. At most one moral per visit.
 
-- The fire’s warm. My legs have nearly stopped wobbling.
+- The fire’s warm. My legs have nearly stopped shaking.
 - I like camp. The ground stays exactly where it is.
 - The mountain looks very tall today. Let’s go anyway?
-- My hooves are ready. My tummy is still deciding.
-- Your backpack is the comfiest spot on the whole mountain. *(only while the goat is in the backpack)*
+- My hooves are ready. My stomach is still deciding.
+- Your backpack is honestly the best seat on the mountain. *(only while the goat is in the backpack)*
 - I peeked up the trail. Still high. Still coming.
 - Sitting by the fire is my best skill.
-- Somewhere up there is Sky Lake. I wonder if it’s splashy. *(only while the goat is in the backpack)*
+- Somewhere up there is Sky Lake. I hope it’s warm. *(only while the goat is in the backpack)*
 - The fire crackled. I jumped. I’m still sitting here, though.
 - Want to hear my fierce noise? Meh-eh-eh. Terrifying.
-- Somebody’s tummy rumbled. Not mine. Okay, mine.
-- Mountain goats are meant to love heights. I’m a special one.
+- Somebody’s stomach rumbled. Not mine. Okay, mine.
+- Mountain goats are meant to love heights. I’m a rare edition.
 - I counted the stars last night. I got to eleven.
 - I dreamed we could see the whole world from Sky Lake. *(only while the goat is in the backpack)*
-- I still have Sky Lake in my ears. Best flop ever. *(only after Sky Lake, with the goat out beside her)*
+- I still have Sky Lake in my ears. Worth it. *(only after Sky Lake, with the goat out beside her)*
 - Out of the backpack, by the fire. Still a bit wobbly. *(only after Sky Lake, with the goat out beside her)*
 - We saw everything from the top. My knees still remember. *(only after Sky Lake, with the goat out beside her)*
-- Climb by moonlight sometime? I’ll bring my wobbly legs. *(only after Sky Lake, with the goat out beside her)*
-- Being scared just means it matters to us. *(moral)*
-- You don’t have to stop being scared to go. *(moral)*
-- I’m scared lots. I come anyway. That’s my whole trick. *(moral)*
+- Climb by moonlight sometime? I’ll bring my shaky legs. *(only after Sky Lake, with the goat out beside her)*
+- Feeling pressure usually means it matters to us. *(moral)*
+- You don’t have to feel ready to go. *(moral)*
+- I get nervous a lot. I come anyway. That’s my whole trick. *(moral)*
 - Every flop teaches us something. Even the silly ones. *(moral)*
-- Scared legs can still climb. Mine do it every day. *(moral)*
+- Shaky legs can still climb. Mine do it daily. *(moral)*
 
 #### Saving a plan (5)
 
@@ -638,10 +638,10 @@ At camp and the screens around it: logging a brave thing, the cairn and Plans.
 
 - It didn’t go how you hoped. You still did it.
 - Flopped, and still here. That’s the bravest kind.
-- You tried something really scary. A flop doesn’t undo that.
+- You tried something with real pressure. A flop doesn’t undo that.
 - Thank you for telling me. Flops are hard to say.
-- Here’s a hoof hug. You went anyway.
-- The scary part was going. You did that part.
+- Hoof bump. You went anyway.
+- The hard part was going. You did that part.
 - I’ve had real flops too. I’m still here, like you.
 
 #### A stone lands on the cairn (11)
@@ -674,7 +674,7 @@ At camp and the screens around it: logging a brave thing, the cairn and Plans.
 *When:* She opens the cairn and no new stone is arriving.
 
 - These stones are all real things you did.
-- I like sitting by our cairn. It feels like a hug.
+- I like sitting by our cairn. Good spot.
 - Tap a stone and I’ll listen to its story again.
 - Wobbly ones, flopped ones, nailed ones: all here together.
 - I gave our cairn a sniff. It smells like real life.
@@ -690,18 +690,18 @@ At camp and the screens around it: logging a brave thing, the cairn and Plans.
 
 *When:* She taps “Not today” on a plan. It costs nothing. The first line is always said; a few seconds later, one of the others.
 
-- Fear won this round. That’s allowed. *(always said first)*
+- Not today. That’s allowed. *(always said first)*
 - Not today is a real answer. The plan will keep.
-- My tummy said no too. Some days are like that.
-- Okay! It’ll still be here whenever you want it.
+- My stomach said no too. Some days are like that.
+- Okay. It’ll still be here whenever you want it.
 - No rush. Mountains are very good at waiting.
 
 #### Make it smaller (4)
 
 *When:* She taps “Make it smaller” on a plan and picks a smaller step (half of it, with someone first, practise at home first, or her own).
 
-- A smaller step still goes up. I love small steps.
-- Tiny steps! I climb everything in tiny steps.
+- A smaller step still goes up.
+- Small steps. I climb everything in small steps.
 - Half of it still makes my knees wobble. I’m in!
 - A smaller step! My knees like this plan already.
 
@@ -713,16 +713,16 @@ The top of the mountain.
 
 *When:* Her first send of the summit pitch, in this order.
 
-- Sky Lake! We made it. I can see EVERYTHING. *(arriving at Sky Lake)*
-- My turn. My legs are jelly. I’m going anyway! *(before the goat’s own wobbly leap)*
-- SPLASH! I flopped right in! Best flop ever! *(the splash)*
-- We were scared the whole way up. And we came anyway. *(on the closing card)*
+- Sky Lake. We made it. I can see everything. *(arriving at Sky Lake)*
+- My turn. Legs shaking. I’m going anyway. *(before the goat’s own wobbly leap)*
+- SPLASH. Straight in. Best flop I have ever done. *(the splash)*
+- Nervous the whole way up. Came anyway. Both of us. *(on the closing card)*
 
 #### The night ending (1)
 
 *When:* Sending the summit pitch on a night climb (after Sky Lake): a short ending where they both splash in.
 
-- Both of us this time! One, two, three… SPLASH!
+- Both of us this time. Three, two, one… SPLASH!
 
 #### Remembering Sky Lake (4)
 
@@ -730,10 +730,10 @@ The top of the mountain.
 
 *Filled in:* {mountain} is the name she gave her mountain.
 
-- We climbed all of {mountain}! I’m still a bit dizzy!
+- We climbed all of {mountain}. I’m still a bit dizzy.
 - We went all the way up, and every flop came too.
-- I was scared at every single step. Best climb ever.
-- Sky Lake was so splashy. My ears are still wet!
+- Nervous at every single step. Best climb ever.
+- Sky Lake was freezing. My ears are still wet.
 
 ## 4. The courage update, by feature
 
@@ -749,11 +749,11 @@ A small heart in the corner of the climb fills up at a Big Leap’s take-off and
 
 The meter:
 
-- Thump, thump *(title)*
-- Your heart is thumping. You can leap whenever you like. *(label)*
-- I’m excited! *(excited)*
+- Big moment *(title)*
+- Your heart is pounding. You can leap whenever you like. *(label)*
+- I’m pumped *(excited)*
 - Breathe *(breathe)*
-- Jump power! *(excitedDone)*
+- Fired up. *(excitedDone)*
 - Steady feet. *(calmDone)*
 - Your aiming line shows more of the leap. *(helpNote)*
 - Done *(done)*
@@ -771,25 +771,25 @@ The breathing circle:
 
 The heart fills:
 
-- Hear that? My heart’s going thump-thump. Yours too?
-- Big moment. My tummy’s doing a drumroll.
-- Thump, thump, thump. Is that me or you?
-- My heart’s racing like a bunny. Big moment ahead!
-- Ooh, thumpy heart. Excited or scared? Maybe both!
+- Hear that? My heart’s pounding. Yours too?
+- Big moment. My stomach’s doing a drumroll.
+- Is that pounding me or you?
+- My heart’s racing. Big moment ahead.
+- Racing heart. Pumped or nervous? Maybe both.
 
 “I’m excited!”:
 
-- Excited! My thumping heart is jump power now!
-- Ooh, excited! My ears are fizzing.
-- Same thump, new name: EXCITED. Wheee!
-- Excited and scared, both at once. Let’s go!
+- Pumped. That racing heart is fuel now.
+- Pumped. My ears are buzzing.
+- Same heartbeat, new name: pumped.
+- Pumped and nervous, both at once. Let’s go.
 
 A whole breath:
 
 - In… and out. My knees feel steadier.
 - Slow breath done. Still scared, but steadier.
 - Ahh. My heart slowed down a little.
-- That breath was nice. My legs are less jelly.
+- That breath helped. My legs are less shaky.
 
 #### Badge
 
@@ -822,17 +822,17 @@ The card:
 
 Arriving:
 
-- Whoa, windy ledge! My fleece is flapping!
+- Windy ledge. My fleece is flapping.
 - This wind wants to ruffle us. Breathe with me?
 - Hold on to your helmet! It’s gusty up here.
 - Wind in my ears! Slow breaths might help.
-- Woo, breezy! My ears are doing the flappy thing.
+- Breezy. My ears are doing the flag thing again.
 
 A whole breath: the wind settles:
 
 - In… and out. The wind settled down with us.
 - Hear that? Quieter now. Ahh.
-- Ahh. The gusts got sleepy.
+- Ahh. The gusts gave up.
 - Calm air, calm knees. Ready when you are.
 
 #### Badge
@@ -1005,10 +1005,10 @@ The mist ahead:
 
 After asking:
 
-- They were glad we asked! My knees can stop knocking.
-- Asking was scary. Now we know the way!
-- We asked a grown-up! My ears are still pink.
-- They said thanks for asking! I’m still a bit wobbly.
+- They were glad we asked. My knees can stop knocking.
+- Asking took nerve. Now we know the way.
+- We asked. My ears are still a bit pink.
+- They said thanks for asking. I’m still a bit shaky.
 
 #### Badge
 
@@ -1030,7 +1030,7 @@ On some pitches (from the next pitch to open when the update first loaded, then 
 
 The cards and the tally:
 
-- Watchers! *(title)*
+- Watchers *(title)*
 - Climbers and animals are on the ledges nearby. If you fall, how many will laugh? *(intro)*
 - How many will laugh? *(guessLabel)*
 - Let’s climb *(go)*
@@ -1049,7 +1049,7 @@ The cards and the tally:
 - Munching a seed. Not looking. *(doing.munching)*
 - Fluffing its feathers. Not looking. *(doing.preening)*
 - Having a nap. Not looking. *(doing.napping)*
-- Cheering for you! *(doing.cheering)*
+- Cheering for you. *(doing.cheering)*
 - A climber *(kind.climber)*
 - A marmot *(kind.marmot)*
 - A bird *(kind.bird)*
@@ -1070,41 +1070,41 @@ Meadow Slopes:
 
 - Busy with their own climb *(a climber, left wall)*
 - Munching a seed. Not looking. *(a marmot, right wall)*
-- Cheering for you! *(a bird, left wall)*
+- Cheering for you. *(a bird, left wall)*
 - Reading a trail map. Not looking. *(a climber, right wall)*
 
 Firefly Hollow:
 
 - Busy with their own climb *(a climber, right wall)*
 - Having a nap. Not looking. *(a pika, left wall)*
-- Cheering for you! *(a climber, left wall)*
+- Cheering for you. *(a climber, left wall)*
 - Munching a seed. Not looking. *(a marmot, right wall)*
 
 Crumble Cliffs:
 
 - Busy with their own climb *(a climber, left wall)*
 - Munching a seed. Not looking. *(a pika, right wall)*
-- Cheering for you! *(a marmot, right wall)*
+- Cheering for you. *(a marmot, right wall)*
 - Fluffing its feathers. Not looking. *(a bird, left wall)*
 
 Gusty Ridge:
 
 - Busy with their own climb *(a climber, right wall)*
 - Fluffing its feathers. Not looking. *(a bird, left wall)*
-- Cheering for you! *(a climber, left wall)*
+- Cheering for you. *(a climber, left wall)*
 - Having a nap. Not looking. *(a marmot, right wall)*
 
 Cloud Steps:
 
 - Munching a seed. Not looking. *(a marmot, left wall)*
 - Busy with their own climb *(a climber, right wall)*
-- Cheering for you! *(a bird, right wall)*
+- Cheering for you. *(a bird, right wall)*
 - Having a nap. Not looking. *(a pika, left wall)*
 
 The Summit:
 
 - Busy with their own climb *(a climber, left wall)*
-- Cheering for you! *(a climber, right wall)*
+- Cheering for you. *(a climber, right wall)*
 - Munching a seed. Not looking. *(a marmot, left wall)*
 - Fluffing its feathers. Not looking. *(a bird, right wall)*
 - Having a nap. Not looking. *(a pika, left wall)*
@@ -1115,10 +1115,10 @@ The Summit:
 
 Before:
 
-- Eek. Climbers and animals over there. An audience!
+- Climbers and animals over there. An audience. Great.
 - They’re all on their ledges. Will they watch us?
 - So many eyes nearby. My ears are hot.
-- Watchers! My knees noticed them first.
+- Watchers. My knees noticed them first.
 
 After:
 
@@ -1130,7 +1130,7 @@ After:
 A fall with watchers out:
 
 - Oof! I peeked at the watchers. Nobody’s laughing.
-- Wheee! Over there, they’re still busy with their own stuff.
+- Over there, they’re still busy with their own stuff.
 - Rope caught us. I checked: no laughing anywhere. *(only when the rope catches her)*
 - A whipper with an audience! Still no laughing. Phew.
 
@@ -1158,7 +1158,7 @@ A story in four chapters at camp, then three more (camp’s “{goat}’s big so
 - You can feel wobbly and still sing. *(she can say (3))*
 - Wobbly AND singing. My two best things. Okay! *(the goat answers (3))*
 - I’m keeping that in the backpack with me. Thank you. *(the goat answers her own words (kept and quoted back later))*
-- I’m still scared. But I’m going to sign up. Gulp! *(the goat)*
+- I’m still scared. But I’m signing up. Okay. *(the goat)*
 - {goat} writes its name on the poster, very small, at the bottom. *(the scene)*
 - My name is on the poster. My knees know it. *(the goat, closing the chapter)*
 
@@ -1169,7 +1169,7 @@ A story in four chapters at camp, then three more (camp’s “{goat}’s big so
 *Filled in:* {goat} is the name she gave the goat.
 
 - Practice time by the fire. Three marmots wander over to listen. *(the scene)*
-- An audience already? Eek. Okay. Here goes. *(the goat)*
+- An audience already? Okay. Here goes. *(the goat)*
 - La la laaa, la la la-SQUEAK! *(the goat)*
 - I squeaked. Right in the middle. Everyone heard. *(the goat)*
 - My face is hot. I want to hide in the backpack. *(the goat)*
@@ -1218,8 +1218,8 @@ A story in four chapters at camp, then three more (camp’s “{goat}’s big so
 - Festival tomorrow. My heart is going boom boom boom. *(the goat)*
 - Is that scared? Or excited? They feel the same! *(the goat)*
 - What could {goat} do with a boom-boom heart? *(her turn: the question)*
-- Call it excited. It’s singing power! *(she can say (1))*
-- EXCITED! Boom boom means ready. Still a bit scared too. *(the goat answers (1))*
+- Call it excited. It’s fuel for the song. *(she can say (1))*
+- Excited, then. Pounding means ready. Still a bit scared too. *(the goat answers (1))*
 - Breathe with me: in slowly, out slower. *(she can say (2))*
 - Okay. Let’s breathe. You go first? *(the goat answers (2))*
 - Remember the squeak? You kept going. *(she can say (3))*

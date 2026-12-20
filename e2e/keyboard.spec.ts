@@ -11,6 +11,7 @@
  * happened and what she learned, a Spotted! letter, and the recovery code behind "Forgot PIN?".
  */
 import type { Locator, Page } from '@playwright/test'
+import { LOG_COPY } from '../src/screens/log/copy'
 import { PARENT_COPY } from '../src/screens/parent/copy'
 import { defaultSave, type SaveData } from '../src/storage/schema'
 import {
@@ -163,16 +164,16 @@ const STAGES: Stage[] = [
       await checkField(page, what, kb, `${where}: the brave thing`)
       await typeInto(what, 'Ask the lifeguard a question')
       await tap(buttonNamed(page, 'Next'))
-      await expect(q).toHaveText('How scary does it look?')
+      await expect(q).toHaveText(LOG_COPY.forecast.q)
       await tapWeather(page.locator('.log-fear'), 6)
       await expect(q).toHaveText('How finished does it feel?')
       await tap(buttonNamed(page, 'Skip'))
-      await expect(q).toHaveText('What are you worried might happen?')
+      await expect(q).toHaveText(LOG_COPY.worry.q)
       await checkField(page, fields(page).first(), kb, `${where}: the worry`)
       await tap(buttonNamed(page, 'Skip'))
       await expect(q).toHaveText('Have you done it yet?')
       await tap(page.getByRole('button', { name: /^I already did it!/ }))
-      await expect(q).toHaveText('How scary was it really?')
+      await expect(q).toHaveText(LOG_COPY.really.q)
       await tapWeather(page.locator('.log-fear'), 2)
       await expect(q).toHaveText('What actually happened?')
       await checkField(page, fields(page).first(), kb, `${where}: what happened`)
@@ -185,7 +186,7 @@ const STAGES: Stage[] = [
       await expect(q).toHaveText('What would you tell a friend who did that?')
       await checkField(page, fields(page).first(), kb, `${where}: what she'd tell a friend`)
       await tap(buttonNamed(page, 'Skip'))
-      await expect(q).toHaveText('What did I learn?')
+      await expect(q).toHaveText(LOG_COPY.learned.q)
       await checkField(page, fields(page).first(), kb, `${where}: what she learned`)
     },
   },

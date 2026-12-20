@@ -33,12 +33,12 @@ export const HALL_COPY = {
   },
   mine: {
     intro: 'Brave things that didn’t go to plan.',
-    learned: 'What I learned:',
+    learned: 'Looking back:',
     happened: 'What happened:',
     tried: (date: string) => `Tried on ${date}`,
     justHung: 'Just hung',
     emptyTitle: 'The wall is ready',
-    emptyText: 'When a brave thing flops, it hangs here with what you learned.',
+    emptyText: 'When a brave thing flops, it hangs here with what you’d change next time.',
   },
   wing: {
     intro: (names: string) => `Flops from ${names}, and what they learned.`,
@@ -92,7 +92,7 @@ export const BADGE_HOW: Record<BadgeId, string> = {
   'still-here': 'If a brave thing flops, log it anyway. It still counts.',
   'smaller-step': 'When a plan feels too big, tap Not today, then Make it smaller.',
   beta: 'Ask {goat} for {beta} after a few falls in one spot.',
-  'stormy-5': 'After a brave thing, say how scary it really was.',
+  'stormy-5': 'After a brave thing, say how much pressure there really was.',
   excited: 'Before a Big Leap, when your heart thumps, tap “I’m excited!”.',
   'calm-breath': 'On a windy ledge, tap Breathe and breathe with the circle.',
   'first-question': 'When you can’t see the way, ask at the ranger station or the camp desk.',

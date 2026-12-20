@@ -401,7 +401,8 @@ describe('goat lines: the voice rules', () => {
 
 describe('goat lines: the scripted story beats', () => {
   it('says the brief\'s words exactly', () => {
-    expect(SCRIPTED.notToday).toBe("Fear won this round. That's allowed.")
+    // Owner's change (Decision 104): the brief's "Fear won this round." read too young for her.
+    expect(SCRIPTED.notToday).toBe("Not today. That's allowed.")
     expect(SCRIPTED.stoneWaiting).toBe("The cairn's full for today. This stone goes on tomorrow.")
     expect(SCRIPTED.sunset).toBe("The sun's going down. The mountain will be here tomorrow.")
     expect(SCRIPTED.hiddenHold).toBe('Spotted a hold on the way down!')
@@ -409,11 +410,11 @@ describe('goat lines: the scripted story beats', () => {
     expect(GOAT_LINES.stoneWaiting.map((l) => l.text)).toContain(SCRIPTED.stoneWaiting)
   })
 
-  it('meets her as a baby mountain goat, scared of heights, coming anyway', () => {
+  it('meets her as a young mountain goat, scared of heights, coming anyway', () => {
     expect(SCRIPTED.meet.length).toBeGreaterThanOrEqual(2)
     expect(SCRIPTED.meet.length).toBeLessThanOrEqual(3)
     const meet = plain(SCRIPTED.meet.join(' '))
-    expect(meet).toContain('baby mountain goat')
+    expect(meet).toContain('young mountain goat')
     expect(meet).toContain('scared of heights')
     expect(meet).toContain('anyway')
     expect(GOAT_LINES.meet.map((l) => l.text)).toEqual([...SCRIPTED.meet])
@@ -626,7 +627,7 @@ describe('GoatVoice', () => {
         expect(MOODS, m).toContain(s.mood)
       }
     }
-    expect(scriptedLine('notToday').text).toBe('Fear won this round. That’s allowed.')
+    expect(scriptedLine('notToday').text).toBe('Not today. That’s allowed.')
   })
 
   it('is the same every time for the same seed', () => {
@@ -644,7 +645,7 @@ describe('GoatVoice', () => {
   })
 
   it('reads scripted lines with their moods and slots', () => {
-    expect(scriptedLine('named', { vars: { goat: 'Pebble' } })).toEqual({ text: 'Pebble? I love it!', mood: 'giggly', moral: false })
+    expect(scriptedLine('named', { vars: { goat: 'Pebble' } })).toEqual({ text: 'Pebble. Yeah, that works.', mood: 'giggly', moral: false })
     expect(scriptedLine('meet', { index: 1 }).mood).toBe(SCRIPTED_MOOD.meet[1])
     expect(scriptedLine('meet', { index: 1 }).text).toBe(typeset(SCRIPTED.meet[1]))
     expect(scriptedLine('meet', { index: 99 }).text).toBe(typeset(SCRIPTED.meet[SCRIPTED.meet.length - 1]))

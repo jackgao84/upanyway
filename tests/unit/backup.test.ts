@@ -53,13 +53,13 @@ describe('import', () => {
 
   it('carries hidden idea cards through an export and back', () => {
     const original = richSave()
-    original.hiddenIdeas = ['oops-odd-socks', 'family-light-off', 'school-assembly']
+    original.hiddenIdeas = ['oops-odd-socks', 'family-try-out', 'school-assembly']
     const text = exportJson(original, DAY1)
-    expect(JSON.parse(text).data.hiddenIdeas).toEqual(['oops-odd-socks', 'family-light-off', 'school-assembly'])
+    expect(JSON.parse(text).data.hiddenIdeas).toEqual(['oops-odd-socks', 'family-try-out', 'school-assembly'])
     const r = parseImport(text, DAY1)
     expect(r.ok).toBe(true)
     if (!r.ok) return
-    expect(r.data.hiddenIdeas).toEqual(['oops-odd-socks', 'family-light-off', 'school-assembly'])
+    expect(r.data.hiddenIdeas).toEqual(['oops-odd-socks', 'family-try-out', 'school-assembly'])
     expect(r.data).toStrictEqual(original)
   })
 

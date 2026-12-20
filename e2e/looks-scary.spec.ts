@@ -22,6 +22,7 @@ import {
   test,
   waitClimbPause,
 } from './helpers'
+import { CLIMB_COPY } from '../src/screens/climb/copy'
 
 test.describe.configure({ timeout: 150_000 })
 
@@ -51,7 +52,7 @@ test('Pitch 2: the Fear Forecast, the gentle reveal up close, then "Forecast 7. 
   expect((await climbState(page))?.elementId).toBe('c1')
   expect((await climbState(page))?.frozen, 'the clock is frozen while the card is up').toBe(true)
   const card = page.locator('.climb-prompt--fear')
-  await expect(card).toContainText('How scary does it look?')
+  await expect(card).toContainText(CLIMB_COPY.forecast.title)
   const before = tapCount(page)
   await tap(card.getByRole('radio', { name: new RegExp(`^${FORECAST},`) }))
   await expect.poll(() => pendingPrompt(page), { message: 'one tap answers the forecast' }).toBeNull()
@@ -74,7 +75,7 @@ test('Pitch 2: the Fear Forecast, the gentle reveal up close, then "Forecast 7. 
   // moment more to finish. On an iPad it has finished by now.
   await expect.poll(() => scaryPhase(page), { message: 'the reveal has finished playing', timeout: 10_000 }).toBe('revealed')
 
-  await expect(card).toContainText('How scary was it really?')
+  await expect(card).toContainText(CLIMB_COPY.really.title)
   await tap(card.getByRole('radio', { name: new RegExp(`^${REALLY},`) }))
   const compare = page.locator('.climb-prompt--compare')
   await expect(compare).toBeVisible()

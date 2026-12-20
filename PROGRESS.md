@@ -6,6 +6,10 @@
 
 ## Status
 
+- **Older voice (owner follow-up, Decision 104): built on branch `older`, stacked on `improve-list`; not
+  merged.** Pressure, hardest part and next-time questions in place of "how scary"; a drier, older goat; six
+  idea cards for an older kid. Checks (2026-12-20): typecheck clean; check:stubs clean; validate 28/28;
+  vitest 728/728; review regenerated; build clean. Playwright runs on the pull request.
 - **The improvement list (owner follow-up, Decision 103): built and checked on branch `improve-list`;
   not merged.** Schema v6. Campfire Night (a playable show for part two's new song); "Will anyone notice?"
   before and "What would you tell a friend?" after a slip, read back on the stone; the Weather Station's
@@ -1654,6 +1658,29 @@ Test mode never writes stats, poses, badges, stones or attempts.
     grown-up opens them in Settings ("Saved for later"); the trail call also waits for two signs. Test mode
     opens both. *Schema v6:* optional willNotice / lockOn / friendWords on a brave thing, and signs,
     trailCall and extras; v5 → v6 adds the empty parts (migrationV6.test.ts).
+
+104. **Older voice for an older kid (owner follow-up).** The owner reported that she finds the game babyish and
+    answers "not scary" to everything, even a real showcase. Asking "how scary?" again and again invites a
+    proud 0, so the game stops asking about fear and uses words an older kid will answer honestly. No schema
+    change: the same fields hold the new answers. (a) *Log*: "How scary does it look?" / "How scary was it
+    really?" became "How much pressure is on this one?" / "How much pressure was there, really?" (0 none, 10
+    huge; the weather tiles stay, as a barometer). "What are you worried might happen?" became "Which part
+    will be hardest?" (still `worry`), and "What did I learn?" became "What would you change next time?"
+    (still `learned`), with new chips led by "Nothing. I'd do it the same way". Read back as "The hardest
+    part, I thought:" and "Looking back:" so older answers still read right. (b) *Climb*: the Looks Scary
+    cards ask "How bad does it look?" / "How bad was it, really?" (about the thing, not her). (c) *Weather
+    Station*: "Pressure forecasts usually come in higher than the real thing." The stormy-5 badge (same id)
+    is now "Called It High ×5". (d) *The goat*: a young mountain goat, not a baby; drier and funnier, says
+    "nervous", "pressure" and "big moment" more than "scared", and no baby talk (tummy, jelly legs,
+    squeaking, wheee, thumpity-thump). It still names its own nerves and goes anyway; that is the game.
+    "Not today" now says "Not today. That's allowed." (the brief's "Fear won this round" read too young).
+    (e) *Narrator*: the nerves meter is "Big moment" / "I'm pumped" / "Fired up."; fewer exclamation marks.
+    (f) *Idea cards*: six young ones replaced with older ones (share work before it's perfect, a short talk,
+    try out for a team/part/solo, ask for feedback; the trip and break-time cards reworded). Grown-ups who
+    hid a removed card lose nothing: unknown hidden ids are dropped. (g) Grown-ups' words (How to cheer,
+    the cairn read-out) explain the pressure wording. *Not changed:* the art (the goat is still drawn small
+    and fluffy, peeking from the backpack), the fall poses and the Hall of Flops, the goat's story chapters
+    (its own stage fright, three baby words removed), and the Watchers' "how many will laugh?".
 
 ## Known issues
 

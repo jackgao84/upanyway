@@ -68,10 +68,10 @@ export const STORY_COPY = {
   } satisfies Record<BraveWillNotice, string>,
   /** Her words for a friend who slipped. */
   friend: 'What I’d tell a friend',
-  worried: 'I was worried that…',
+  worried: 'The hardest part, I thought:',
   happened: 'What happened',
   howItWent: 'How it went',
-  learned: 'What I learned',
+  learned: 'Looking back',
   noticedQ: 'Did anyone notice a slip?',
   noticed: {
     nobody: 'Nobody noticed',
@@ -99,7 +99,7 @@ export const STORY_COPY = {
 export const WEATHER_COPY = {
   title: 'Weather Station',
   /** Exactly the brief's words. */
-  caption: 'Fear forecasts usually come in stormier than the real weather.',
+  caption: 'Pressure forecasts usually come in higher than the real thing.',
   emptyTitle: 'Your weather station needs 3 brave things to start forecasting.',
   emptyHave: (n: number) =>
     n === 0
@@ -108,8 +108,8 @@ export const WEATHER_COPY = {
         ? 'You have 1 so far. Two more and it starts.'
         : 'You have 2 so far. One more and it starts.',
   logOne: 'Log a brave thing',
-  chartLabel: (n: number) => `Fear Forecast and how it really was, for your ${n} brave things, oldest first.`,
-  legendForecast: 'Fear Forecast',
+  chartLabel: (n: number) => `Pressure forecast and how it really was, for your ${n} brave things, oldest first.`,
+  legendForecast: 'Pressure forecast',
   legendReally: 'How it really was',
   stormy: 'Stormy',
   sunny: 'Sunny',
