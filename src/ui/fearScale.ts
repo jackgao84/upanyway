@@ -25,7 +25,7 @@ export function fearScale(opts: FearScaleOpts): FearScale {
   let value: number | null = opts.value ?? null
   let lastPick = -Infinity
   const tiles: HTMLButtonElement[] = []
-  const group = h('div', { class: 'fear__tiles', role: 'radiogroup', 'aria-label': opts.label ?? 'How scary? 0 to 10' })
+  const group = h('div', { class: 'fear__tiles', role: 'radiogroup', 'aria-label': opts.label ?? 'How much pressure? 0 to 10' })
 
   for (let n = 0; n <= 10; n++) {
     const tile = h(

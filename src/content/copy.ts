@@ -55,13 +55,13 @@ export const SETUP_COPY = {
     done: 'Looks like me!',
   },
   goat: {
-    title: 'Your backpack is wiggling…',
-    metTitle: 'Look who’s in your backpack!',
+    title: 'Something in your backpack is moving…',
+    metTitle: 'Look who’s in your backpack.',
     tapHint: 'Tap to keep going',
     next: 'Next',
     nameLabel: 'What will you call your goat?',
     ideas: 'Or pick one:',
-    done: 'That’s its name!',
+    done: 'That’s its name',
     fallback: 'Pebble',
   },
   mountain: {

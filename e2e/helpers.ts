@@ -11,6 +11,7 @@ import type { ClimbSnapshot } from '../src/debug'
 import { dayKey } from '../src/model/clock'
 import { makePinRecord } from '../src/model/pin'
 import { makeRecoveryRecord } from '../src/model/recovery'
+import { LOG_COPY } from '../src/screens/log/copy'
 import { KEYS } from '../src/storage/keys'
 import { defaultPitchProgress, defaultSave, type PitchRun, type SaveData } from '../src/storage/schema'
 
@@ -948,15 +949,15 @@ export async function logDoneBraveThing(page: Page, log: QuickLog): Promise<void
     await typeInto(page.getByRole('textbox', { name: 'The brave thing' }), log.text)
     await tap(buttonNamed(page, 'Next'))
   }
-  await expect(q).toHaveText('How scary does it look?')
+  await expect(q).toHaveText(LOG_COPY.forecast.q)
   await tapWeather(page.locator('.log-fear'), log.forecast ?? 6)
   await expect(q).toHaveText('How finished does it feel?')
   await tap(buttonNamed(page, 'Skip'))
-  await expect(q).toHaveText('What are you worried might happen?')
+  await expect(q).toHaveText(LOG_COPY.worry.q)
   await tap(buttonNamed(page, 'Skip'))
   await expect(q).toHaveText('Have you done it yet?')
   await tap(page.getByRole('button', { name: /^I already did it!/ }))
-  await expect(q).toHaveText('How scary was it really?')
+  await expect(q).toHaveText(LOG_COPY.really.q)
   await tapWeather(page.locator('.log-fear'), log.really ?? 2)
   await expect(q).toHaveText('What actually happened?')
   await tap(page.locator('.log-chips button').first())
@@ -970,7 +971,7 @@ export async function logDoneBraveThing(page: Page, log: QuickLog): Promise<void
     await expect(q).toHaveText('What would you tell a friend who did that?')
     await tap(buttonNamed(page, 'Skip'))
   }
-  await expect(q).toHaveText('What did I learn?')
+  await expect(q).toHaveText(LOG_COPY.learned.q)
   await tap(buttonNamed(page, 'Add my stone'))
   await expectRoute(page, '/cairn')
 }

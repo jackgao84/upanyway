@@ -11,8 +11,8 @@ export const LOG_COPY = {
   toPlans: 'Back to Plans',
   next: 'Next',
   skip: 'Skip',
-  /** Fear scale hint under both weather questions. */
-  tapWeather: 'Tap a weather.',
+  /** Pressure scale hint under both weather questions. */
+  tapWeather: '0 is no pressure at all. 10 is huge.',
   what: {
     q: 'What’s the brave thing?',
     label: 'The brave thing',
@@ -31,8 +31,8 @@ export const LOG_COPY = {
     none: { title: 'No idea cards right now', text: 'Go back and type your brave thing in your own words.' },
   },
   forecast: {
-    q: 'How scary does it look?',
-    label: 'How scary does it look? 0 to 10',
+    q: 'How much pressure is on this one?',
+    label: 'How much pressure is on this one? 0 to 10',
   },
   /** Optional, before: how finished it feels. A number she picks, read back on her stone only. */
   howFinished: {
@@ -49,10 +49,10 @@ export const LOG_COPY = {
     unsure: 'I’m not sure',
   },
   worry: {
-    q: 'What are you worried might happen?',
+    q: 'Which part will be hardest?',
     hint: 'Only if you want to. One line is plenty.',
-    label: 'My worry',
-    placeholder: 'Maybe…',
+    label: 'The hardest part',
+    placeholder: 'Probably…',
   },
   when: {
     q: 'Have you done it yet?',
@@ -62,8 +62,8 @@ export const LOG_COPY = {
     didHint: 'Tell me how it went.',
   },
   really: {
-    q: 'How scary was it really?',
-    label: 'How scary was it really? 0 to 10',
+    q: 'How much pressure was there, really?',
+    label: 'How much pressure was there, really? 0 to 10',
   },
   happened: {
     q: 'What actually happened?',
@@ -93,9 +93,9 @@ export const LOG_COPY = {
     placeholder: 'I would say…',
   },
   learned: {
-    q: 'What did I learn?',
+    q: 'What would you change next time?',
     hint: 'If you like. Tap one, or write your own.',
-    label: 'What I learned',
+    label: 'What I’d change next time',
     placeholder: 'Type it here…',
     /** Only after "Flopped — and I'm still here": her flop is framed in the museum too. */
     flop: 'It gets its own frame in the Hall of Flops too.',
@@ -153,8 +153,8 @@ export const PLANS_COPY = {
     ownQ: 'What’s a smaller step?',
     ownLabel: 'My smaller step',
     ownPlaceholder: 'Type a smaller step…',
-    forecastQ: 'How scary does this step look?',
-    forecastLabel: 'How scary does this step look? 0 to 10',
+    forecastQ: 'How much pressure is on this step?',
+    forecastLabel: 'How much pressure is on this step? 0 to 10',
     back: 'Back',
     next: 'Next',
   },

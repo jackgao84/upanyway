@@ -1,7 +1,8 @@
 /**
- * Everything the goat says. The goat is a fluffy baby mountain goat who is scared of heights and
+ * Everything the goat says. The goat is a young mountain goat who is scared of heights and
  * rides along in her backpack: it IS the fear, coming along and saying so out loud, while the climb
- * goes on anyway. Funny, warm, a bit dramatic, and it loves her.
+ * goes on anyway. Dry, funny, a bit dramatic, and on her side. Written for an older kid: it says
+ * "nervous", "pressure" and "big moment" more than "scared", and no baby talk (Decision 104).
  *
  * Voice rules (PROGRESS.md "Story/voice rules", checked by tests/unit/goatVoice.test.ts):
  * - Scared is allowed and named; going anyway is the move. Never tell her the feeling is wrong.
@@ -107,30 +108,30 @@ export interface GoatLine {
 export const SCRIPTED = {
   /** First run: the goat peeks out of the backpack (tap Next between lines). */
   meet: [
-    "Oh! Hello. I'm a baby mountain goat.",
-    "Funny thing about me: I'm scared of heights.",
-    'But I want to see the top. Can I come anyway?',
+    "Oh. Hi. I'm a young mountain goat.",
+    "Awkward fact about me: I'm scared of heights.",
+    'I still want to see the top. Mind if I come anyway?',
   ],
   /** She has named the goat. */
-  named: '{goat}? I love it!',
+  named: '{goat}. Yeah, that works.',
   /** She is naming her mountain. */
-  mountain: "Whoa, that's tall. My knees are wobbling already.",
+  mountain: "That's tall. My knees have opinions already.",
   /** The lesson's first step (and what the goat repeats if she waits). */
-  lessonLeap: "Drag back, then let go. That's how we leap!",
+  lessonLeap: "Drag back, then let go. That's a leap.",
   /** The lesson's first leap landed. */
-  lessonLanded: "Our first leap! My tummy's still down there.",
+  lessonLanded: "First leap. Okay, I didn't hate that.",
   /** The lesson's fall practice: nothing is reachable from here, so every leap is a fall. */
-  lessonFall: 'Now we practise falling. Gulp. Leap anywhere you like!',
+  lessonFall: 'Now we practise falling. Leap anywhere you like.',
   /** The first time the rope ever catches her: why the rope is there. */
-  ropeFirst: "The rope catches us. That's why climbers can try hard moves!",
+  ropeFirst: "The rope catches us. That's why climbers can try hard moves.",
   /** First run: brave means safe but scary. */
-  brave: 'Like me in your backpack: scared, but safe.',
+  brave: 'Like me in your backpack: nervous, but safe.',
   /** First run, last screen: off to Pitch 1. */
-  cheer: "My knees are knocking. Let's go up anyway?",
+  cheer: "My knees are knocking. Going up anyway.",
   /** Her first visit to camp: where they are going. */
   firstCamp: "See the very top? That's Sky Lake. That's where we're going.",
   /** A plan gets "Not today". Exactly the brief's words. */
-  notToday: "Fear won this round. That's allowed.",
+  notToday: "Not today. That's allowed.",
   /** A stone over the day's cap waits beside the cairn. */
   stoneWaiting: "The cairn's full for today. This stone goes on tomorrow.",
   /** The same, when more stones are already waiting and this one can't go on tomorrow. */
@@ -141,13 +142,13 @@ export const SCRIPTED = {
   hiddenHold: 'Spotted a hold on the way down!',
   /** The Sky Lake finale, in order: arrive, the goat's own leap, the splash, both laughing. */
   finale: [
-    'Sky Lake! We made it. I can see EVERYTHING.',
-    "My turn. My legs are jelly. I'm going anyway!",
-    'SPLASH! I flopped right in! Best flop ever!',
-    'We were scared the whole way up. And we came anyway.',
+    'Sky Lake. We made it. I can see everything.',
+    "My turn. Legs shaking. I'm going anyway.",
+    'SPLASH. Straight in. Best flop I have ever done.',
+    'Nervous the whole way up. Came anyway. Both of us.',
   ],
   /** Night summit send: the short ending, both splash in. */
-  nightSplash: 'Both of us this time! One, two, three… SPLASH!',
+  nightSplash: 'Both of us this time. Three, two, one… SPLASH!',
 } as const
 
 export type ScriptedKey = keyof typeof SCRIPTED
@@ -236,148 +237,148 @@ const sc = (text: string, mood: GoatMood): GoatLine => ({ text, mood, scripted: 
 export const GOAT_LINES: Record<GoatMoment, GoatLine[]> = {
   // Aiming: she is dragging back. The goat is scared and coming anyway.
   aim: [
-    { text: "My legs are jelly. Let's go anyway?" },
-    { text: "Gulp. Okay. I'm scared, and I'm coming." },
-    { text: "My tummy's doing flips. Still coming!" },
-    { text: 'Hold on tight, ears. Here we go!' },
-    { text: "If I squeak, that's my scared noise. It's coming too!", mood: 'giggly' },
-    { text: "Scared and ready at the same time. That's a thing!" },
-    { text: "You pull back. I'll do the squeaking.", mood: 'giggly' },
-    { text: "Deep breath. Mine's very squeaky." },
-    { text: "Eyes open… mostly. Let's go!" },
-    { text: "Aim for it! I'll cheer with my eyes shut.", mood: 'happy' },
+    { text: "Legs not totally on board. Let's go anyway?" },
+    { text: "Okay. Nervous, and coming." },
+    { text: "Stomach's doing something weird. Still coming." },
+    { text: 'Ears back. Here we go.' },
+    { text: "If I yelp, that's just my nerves tagging along.", mood: 'giggly' },
+    { text: "Nervous and ready at the same time. Apparently allowed." },
+    { text: "You aim. I'll handle the worrying.", mood: 'giggly' },
+    { text: "Deep breath. Mine's a bit shaky." },
+    { text: "Eyes open… mostly. Go." },
+    { text: "Your call. I'll watch through my hooves.", mood: 'happy' },
     { text: "That looks far. Let's find out anyway?" },
-    { text: "My heart's going thumpity-thump. That's okay. Let's leap." },
+    { text: "Heart's pounding. Fine. Let's leap." },
     { text: "I'm gripping the backpack with all four hooves.", pack: true, mood: 'scared' },
     { text: "Even the daisies look high from here. Let's go anyway.", zone: 'meadow' },
-    { text: "It's dark in here. Stay close, fireflies!", zone: 'hollow', mood: 'scared' },
-    { text: "Some ledges here crumble. We'll find out which!", zone: 'crumble' },
-    { text: 'So windy! My ears are flapping like flags.', zone: 'ridge', mood: 'giggly' },
+    { text: "Dark in here. I'm sticking close.", zone: 'hollow', mood: 'scared' },
+    { text: "Some ledges here crumble. We'll find out which.", zone: 'crumble' },
+    { text: 'So windy. My ears are basically flags now.', zone: 'ridge', mood: 'giggly' },
     { text: "I can't see the bottom. Somehow that helps?", zone: 'cloud' },
-    { text: 'Nearly at the top. My legs are extra jelly now.', zone: 'summit' },
-    { text: 'My own hooves on the rock! Still wobbly. Going anyway.', out: true },
+    { text: 'Nearly at the top. My legs have stopped cooperating.', zone: 'summit' },
+    { text: 'My own hooves on the rock. Still shaky. Going anyway.', out: true },
   ],
 
   // Aiming at a Big Leap: the camera pulls back, her knees wobble, the goat gulps.
   aimBigLeap: [
-    { text: "That's a BIG gap. I'm covering my eyes. Go!" },
-    { text: "Big leap. I'm scared, and we're going anyway." },
-    { text: "I can't look! Tell me when we're across." },
-    { text: "My heart's going boom-boom-boom. Let's leap anyway?", mood: 'wobbly' },
+    { text: "That's a big gap. I'm not looking. Go." },
+    { text: "Big leap. Lots of pressure. Going anyway." },
+    { text: "Tell me when we're across. I'm not watching." },
+    { text: "My heart's doing a drum solo. Leap anyway?", mood: 'wobbly' },
     { text: 'Trying this one counts, landed or not. Ready?', mood: 'calm' },
-    { text: 'Hooves over eyes. Okay. Go, go, go!' },
-    { text: "Let's be scared and leap anyway.", mood: 'wobbly' },
-    { text: "Here's my biggest gulp ever. GULP. Okay, go!", mood: 'giggly' },
-    { text: "The rope's got us either way. Big breath. Leap!", mood: 'calm' },
-    { text: 'This is the part where I squeak. Ready? SQUEAK!', mood: 'giggly' },
-    { text: "It's far. Don't tell me how far. Just leap!" },
-    { text: 'A big leap into the fog. Wheee anyway?', zone: 'cloud', mood: 'wobbly' },
+    { text: 'Hooves over eyes. Okay. Go.' },
+    { text: "Nerves are coming with us. Leap anyway?", mood: 'wobbly' },
+    { text: "Biggest gulp of my life. Okay. Go.", mood: 'giggly' },
+    { text: "The rope's got us either way. Big breath. Leap.", mood: 'calm' },
+    { text: 'This is where I make a weird noise. Ready?', mood: 'giggly' },
+    { text: "It's far. Don't tell me how far. Just go." },
+    { text: "A big leap into fog. Bold. Let's do it.", zone: 'cloud', mood: 'wobbly' },
   ],
 
   // A leap that landed where she was heading. Name what happened, not "good job".
   land: [
-    { text: "We're on! Legs still jelly, but we're on." },
-    { text: 'Landed! I opened one eye just in time.', mood: 'giggly' },
-    { text: "Feet down. My tummy's still catching up.", mood: 'giggly' },
+    { text: "We're on. Legs still shaking, but we're on." },
+    { text: 'Landed. I opened one eye just in time.', mood: 'giggly' },
+    { text: "Feet down. My stomach's still catching up.", mood: 'giggly' },
     { text: 'Huh. That was closer than it looked.', mood: 'calm' },
-    { text: 'We did that leap scared, and here we are!' },
-    { text: 'Up we go! I only squeaked a tiny bit.', mood: 'giggly' },
-    { text: 'We made it! My ears are still flapping.' },
-    { text: 'Higher than before. Still scared. Still here.', mood: 'wobbly' },
+    { text: 'We did that one nervous, and here we are.' },
+    { text: 'Up we go. I only yelped a little.', mood: 'giggly' },
+    { text: 'Made it. My ears are still recovering.' },
+    { text: 'Higher than before. Still nervous. Still here.', mood: 'wobbly' },
     { text: "Look how high we are! Actually, don't. Okay, peek.", mood: 'giggly' },
-    { text: 'Try number {n} did it! The chalk showed us how.' },
-    { text: "{n} tries at that one, and now we're up!" },
-    { text: 'That one took {n} goes. My ears flapped the whole time.' },
-    { text: 'We got here, and my scared came along too.', mood: 'calm' },
-    { text: "Got it! I'm hugging the backpack so hard.", pack: true },
-    { text: 'Got it! The fireflies are cheering. I think.', zone: 'hollow', mood: 'giggly' },
+    { text: 'Try number {n} did it. The chalk showed us how.' },
+    { text: "{n} tries at that one, and now we're up." },
+    { text: 'That one took {n} goes. Worth it.' },
+    { text: 'We got here, and my nerves came along too.', mood: 'calm' },
+    { text: "Got it. I may have dented the backpack.", pack: true },
+    { text: 'Got it. The fireflies seem impressed. I think.', zone: 'hollow', mood: 'giggly' },
     { text: 'Solid ground in the clouds! Mostly solid. Solid-ish.', zone: 'cloud', mood: 'giggly' },
-    { text: 'We both made it! Me on my own hooves!', out: true },
+    { text: 'We both made it. Me on my own hooves.', out: true },
   ],
 
   // A Big Leap that landed on its target.
   bigLeapLanded: [
-    { text: 'We did the big leap! I peeked halfway. Worth it.' },
-    { text: 'We FLEW. Over the whole gap!' },
-    { text: 'Huh. The big leap was scary AND we landed it.', mood: 'giggly' },
-    { text: 'Across the gap! My eyes were shut the whole time.', mood: 'giggly' },
+    { text: 'Big leap, done. I peeked halfway. Worth it.' },
+    { text: 'We flew over the whole gap. Casual.' },
+    { text: 'Huh. Big pressure, and we landed it anyway.', mood: 'giggly' },
+    { text: 'Across the gap. My eyes were shut the whole time.', mood: 'giggly' },
     { text: 'Big leap: done. My heart: still doing the leap.', mood: 'wobbly' },
-    { text: "{n} goes at that gap, and now we're across!" },
-    { text: "That gap looked huge. Now we're on the other side!" },
+    { text: "{n} goes at that gap, and now we're across." },
+    { text: "That gap looked huge. Now it's behind us." },
     { text: "I'm telling every goat I meet about this leap." },
-    { text: "Through the fog, and we landed! I'm all fluffy.", zone: 'cloud', mood: 'giggly' },
+    { text: "Through the fog, and we landed. My fur's all damp.", zone: 'cloud', mood: 'giggly' },
   ],
 
   // A Big Leap tried and not landed: trying it counts, landed or not.
   bigLeapMissed: [
-    { text: "We tried the big one! That counts. Rope's got us.", whipper: 'rope', pack: true },
-    { text: 'A big leap, tried for real! The rope caught us.', whipper: 'rope', pack: true },
-    { text: 'You tried the big one! I saw it all from here.', out: true },
-    { text: "We leapt the big gap! Landing is next time's job." },
-    { text: 'Big leap tried! Now we know how far it is.' },
-    { text: "We actually jumped it! That's the scary part done.", mood: 'happy' },
+    { text: "We tried the big one. That counts. Rope's got us.", whipper: 'rope', pack: true },
+    { text: 'A big leap, tried for real. The rope caught us.', whipper: 'rope', pack: true },
+    { text: 'You tried the big one. I saw it all from here.', out: true },
+    { text: "We went for the gap. Landing is next time's job." },
+    { text: 'Big leap tried. Now we know how far it is.' },
+    { text: "We actually jumped. That was the hard part.", mood: 'happy' },
     { text: 'Look at that chalk. Now we know the gap.', mood: 'calm' },
-    { text: 'We went for it! My ears are VERY impressed.' },
-    { text: 'Leaping was the scary bit, and we did that bit!', mood: 'calm' },
+    { text: 'We went for it. My ears are impressed.' },
+    { text: 'Leaping was the big moment, and we did it.', mood: 'calm' },
   ],
 
   // A whipper (a fall). Silly, safe, and information.
   fall: [
-    { text: "WHEEE — rope's got us. Now we know.", whipper: 'rope', pack: true },
-    { text: "Boing! Rope's got you. I'm cheering from up here!", whipper: 'rope', out: true },
-    { text: "Boing! That's what the rope is for.", whipper: 'rope' },
+    { text: "Rope's got us. Now we know.", whipper: 'rope', pack: true },
+    { text: "Rope's got you. Cheering from up here.", whipper: 'rope', out: true },
+    { text: "And that's what the rope is for.", whipper: 'rope' },
     { text: 'AAAA— oh. The rope. Hi, rope!', whipper: 'rope' },
-    { text: 'Whoosh! The rope caught us. My ears are inside out.', whipper: 'rope', pack: true },
-    { text: "I squeaked SO loud. The rope didn't even mind.", whipper: 'rope' },
+    { text: 'The rope caught us. My ears are inside out.', whipper: 'rope', pack: true },
+    { text: "I yelled so loud. The rope didn't even mind.", whipper: 'rope' },
     { text: '{pose}! Very dramatic. Ten out of ten.' },
     { text: '{pose}! My ears went everywhere.' },
     { text: "{pose}! I'd clap, but I'm holding on.", pack: true },
-    { text: 'Flop! Now we know that way goes down. Bouncy!' },
+    { text: 'So that way goes down. Noted.' },
     { text: 'Now we know where that one goes.', mood: 'calm' },
-    { text: 'The chalk line shows exactly where we went. Handy!', mood: 'calm' },
-    { text: 'Down we go! Scared, wobbly and totally fine.', pack: true },
-    { text: "Ears up, tummy down. We're okay!" },
+    { text: 'The chalk line shows exactly where we went. Handy.', mood: 'calm' },
+    { text: 'Down we go. Shaky, and totally fine.', pack: true },
+    { text: "Ears up, stomach down. We're okay." },
     { text: "We fell, and we're fine. I keep being surprised.", mood: 'calm', pack: true },
     { text: 'One more chalk line for our map of this bit.', mood: 'calm' },
-    { text: 'Plop! A lower spot caught us. Comfy, actually.', whipper: 'slip' },
-    { text: 'Bump! Landed lower. Not lost, just lower.', whipper: 'slip', mood: 'calm' },
-    { text: 'Crumble, crumble, whoosh! Now we know that one crumbles.', whipper: 'crumble' },
+    { text: 'A lower spot caught us. Comfy, actually.', whipper: 'slip' },
+    { text: 'Landed lower. Not lost, just lower.', whipper: 'slip', mood: 'calm' },
+    { text: 'So that one crumbles. Good to know.', whipper: 'crumble' },
     { text: "The ledge crumbled, and we're fine. Crumbly ones do that.", whipper: 'crumble', mood: 'calm' },
   ],
 
   // Falls piling up at one spot ({n} = falls here so far). Learning, never losing.
   repeatFall: [
-    { text: 'Fall number {n} here! This spot knows us now.' },
-    { text: 'Attempt {n}! The chalk lines are making a map.', mood: 'calm' },
+    { text: 'Fall number {n} here. This spot knows us now.' },
+    { text: 'Attempt {n}. The chalk lines are making a map.', mood: 'calm' },
     { text: '{n} goes at this one. Each chalk line shows us more.', mood: 'calm' },
-    { text: 'My ears have flapped {n} times here. Strong ears!' },
+    { text: 'Go number {n} here. My ears have seen things.' },
     { text: "The rope's caught us {n} times here. It never gets tired.", whipper: 'rope', pack: true },
-    { text: "The rope's caught you {n} times here. Still cheering!", whipper: 'rope', out: true },
-    { text: "Again! I'm getting good at falling. So are you." },
-    { text: "This one's tricky! My ears are taking notes.", mood: 'calm' },
+    { text: "The rope's caught you {n} times here. Still cheering.", whipper: 'rope', out: true },
+    { text: "Again. We're getting good at falling." },
+    { text: "This one's tricky. I'm taking notes.", mood: 'calm' },
     { text: "Look at all that chalk. We're working this out.", mood: 'calm' },
-    { text: 'Still scared, still trying, still bouncing. Again?' },
-    { text: 'Every chalk line here is a clue. Lots of clues!', mood: 'calm' },
-    { text: 'Again! This bit and I are getting to know each other.' },
+    { text: 'Still nervous, still trying. Again?' },
+    { text: 'Every chalk line here is a clue. Lots of clues.', mood: 'calm' },
+    { text: 'Again. This bit and I are getting acquainted.' },
   ],
 
   // Beta hints from her last try at this spot. Offers, never orders; free.
   hintShort: [
     { text: 'We were a bit short. More power?' },
     { text: "Didn't quite reach! Pull back further?" },
-    { text: 'Our chalk stops before it. More oomph?' },
+    { text: 'Our chalk stops before it. More power, maybe?' },
     { text: 'A longer drag might get us there. Want to try?' },
     { text: 'Just short! Drag back a bit more?' },
   ],
   hintLong: [
     { text: 'We flew right past it! A bit less pull?', mood: 'giggly' },
-    { text: 'Too much zoom! Try a shorter drag?' },
-    { text: 'Whoosh, right over it! Gentler this time?' },
+    { text: 'Too much power. A shorter drag?' },
+    { text: 'Right over it. Gentler this time?' },
     { text: 'We had loads of power. Maybe a bit less?' },
   ],
   hintSteep: [
     { text: 'Lots of up, not much across. Aim more sideways?' },
-    { text: 'We went up like a rocket! Lean the aim over?', mood: 'giggly' },
+    { text: 'Straight up like a rocket. Lean the aim over?', mood: 'giggly' },
     { text: 'Too high, not far enough. Aim a little lower?' },
     { text: 'We popped straight up. Tip the aim toward it?' },
   ],
@@ -388,15 +389,15 @@ export const GOAT_LINES: Record<GoatMoment, GoatLine[]> = {
     { text: 'A higher arc, maybe? Ours was a bit flat.' },
   ],
   hintBumped: [
-    { text: 'We bonked a ledge on the way. Different angle?', mood: 'giggly' },
-    { text: 'Bonk! Something got in the way. Try a new arc?' },
+    { text: 'We clipped a ledge on the way. Different angle?', mood: 'giggly' },
+    { text: 'Something got in the way. New arc?' },
     { text: 'A ledge bumped us. Can we arc around it?' },
-    { text: 'Bump! Shall we find an arc that misses that ledge?' },
+    { text: 'Shall we find an arc that misses that ledge?' },
   ],
   hintGust: [
     { text: 'The wind shoved us! Wait for it to calm?' },
     { text: "Watch the grass. Leap when it's still?" },
-    { text: 'A gust got us. Leap between the whooshes?' },
+    { text: 'A gust got us. Leap between the gusts?' },
     { text: 'The wind has a rhythm. Leap in the quiet bit?' },
   ],
   hintCrumbled: [
@@ -424,78 +425,78 @@ export const GOAT_LINES: Record<GoatMoment, GoatLine[]> = {
 
   // Before a Looks Scary moment (the Fear Forecast comes next).
   looksScaryBefore: [
-    { text: 'What IS that? It looks super scary.' },
-    { text: 'My ears are hiding. That thing looks scary.' },
-    { text: "That looks SO scary. Let's go and see anyway?", mood: 'wobbly' },
-    { text: 'Gulp. How scary does that look to you?', mood: 'wobbly' },
-    { text: "I'm scared of that. Let's get close and find out.", mood: 'wobbly' },
-    { text: 'That gap looks HUGE. My knees are melting.', scary: 'bigleap' },
-    { text: 'Is that a gap or a canyon? Gulp.', scary: 'bigleap' },
-    { text: 'Glowing eyes in the cave! Lots of them!', scary: 'eyes' },
-    { text: 'Something in that cave is looking at us. Eek.', scary: 'eyes' },
-    { text: 'The whole cliff is rumbling! What IS that?', scary: 'rumble' },
-    { text: 'Grrrumble. Did the mountain just growl at us?', scary: 'rumble' },
-    { text: 'A wobbly rope bridge. Wobblier than my knees!', scary: 'bridge', mood: 'wobbly' },
+    { text: 'What is that? That does not look friendly.' },
+    { text: 'I do not like the look of that.' },
+    { text: "That looks bad. Let's go and see anyway?", mood: 'wobbly' },
+    { text: 'How bad does that look to you?', mood: 'wobbly' },
+    { text: "Not a fan of that. Let's get close and find out.", mood: 'wobbly' },
+    { text: 'That gap looks enormous. My knees disagree with it.', scary: 'bigleap' },
+    { text: 'Is that a gap or a canyon?', scary: 'bigleap' },
+    { text: 'Glowing eyes in the cave. A lot of them.', scary: 'eyes' },
+    { text: 'Something in that cave is looking at us.', scary: 'eyes' },
+    { text: 'The whole cliff is rumbling. What is that?', scary: 'rumble' },
+    { text: 'Did the mountain just growl at us?', scary: 'rumble' },
+    { text: 'A rope bridge. Wobblier than my knees.', scary: 'bridge', mood: 'wobbly' },
     { text: 'That bridge creaks. My hooves are not happy.', scary: 'bridge' },
-    { text: 'A GIANT shadow in the fog! How big is it?', scary: 'shadow' },
-    { text: 'Something enormous is up there. I can see its ears!', scary: 'shadow' },
+    { text: 'A giant shadow in the fog. How big is that?', scary: 'shadow' },
+    { text: 'Something enormous is up there. I can see its ears.', scary: 'shadow' },
   ],
 
   // After it, up close: it was gentle all along.
   looksScaryAfter: [
-    { text: 'Huh. Looked way scarier from down there.' },
+    { text: 'Huh. Looked way worse from down there.' },
     { text: "Up close it's… kind of nice?", mood: 'happy' },
-    { text: 'My scary guess was way bigger than the real thing.' },
-    { text: 'Scary from far away. Cozy up close. Huh!', mood: 'happy' },
-    { text: "We went anyway. It's nothing like I imagined!", mood: 'happy' },
-    { text: 'That giant gap? Just a big hop! My knees still wobbled, though.', scary: 'bigleap' },
-    { text: 'The eyes were fireflies! Hello, tiny lights!', scary: 'eyes', mood: 'happy' },
-    { text: 'It was just a sleepy bear, snoring! Shh, tiptoe.', scary: 'rumble' },
-    { text: 'The bridge held! Wobbly, and totally fine.', scary: 'bridge', mood: 'happy' },
-    { text: 'The giant was a fluffy marmot! Fluffier than me!', scary: 'shadow' },
-    { text: 'Up close, the giant gap was just a big step!', scary: 'bigleap', mood: 'happy' },
-    { text: "Fireflies! Not eyes at all. They're blinking hello!", scary: 'eyes' },
-    { text: 'The rumble was a bear, snoring! A sleepy, cozy bear.', scary: 'rumble' },
-    { text: 'It creaked and swayed, and it held us up!', scary: 'bridge' },
-    { text: 'The giant shadow? A marmot, sunbathing! So fluffy.', scary: 'shadow', mood: 'happy' },
+    { text: 'My guess was way bigger than the real thing.' },
+    { text: 'Bad from far away. Fine up close. Huh.', mood: 'happy' },
+    { text: "We went anyway. It's nothing like I imagined.", mood: 'happy' },
+    { text: 'That giant gap? Just a big hop. Knees still shook, though.', scary: 'bigleap' },
+    { text: "The eyes were fireflies. Okay, that's actually cool.", scary: 'eyes', mood: 'happy' },
+    { text: "It was a bear, snoring. Let's tiptoe.", scary: 'rumble' },
+    { text: 'The bridge held. Wobbly, and totally fine.', scary: 'bridge', mood: 'happy' },
+    { text: 'The giant was a marmot. Very dramatic lighting.', scary: 'shadow' },
+    { text: 'Up close, the giant gap was just a big step.', scary: 'bigleap', mood: 'happy' },
+    { text: "Fireflies, not eyes. I'll pretend I knew.", scary: 'eyes' },
+    { text: 'The rumble was a bear, snoring. Loudly.', scary: 'rumble' },
+    { text: 'It creaked and swayed, and it held us up.', scary: 'bridge' },
+    { text: 'The giant shadow? A marmot, sunbathing. Embarrassing for me.', scary: 'shadow', mood: 'happy' },
   ],
 
   // At the camp hub. A few gentle morals; the picker allows one per camp arrival.
   campIdle: [
-    { text: "The fire's warm. My legs have nearly stopped wobbling." },
+    { text: "The fire's warm. My legs have nearly stopped shaking." },
     { text: 'I like camp. The ground stays exactly where it is.', mood: 'giggly' },
     { text: "The mountain looks very tall today. Let's go anyway?", mood: 'wobbly' },
-    { text: 'My hooves are ready. My tummy is still deciding.', mood: 'scared' },
-    { text: 'Your backpack is the comfiest spot on the whole mountain.', mood: 'happy', pack: true },
+    { text: 'My hooves are ready. My stomach is still deciding.', mood: 'scared' },
+    { text: 'Your backpack is honestly the best seat on the mountain.', mood: 'happy', pack: true },
     { text: 'I peeked up the trail. Still high. Still coming.' },
     { text: 'Sitting by the fire is my best skill.', mood: 'giggly' },
-    { text: "Somewhere up there is Sky Lake. I wonder if it's splashy.", mood: 'happy', pack: true },
+    { text: "Somewhere up there is Sky Lake. I hope it's warm.", mood: 'happy', pack: true },
     { text: "The fire crackled. I jumped. I'm still sitting here, though.", mood: 'giggly' },
     { text: 'Want to hear my fierce noise? Meh-eh-eh. Terrifying.', mood: 'giggly' },
-    { text: "Somebody's tummy rumbled. Not mine. Okay, mine.", mood: 'giggly' },
-    { text: "Mountain goats are meant to love heights. I'm a special one.", mood: 'giggly' },
+    { text: "Somebody's stomach rumbled. Not mine. Okay, mine.", mood: 'giggly' },
+    { text: "Mountain goats are meant to love heights. I'm a rare edition.", mood: 'giggly' },
     { text: 'I counted the stars last night. I got to eleven.' },
     { text: 'I dreamed we could see the whole world from Sky Lake.', mood: 'happy', pack: true },
     // After Sky Lake the goat sits beside her by the fire.
-    { text: 'I still have Sky Lake in my ears. Best flop ever.', mood: 'giggly', out: true },
+    { text: 'I still have Sky Lake in my ears. Worth it.', mood: 'giggly', out: true },
     { text: 'Out of the backpack, by the fire. Still a bit wobbly.', mood: 'calm', out: true },
     { text: 'We saw everything from the top. My knees still remember.', mood: 'happy', out: true },
-    { text: "Climb by moonlight sometime? I'll bring my wobbly legs.", mood: 'wobbly', out: true },
-    { text: 'Being scared just means it matters to us.', moral: true },
-    { text: "You don't have to stop being scared to go.", moral: true },
-    { text: "I'm scared lots. I come anyway. That's my whole trick.", moral: true },
+    { text: "Climb by moonlight sometime? I'll bring my shaky legs.", mood: 'wobbly', out: true },
+    { text: 'Feeling pressure usually means it matters to us.', moral: true },
+    { text: "You don't have to feel ready to go.", moral: true },
+    { text: "I get nervous a lot. I come anyway. That's my whole trick.", moral: true },
     { text: 'Every flop teaches us something. Even the silly ones.', moral: true },
-    { text: 'Scared legs can still climb. Mine do it every day.', moral: true },
+    { text: 'Shaky legs can still climb. Mine do it daily.', moral: true },
   ],
 
   // Reaching a camp partway up a pitch (the rope now ties on here).
   campReached: [
-    { text: "A camp! The rope's tied on here now." },
-    { text: 'Camp! If we fall now, we only come back here.', mood: 'calm' },
-    { text: 'Ahh, a camp. My knees can stop wobbling for a bit.', mood: 'calm' },
-    { text: 'New camp! Look how far below the last one is.' },
-    { text: 'Camp! Every bit below us, we climbed scared.' },
-    { text: 'Scared the whole way here. Scared is allowed to come.', moral: true, mood: 'calm' },
+    { text: "A camp. The rope's tied on here now." },
+    { text: 'Camp. If we fall now, we only come back here.', mood: 'calm' },
+    { text: 'A camp. My knees can take a break.', mood: 'calm' },
+    { text: 'New camp. Look how far below the last one is.' },
+    { text: 'Camp. Every bit below us, we climbed nervous.' },
+    { text: 'Nervous the whole way here. Nerves are allowed to come.', moral: true, mood: 'calm' },
   ],
 
   // A stone joins the cairn ({n} = stones in the cairn now; {thing} = the brave thing it stands
@@ -520,7 +521,7 @@ export const GOAT_LINES: Record<GoatMoment, GoatLine[]> = {
   // Visiting the cairn with nothing new on it: sitting by the stones together.
   cairnVisit: [
     { text: 'These stones are all real things you did.' },
-    { text: 'I like sitting by our cairn. It feels like a hug.', mood: 'happy' },
+    { text: 'I like sitting by our cairn. Good spot.', mood: 'happy' },
     { text: "Tap a stone and I'll listen to its story again.", mood: 'happy' },
     { text: 'Wobbly ones, flopped ones, nailed ones: all here together.' },
     { text: 'I gave our cairn a sniff. It smells like real life.', mood: 'giggly' },
@@ -536,10 +537,10 @@ export const GOAT_LINES: Record<GoatMoment, GoatLine[]> = {
   flopLogged: [
     { text: "It didn't go how you hoped. You still did it." },
     { text: "Flopped, and still here. That's the bravest kind." },
-    { text: "You tried something really scary. A flop doesn't undo that." },
+    { text: "You tried something with real pressure. A flop doesn't undo that." },
     { text: 'Thank you for telling me. Flops are hard to say.' },
-    { text: "Here's a hoof hug. You went anyway.", mood: 'happy' },
-    { text: 'The scary part was going. You did that part.' },
+    { text: "Hoof bump. You went anyway.", mood: 'happy' },
+    { text: 'The hard part was going. You did that part.' },
     { text: "I've had real flops too. I'm still here, like you." },
   ],
 
@@ -547,8 +548,8 @@ export const GOAT_LINES: Record<GoatMoment, GoatLine[]> = {
   notToday: [
     sc(S.notToday, M.notToday),
     { text: 'Not today is a real answer. The plan will keep.' },
-    { text: 'My tummy said no too. Some days are like that.' },
-    { text: "Okay! It'll still be here whenever you want it.", mood: 'happy' },
+    { text: 'My stomach said no too. Some days are like that.' },
+    { text: "Okay. It'll still be here whenever you want it.", mood: 'happy' },
     { text: 'No rush. Mountains are very good at waiting.' },
   ],
 
@@ -559,10 +560,10 @@ export const GOAT_LINES: Record<GoatMoment, GoatLine[]> = {
     sc(S.finale[1], M.finale[1]),
     sc(S.finale[2], M.finale[2]),
     sc(S.finale[3], M.finale[3]),
-    { text: "We climbed all of {mountain}! I'm still a bit dizzy!", mood: 'giggly' },
+    { text: "We climbed all of {mountain}. I'm still a bit dizzy.", mood: 'giggly' },
     { text: 'We went all the way up, and every flop came too.' },
-    { text: 'I was scared at every single step. Best climb ever.' },
-    { text: 'Sky Lake was so splashy. My ears are still wet!', mood: 'giggly' },
+    { text: 'Nervous at every single step. Best climb ever.' },
+    { text: 'Sky Lake was freezing. My ears are still wet.', mood: 'giggly' },
   ],
 
   // The first rope catch: always says WHY the rope is there.
@@ -572,14 +573,14 @@ export const GOAT_LINES: Record<GoatMoment, GoatLine[]> = {
   lesson: [
     sc(S.lessonLeap, M.lessonLeap),
     { text: 'Pull back like a slingshot, then let go!' },
-    { text: "Drag back, let go, and I'll hold on tight!", mood: 'wobbly' },
+    { text: "Drag back, let go, and I'll hold on tight.", mood: 'wobbly' },
   ],
 
   meet: S.meet.map((text, i): GoatLine => sc(text, M.meet[i])),
 
   hiddenHold: [
     sc(S.hiddenHold, M.hiddenHold),
-    { text: 'Ooh! A secret hold. Falling found it!' },
+    { text: 'A secret hold. Falling found it.' },
     { text: 'See that? A hidden hold! That fall found it.' },
     { text: "A shortcut hold! We'd never have seen it without falling." },
   ],
@@ -588,17 +589,17 @@ export const GOAT_LINES: Record<GoatMoment, GoatLine[]> = {
   // others if she taps Climb again.
   sunset: [
     sc(S.sunset, M.sunset),
-    { text: "The sun's sleepy. Me too. Fire time?" },
-    { text: "Orange sky! That's the sun saying goodnight.", mood: 'happy' },
-    { text: "The mountain isn't going anywhere. More climbing tomorrow!", mood: 'happy' },
+    { text: "Sun's going down. Fire time?" },
+    { text: "Orange sky. The day's nearly done.", mood: 'happy' },
+    { text: "The mountain isn't going anywhere. More climbing tomorrow.", mood: 'happy' },
   ],
 
   // The send: the top of a pitch ({n} = attempts for this pitch, the send included).
   send: [
     { text: 'We sent it on attempt number {n}!' },
     { text: '{n} attempts to send it. I felt every whoosh.', mood: 'giggly' },
-    { text: 'Top of the pitch! Jelly legs went all the way.' },
-    { text: 'We sent it! I was scared the whole way. Ha!', mood: 'giggly' },
+    { text: 'Top of the pitch. Shaky legs went all the way.' },
+    { text: 'We sent it. I was nervous the whole way. Ha.', mood: 'giggly' },
     { text: "Sent! Look at all that chalk below. That's our map." },
     { text: 'The top! My knees wobbled up every single bit.', mood: 'wobbly' },
     { text: 'We sent this pitch, scared and wobbly and all.' },
@@ -608,32 +609,32 @@ export const GOAT_LINES: Record<GoatMoment, GoatLine[]> = {
 
   // The first time she stands on a crumbly ledge.
   crumbleFound: [
-    { text: "This ledge is crumbly! Let's hop off quick!" },
-    { text: "Eek, crumbly! Let's not stay long." },
+    { text: "This ledge is crumbly. Let's hop off quick." },
+    { text: "Crumbly. Let's not stay long." },
     { text: "It's crumbling! Now we know. Leap off fast?", mood: 'wobbly' },
-    { text: 'Cracks! That means go, go, go!' },
+    { text: 'Cracks. Time to go.' },
   ],
 
   // A gust is coming (the grass bends first).
   gustSoon: [
     { text: "Ears up! Wind's coming." },
     { text: 'The grass is bending. A gust is on the way!' },
-    { text: 'Whoosh incoming! Maybe wait for the calm bit?' },
+    { text: 'Gust incoming. Maybe wait for the calm bit?' },
     { text: "Feel that? The wind's taking a big breath." },
   ],
 
   // Landed back where she started: no count either way.
   hop: [
-    { text: 'Boing. Back where we started. Hi again, spot!' },
-    { text: 'A little hop! My tummy enjoyed that.' },
-    { text: 'Up and down, same place. Warm-up done!' },
-    { text: 'We hopped on the spot. Legs: warmed up!' },
+    { text: 'Back where we started. Hi again, spot.' },
+    { text: 'A little hop. Nice warm-up.' },
+    { text: 'Up and down, same place. Legs: awake.' },
+    { text: 'We hopped on the spot. Legs: warmed up.' },
   ],
 
   // "Make it smaller" on a plan.
   smaller: [
-    { text: 'A smaller step still goes up. I love small steps.' },
-    { text: 'Tiny steps! I climb everything in tiny steps.' },
+    { text: 'A smaller step still goes up.' },
+    { text: 'Small steps. I climb everything in small steps.' },
     { text: "Half of it still makes my knees wobble. I'm in!", mood: 'calm' },
     { text: 'A smaller step! My knees like this plan already.' },
   ],
@@ -651,19 +652,19 @@ export const GOAT_LINES: Record<GoatMoment, GoatLine[]> = {
 
   // The nerves meter fills: she stands at a Big Leap, or the camp before a Looks Scary moment.
   nervesMeter: [
-    { text: "Hear that? My heart's going thump-thump. Yours too?" },
-    { text: "Big moment. My tummy's doing a drumroll." },
-    { text: 'Thump, thump, thump. Is that me or you?' },
-    { text: "My heart's racing like a bunny. Big moment ahead!" },
-    { text: 'Ooh, thumpy heart. Excited or scared? Maybe both!' },
+    { text: "Hear that? My heart's pounding. Yours too?" },
+    { text: "Big moment. My stomach's doing a drumroll." },
+    { text: 'Is that pounding me or you?' },
+    { text: "My heart's racing. Big moment ahead." },
+    { text: 'Racing heart. Pumped or nervous? Maybe both.' },
   ],
 
   // She tapped "I'm excited!": the thumping becomes jump power.
   nervesExcited: [
-    { text: 'Excited! My thumping heart is jump power now!' },
-    { text: 'Ooh, excited! My ears are fizzing.' },
-    { text: 'Same thump, new name: EXCITED. Wheee!' },
-    { text: "Excited and scared, both at once. Let's go!" },
+    { text: 'Pumped. That racing heart is fuel now.' },
+    { text: 'Pumped. My ears are buzzing.' },
+    { text: 'Same heartbeat, new name: pumped.' },
+    { text: "Pumped and nervous, both at once. Let's go." },
   ],
 
   // A whole breath with the breathing circle, at a nerves-meter spot.
@@ -671,23 +672,23 @@ export const GOAT_LINES: Record<GoatMoment, GoatLine[]> = {
     { text: 'In… and out. My knees feel steadier.' },
     { text: 'Slow breath done. Still scared, but steadier.' },
     { text: 'Ahh. My heart slowed down a little.' },
-    { text: 'That breath was nice. My legs are less jelly.' },
+    { text: 'That breath helped. My legs are less shaky.' },
   ],
 
   // She stands on a windy ledge: the gusts ruffle everything (no danger, nothing to fail).
   windyLedge: [
-    { text: 'Whoa, windy ledge! My fleece is flapping!' },
+    { text: 'Windy ledge. My fleece is flapping.' },
     { text: 'This wind wants to ruffle us. Breathe with me?' },
     { text: "Hold on to your helmet! It's gusty up here." },
     { text: 'Wind in my ears! Slow breaths might help.' },
-    { text: 'Woo, breezy! My ears are doing the flappy thing.' },
+    { text: 'Breezy. My ears are doing the flag thing again.' },
   ],
 
   // A whole breath with the circle on a windy ledge: the gusts settle.
   windCalm: [
     { text: 'In… and out. The wind settled down with us.' },
     { text: 'Hear that? Quieter now. Ahh.' },
-    { text: 'Ahh. The gusts got sleepy.' },
+    { text: 'Ahh. The gusts gave up.' },
     { text: 'Calm air, calm knees. Ready when you are.' },
   ],
 
@@ -701,18 +702,18 @@ export const GOAT_LINES: Record<GoatMoment, GoatLine[]> = {
 
   // At the ranger station or the camp desk, once the helper has answered.
   askedHelper: [
-    { text: 'They were glad we asked! My knees can stop knocking.' },
-    { text: 'Asking was scary. Now we know the way!' },
-    { text: 'We asked a grown-up! My ears are still pink.' },
-    { text: "They said thanks for asking! I'm still a bit wobbly." },
+    { text: 'They were glad we asked. My knees can stop knocking.' },
+    { text: 'Asking took nerve. Now we know the way.' },
+    { text: 'We asked. My ears are still a bit pink.' },
+    { text: "They said thanks for asking. I'm still a bit shaky." },
   ],
 
   // Before a pitch with watchers out: the card asks how many will laugh if she falls.
   watchersBefore: [
-    { text: 'Eek. Climbers and animals over there. An audience!' },
+    { text: 'Climbers and animals over there. An audience. Great.' },
     { text: "They're all on their ledges. Will they watch us?" },
     { text: 'So many eyes nearby. My ears are hot.' },
-    { text: 'Watchers! My knees noticed them first.' },
+    { text: 'Watchers. My knees noticed them first.' },
   ],
 
   // After the pitch: what the watchers were really doing.
@@ -726,7 +727,7 @@ export const GOAT_LINES: Record<GoatMoment, GoatLine[]> = {
   // Her first fall on a climb with watchers out.
   watchersFall: [
     { text: "Oof! I peeked at the watchers. Nobody's laughing." },
-    { text: "Wheee! Over there, they're still busy with their own stuff." },
+    { text: "Over there, they're still busy with their own stuff." },
     { text: 'Rope caught us. I checked: no laughing anywhere.', whipper: 'rope' },
     { text: 'A whipper with an audience! Still no laughing. Phew.' },
   ],

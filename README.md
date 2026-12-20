@@ -5,7 +5,7 @@ A cozy climbing game about being scared and doing it anyway, made for a young cl
 Real brave things she does in everyday life go on her cairn as stones, and the stones open the
 mountain. On the mountain she practises failing somewhere safe: the rope always catches her, every
 fall leaves a chalk line and a silly fall pose, and a pitch is "sent in 14 attempts", never "failed
-13 times". A fluffy baby mountain goat rides in her backpack. It is scared of heights, says so, and
+13 times". A young mountain goat rides in her backpack. It is scared of heights, says so, and
 comes along anyway.
 
 - **Plays offline** once it has been opened from the Home Screen. No accounts, no analytics, no

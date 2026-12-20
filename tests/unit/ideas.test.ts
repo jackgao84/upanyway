@@ -76,7 +76,9 @@ describe('idea cards', () => {
       'read out loud',
       'call a relative',
       'shop assistant',
-      'light off',
+      // 'light off' went in Decision 104 (too young for her); older ones came in.
+      'try out for',
+      'before it',
       'for my family',
       'someone new at lunch',
       'sorry first',

@@ -115,7 +115,7 @@ export const CHEER = {
     {
       id: 'weather',
       title: 'The Weather Station',
-      body: 'Before a brave thing they forecast how scary it will be, from 0 to 10. Afterwards they say how scary it really was. Over time the chart shows what most of us find: fear forecasts come in stormier than the real weather.',
+      body: 'Before a brave thing they forecast how much pressure it will be, from 0 to 10. Afterwards they say how much there really was. Over time the chart shows what most of us find: the pressure we expect comes in higher than the real thing. The game says pressure rather than scared on purpose: as kids get older, plenty won’t admit to scared, and that’s fine.',
     },
     {
       id: 'plans',

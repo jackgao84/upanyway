@@ -315,7 +315,7 @@ test('saves a plan for later; Not today costs nothing; Make it smaller adds a ne
   // Not today: the goat's words, and an offer. Nothing else about the plan changes.
   await tap(cards.first().locator('.plan__not-today'))
   const notToday = cards.first().locator('.plan__nottoday')
-  await expect(notToday.locator('.goat-bubble__text')).toHaveText(/^Fear won this round\. That[’']s allowed\.$/)
+  await expect(notToday.locator('.goat-bubble__text')).toHaveText(/^Not today\. That[’']s allowed\.$/)
   await expect(notToday).toContainText(PLANS_COPY.offer.q)
   save = await readSave(page)
   expect(save.brave).toHaveLength(1)

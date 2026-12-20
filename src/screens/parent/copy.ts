@@ -247,9 +247,9 @@ export const PARENT_COPY = {
     weather: (calmer: number, total: number) =>
       total === 1
         ? calmer
-          ? 'It turned out less scary than forecast.'
+          ? 'It turned out lower pressure than forecast.'
           : 'Forecast and real weather, side by side.'
-        : `${calmer} of ${total} turned out less scary than forecast.`,
+        : `${calmer} of ${total} turned out lower pressure than forecast.`,
     doneTitle: 'Brave things done',
     plansTitle: 'Plans',
     plansNote: 'Waiting until they’re ready. No reminders; the only date is a no-more-changes day they picked themselves.',
@@ -258,9 +258,9 @@ export const PARENT_COPY = {
     compareLabel: (forecast: number, really: number) => `Forecast ${forecast} out of 10, really ${really} out of 10`,
     noReally: 'Not said',
     forecastLine: (label: string, n: number) => `Forecast: ${label} (${n} out of 10)`,
-    worried: 'What they were worried about',
+    worried: 'Which part they thought would be hardest',
     happened: 'What happened',
-    learned: 'What they learned',
+    learned: 'What they’d change next time',
     oops: 'Oops Mission',
     smaller: 'A smaller step',
     outcome: { nailed: 'Nailed it', wobbly: 'Wobbly, but I did it', flopped: 'Flopped — and I’m still here' },
