@@ -6,8 +6,8 @@
 
 ## Status
 
-- **The simpler camp (owner follow-up, Decision 105): built on branch `simpler-camp`; not merged, not live:
-  waiting for the owner to look at it.** Four choices at camp, Looking back and Your things, a shorter log
+- **The simpler camp (owner follow-up, Decision 105): built on branch `simpler-camp`; the owner said
+  make it live (2026-12-22).** Four choices at camp, Looking back and Your things, a shorter log
   with one optional question that takes turns, calmer tiles. No schema change. Checks: (2026-12-22)
   typecheck clean; check:stubs clean; vitest 733/733 (new `reflect.test.ts`; levels 45/45 included); build
   clean; REVIEW.md regenerated; privacy scan clean. Playwright, every spec on all three projects, run in
