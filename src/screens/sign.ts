@@ -181,7 +181,7 @@ export const signScreen: Screen = (root, ctx) => {
     screenLayout({
       class: 'sign',
       title: c.title,
-      back: () => ctx.navigate('/camp'),
+      back: () => ctx.back('/camp'),
       backLabel: c.camp,
       body: [h('p', { class: 'sign__intro' }, c.intro), h('div', { class: 'sign__bubble' }, bubble.el), h('div', { class: 'sign__frame' }, canvas), controls, board],
     }),

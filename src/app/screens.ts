@@ -25,7 +25,9 @@ import { finaleScreen } from '../screens/finale'
 import { badgesScreen } from '../screens/badges'
 import { flopsScreen } from '../screens/flops'
 import { lettersScreen } from '../screens/letters'
+import { lookingBackScreen } from '../screens/lookingBack'
 import { mapScreen } from '../screens/map'
+import { thingsScreen } from '../screens/things'
 import { logDidScreen, logScreen } from '../screens/log'
 import { gateScreen } from '../screens/parent/gate'
 import { parentScreen } from '../screens/parent/home'
@@ -65,6 +67,8 @@ export const ROUTES: Route[] = [
   { pattern: '/camp', screen: campScreen },
   { pattern: '/climb/:id', screen: climbScreen, className: 'screen--climb' },
   { pattern: '/map', screen: mapScreen },
+  { pattern: '/looking-back', screen: lookingBackScreen },
+  { pattern: '/things', screen: thingsScreen },
   { pattern: '/log', screen: logScreen },
   { pattern: '/log/did/:id', screen: logDidScreen },
   { pattern: '/plans', screen: plansScreen },

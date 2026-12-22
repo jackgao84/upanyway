@@ -12,6 +12,7 @@ import { HALL_COPY } from '../src/screens/flops/copy'
 import { MAP_COPY } from '../src/screens/map/copy'
 import { PARENT_COPY } from '../src/screens/parent/copy'
 import {
+  openFromCamp,
   CLIMB_CANVAS,
   DEFAULT_PIN,
   answerUntilReady,
@@ -132,13 +133,15 @@ test('test mode opens everything, records nothing, and turning it off puts it al
   expect(await readSave(page), 'a test-mode climb records nothing').toEqual({ ...before, testMode: true })
 
   // Try on a treasure (before the summit only test mode shows them): it comes off with test mode.
-  await tap(page.locator('.camp__tiles .tile', { has: page.locator('.tile__label', { hasText: /^Wardrobe/ }) }))
+  await openFromCamp(page, 'things', 'Wardrobe')
   await expectRoute(page, '/wardrobe')
   await tap(page.locator('.designer__tab--treasures'))
   const treasure = page.locator('.treasure').first()
   await tap(treasure)
   await expect(treasure).toHaveClass(/is-selected/)
   expect((await readSave(page)).profile.look.gear).toHaveLength(1)
+  await tap(page.locator('.layout__back'))
+  await expectRoute(page, '/things')
   await tap(page.locator('.layout__back'))
   await expectRoute(page, '/camp')
 

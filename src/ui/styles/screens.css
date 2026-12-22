@@ -206,6 +206,52 @@
   box-shadow: 0 2px 0 var(--coral-deep);
 }
 
+/* A small line of plain fact under a tile's name (stones on the cairn, her next pitch). */
+.tile__note {
+  display: block;
+  margin-top: 3px;
+  color: var(--ink-soft);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.tile--wide .tile__note {
+  font-size: var(--fs-md);
+  font-weight: 650;
+}
+
+/* The calmer tiles (Decision 105): plain paper, one ink colour, no coloured boxes around the icons. */
+.tiles--calm .tile {
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.5px var(--edge);
+}
+.tiles--calm .tile.is-pressed {
+  background: var(--paper-2);
+  box-shadow: inset 0 0 0 1.5px var(--edge);
+  transform: none;
+}
+.tiles--calm .tile .tile__art {
+  width: 52px;
+  height: 52px;
+  background: none;
+  color: var(--ink-soft);
+}
+.tiles--calm .tile--wide {
+  min-height: 92px;
+  padding: 14px 22px;
+}
+/* One accent on the page: the real thing. A thin edge marks something new. */
+.tiles--calm .camp__real {
+  box-shadow: inset 0 0 0 2.5px var(--coral);
+}
+.tiles--calm .camp__real .tile__art {
+  color: var(--coral-deep);
+}
+.tiles--calm .has-news .tile__note {
+  color: var(--coral-deep);
+  font-weight: 800;
+}
+
 /* Paper notes (letters, stone stories, flops) */
 .note {
   position: relative;

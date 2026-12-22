@@ -150,8 +150,15 @@ export const RECOVERY_COPY = {
 export const CAMP_COPY = {
   kicker: 'Camp',
   climb: 'Climb',
-  log: 'Log a brave thing',
-  plans: 'Plans',
+  /** The simpler camp (Decision 105): four choices and two small links. Real things come first. */
+  real: 'Something real',
+  realNote: 'Plan it, or log one you did',
+  /** When nothing new waits: true before, between and after the chapters. */
+  storyNote: 'Chapters and shows',
+  back: 'Looking back',
+  backNote: 'Your stones, patterns, flops and letters',
+  backLetters: (n: number) => (n === 1 ? 'A new letter is waiting' : `${n} new letters are waiting`),
+  things: 'Your things',
   cairn: 'Cairn',
   weather: 'Weather Station',
   flops: 'Hall of Flops',
@@ -165,6 +172,21 @@ export const CAMP_COPY = {
   sceneLabel: (mountain: string) => `Camp at the bottom of ${mountain}. You are sitting by the fire with your goat.`,
   waitingPlaced: (n: number) =>
     n === 1 ? 'A waiting stone joined your cairn.' : `${n} waiting stones joined your cairn.`,
+} as const
+
+/** Looking back (#/looking-back): her latest real things, and the places that keep them. */
+export const LOOKING_BACK_COPY = {
+  title: 'Looking back',
+  back: 'Back to camp',
+  lately: 'Lately',
+  empty: 'Real things you do show up here.',
+  stones: (n: number) => (n === 1 ? '1 stone' : `${n} stones`),
+} as const
+
+/** Your things (#/things): the extras. */
+export const THINGS_COPY = {
+  title: 'Your things',
+  back: 'Back to camp',
 } as const
 
 /** "Mum", "Mum and Dad", "Mum, Dad and Nana". */

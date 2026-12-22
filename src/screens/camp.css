@@ -15,15 +15,8 @@
   min-width: 0;
 }
 .camp__scene {
-  height: clamp(210px, 30vh, 400px);
+  height: clamp(200px, 28vh, 380px);
   cursor: pointer;
-}
-/* An iPad held upright: a wider, shorter picture, so every tile and the Grown-ups button fit on one
-   screen (with the status bar's inset) instead of the bottom row being cut through its names. */
-@media (min-width: 561px) and (orientation: portrait) {
-  .camp__scene {
-    height: clamp(200px, 21vh, 300px);
-  }
 }
 .camp__canvas {
   width: 100%;
@@ -35,12 +28,13 @@
 .camp__right {
   min-width: 0;
 }
+/* Four choices, one under another, with room to breathe. */
 .camp__tiles {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
 }
-.camp__climb.tile--wide {
-  grid-column: 1 / -1;
-  justify-content: center;
+.camp__tiles .tile--wide {
+  grid-column: auto;
 }
 .camp__update {
   display: flex;
@@ -54,9 +48,10 @@
   min-height: 48px;
   font-size: var(--fs-md);
 }
-.camp__grownups {
+.camp__links {
   display: flex;
   justify-content: center;
+  gap: 20px;
   margin-top: 14px;
 }
 /* Inside the Family Hub village only: "Back to the village", under the mountain's name. */
@@ -65,26 +60,6 @@
   margin-bottom: 4px;
   padding: 6px 22px;
   font-size: var(--fs-md);
-}
-@media (max-width: 560px) {
-  .camp__tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-  .camp__log.tile--wide {
-    grid-column: auto;
-    flex-direction: column;
-    justify-content: center;
-    gap: 8px;
-    min-height: 124px;
-    padding: 16px 10px 14px;
-    font-size: var(--fs-md);
-    text-align: center;
-  }
-  .camp__log.tile--wide .tile__art {
-    width: 68px;
-    height: 68px;
-  }
 }
 @media (min-width: 900px) and (orientation: landscape) {
   .camp .layout__body {
@@ -110,19 +85,6 @@
   }
 }
 
-/* A small line of plain fact under a tile's name (stones on the cairn, her next pitch). */
-.tile__note {
-  display: block;
-  margin-top: 3px;
-  color: var(--ink-soft);
-  font-size: var(--fs-sm);
-  font-weight: 750;
-  line-height: 1.2;
-}
-.camp__climb .tile__note {
-  font-size: var(--fs-md);
-}
-
 /* The "waiting stones joined your cairn" card, with a way to go and watch them. */
 .camp-toast {
   display: flex;
@@ -141,7 +103,9 @@
   font-size: var(--fs-md);
 }
 
-/* Square tiles start at the top, so icons and names line up along a row even when one has a note. */
-.camp__tiles .tile:not(.tile--wide) {
-  justify-content: flex-start;
+/* A phone: a shorter picture, so all four choices show without scrolling. */
+@media (max-width: 560px) {
+  .camp__scene {
+    height: clamp(140px, 19vh, 190px);
+  }
 }

@@ -17,7 +17,7 @@ Every built-in idea card she can pick and everything the goat says, in one place
 
 ## 1. Brave ideas (51)
 
-Her “Pick an idea” screen (from Log a brave thing), in its groups and order. It always starts with this line:
+Her “Pick an idea” screen (from Something real → Pick an idea), in its groups and order. It always starts with this line:
 
 > **Brave means safe but scary.** If something could really hurt you or someone else, the brave move is to stop and tell a grown-up.
 

@@ -94,7 +94,7 @@ export const plansScreen: Screen = (root, ctx) => {
 
   const list = h('div', { class: 'plans__list', role: 'list' })
   const intro = h('p', { class: 'plans__intro' }, c.intro)
-  const newButton = button(c.newPlan, { variant: 'secondary', size: 'big', icon: 'plus', onClick: () => ctx.navigate('/log') })
+  const newButton = button(c.newPlan, { variant: 'primary', size: 'big', icon: 'plus', onClick: () => ctx.navigate('/log') })
 
   root.appendChild(
     screenLayout({

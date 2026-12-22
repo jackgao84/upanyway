@@ -5,10 +5,12 @@
  * day), and nothing is lost.
  */
 import type { Page } from '@playwright/test'
+import { CAMP_COPY } from '../src/content/copy'
 import { CAIRN_COPY } from '../src/screens/cairn/copy'
 import { LETTERS_COPY } from '../src/screens/flops/copy'
 import { PARENT_COPY } from '../src/screens/parent/copy'
 import {
+  hubTile,
   DEFAULT_NAMES,
   buttonNamed,
   checkScreen,
@@ -56,7 +58,11 @@ async function writeLetter(page: Page, from: string, text: string): Promise<void
 
 /** At camp: open Letters, then the sealed envelope from `from`, and wait for the note. */
 async function openEnvelope(page: Page, from: string, text: string) {
-  const tile = page.locator('.camp__tiles .tile', { has: page.locator('.tile__label', { hasText: /^Letters/ }) })
+  // Camp says a letter is waiting; Looking back has the envelope.
+  await expect(page.locator('.camp__back .tile__note')).toHaveText(CAMP_COPY.backLetters(1))
+  await tap(page.locator('.camp__back'))
+  await expectRoute(page, '/looking-back')
+  const tile = hubTile(page, 'Letters')
   await expect(tile.locator('.tile__count')).toHaveText('1')
   await expect(tile).toHaveAttribute('aria-label', 'Letters, 1 new letter')
   await tap(tile)
@@ -104,6 +110,8 @@ test('a Spotted! letter adds a bonus stone; a second the same day waits for tomo
   await expectRoute(page, '/letters')
   await expect(page.locator('.letters__all-read')).toHaveText(C.allRead)
   await expect(page.getByRole('button', { name: C.readLabel(first) })).toBeVisible()
+  await tap(page.locator('.layout__back'))
+  await expectRoute(page, '/looking-back')
   await tap(page.locator('.layout__back'))
   await expectRoute(page, '/camp')
 
