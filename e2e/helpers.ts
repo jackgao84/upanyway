@@ -905,6 +905,18 @@ export async function gotoCamp(page: Page): Promise<void> {
   await expect(page.locator('.camp__tiles')).toBeVisible()
 }
 
+/** From camp: one of the places kept on Looking back or Your things, by the start of its label. */
+export async function openFromCamp(page: Page, hub: 'looking-back' | 'things', label: string): Promise<void> {
+  await tap(page.locator(hub === 'things' ? '.camp__things' : '.camp__back'))
+  await expectRoute(page, `/${hub}`)
+  await tap(hubTile(page, label))
+}
+
+/** A tile on Looking back or Your things, by the start of its label ("Cairn" also matches "Cairn 4 stones"). */
+export function hubTile(page: Page, label: string): Locator {
+  return page.locator('.tiles .tile', { has: page.locator('.tile__label', { hasText: new RegExp(`^${label}`) }) })
+}
+
 /** The tent button on a climb, back to camp. */
 export async function climbToCamp(page: Page): Promise<void> {
   await tap(page.locator('.climb-hud__camp'))
@@ -938,9 +950,8 @@ export interface QuickLog {
 
 /**
  * On the log flow's first question (#/log): log a brave thing she already did, the quick way — type
- * it, a forecast, skip how finished it feels, skip the worry, "I already did it!", how scary it really
- * was, the first "what happened" chip, an outcome, skip "did anyone notice", no "what I learned",
- * "Add my stone". Ends on the cairn.
+ * it, a forecast, "I already did it!", how it really was, the first "what happened" chip, an outcome,
+ * the one optional question left empty, "Add my stone". Ends on the cairn.
  */
 export async function logDoneBraveThing(page: Page, log: QuickLog): Promise<void> {
   const q = mainHeading(page)
@@ -951,10 +962,6 @@ export async function logDoneBraveThing(page: Page, log: QuickLog): Promise<void
   }
   await expect(q).toHaveText(LOG_COPY.forecast.q)
   await tapWeather(page.locator('.log-fear'), log.forecast ?? 6)
-  await expect(q).toHaveText('How finished does it feel?')
-  await tap(buttonNamed(page, 'Skip'))
-  await expect(q).toHaveText(LOG_COPY.worry.q)
-  await tap(buttonNamed(page, 'Skip'))
   await expect(q).toHaveText('Have you done it yet?')
   await tap(page.getByRole('button', { name: /^I already did it!/ }))
   await expect(q).toHaveText(LOG_COPY.really.q)
@@ -964,14 +971,7 @@ export async function logDoneBraveThing(page: Page, log: QuickLog): Promise<void
   await tap(buttonNamed(page, 'Next'))
   await expect(q).toHaveText('How did it go?')
   await tap(page.getByRole('button', { name: log.outcome ?? 'Wobbly, but I did it' }))
-  await expect(q).toHaveText('Did anyone notice a slip?')
-  await tap(buttonNamed(page, 'Skip'))
-  // After a slip (wobbly or flopped), the optional "tell a friend" question comes first.
-  if ((log.outcome ?? 'Wobbly, but I did it') !== 'Nailed it') {
-    await expect(q).toHaveText('What would you tell a friend who did that?')
-    await tap(buttonNamed(page, 'Skip'))
-  }
-  await expect(q).toHaveText(LOG_COPY.learned.q)
+  // One optional question (they take turns): left empty.
   await tap(buttonNamed(page, 'Add my stone'))
   await expectRoute(page, '/cairn')
 }

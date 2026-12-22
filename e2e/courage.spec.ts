@@ -101,7 +101,6 @@ test('a save from before the update loads at the current version with everything
   expect(backup, 'the v3 text is kept as the backup').toBe(raw)
   // Camp shows the new tiles; chapter 1 is waiting.
   await expect(page.locator('.camp__story .tile__note')).toHaveText(GOAT_STORY_COPY.tileNew)
-  await expect(page.locator('.camp__desk')).toBeVisible()
   await checkScreen(page, 'camp after the update')
 })
 
@@ -201,7 +200,9 @@ test('test mode: the moved trail at the camp desk, in her own words', async ({ p
   d0.helpers.closedTrail = 'p03'
   await seedSave(page, d0)
   await gotoCamp(page)
-  await tap(page.locator('.camp__desk'))
+  await tap(page.locator('.camp__climb'))
+  await expectRoute(page, '/map')
+  await tap(page.locator('.trailmap__desk'))
   await expectRoute(page, '/ask/desk')
   await tap(page.locator('.talk__option', { hasText: fill(ASK_COPY.topicTrail, { n: '3' }) }))
   await tap(buttonNamed(page, ASK_COPY.ownWay))
@@ -451,7 +452,8 @@ test('the festival for real: the first show earns On Stage; Tune the taps can be
 test('the scrappy sign: draw a line, hang it, and it stays up at camp as drawn', async ({ page }) => {
   await seedSave(page, seeded())
   await gotoCamp(page)
-  await tap(page.locator('.camp__sign'))
+  await tap(page.locator('.camp__things'))
+  await tap(page.locator('.things__sign'))
   await expectRoute(page, '/sign')
   await expect(mainHeading(page)).toHaveText(SIGN_COPY.title)
   const hang = buttonNamed(page, SIGN_COPY.hang)
@@ -477,8 +479,9 @@ test('the trail call waits for two scrappy signs', async ({ page }) => {
   d.extras = { opened: { trailCall: new Date().toISOString() } }
   await seedSave(page, d)
   await gotoCamp(page)
-  await expect(page.locator('.camp__sign')).toBeVisible()
-  await expect(page.locator('.camp__trail-call')).toHaveCount(0)
+  await tap(page.locator('.camp__things'))
+  await expect(page.locator('.things__sign')).toBeVisible()
+  await expect(page.locator('.things__trail-call')).toHaveCount(0)
 })
 
 test('the trail call, opened early by a grown-up, after two scrappy signs: one take to record', async ({ page }) => {
@@ -491,7 +494,8 @@ test('the trail call, opened early by a grown-up, after two scrappy signs: one t
   ]
   await seedSave(page, d)
   await gotoCamp(page)
-  await tap(page.locator('.camp__trail-call'))
+  await tap(page.locator('.camp__things'))
+  await tap(page.locator('.things__trail-call'))
   await expectRoute(page, '/trail-call')
   await expect(mainHeading(page)).toHaveText(TRAIL_CALL_COPY.title)
   await expect(buttonNamed(page, TRAIL_CALL_COPY.record)).toBeVisible()

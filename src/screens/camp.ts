@@ -1,17 +1,17 @@
 /**
  * Camp, the hub (#/camp). Her mountain's name, the camp picture — her by the fire, the goat peeking
  * out of the backpack (or, once it has climbed out at Sky Lake, sitting beside her), her real cairn,
- * and every camp decoration her stones have unlocked after the summit — a goat line, and big tiles
- * to everything else: Climb (the Trail Map), Log a brave thing, Plans, Cairn, Weather Station, Hall
- * of Flops, Letters, Wardrobe, Badges, and a small Grown-ups button.
+ * and every camp decoration her stones have unlocked after the summit — a goat line, and four choices
+ * (Decision 105), the ones that help her grow first: Something real (her Plans, or straight to logging
+ * when none wait), the goat's story, Climb, and Looking back. Two small links under them: Your things
+ * (Wardrobe, Badges, the scrappy sign…) and Grown-ups. The camp desk is reached from the climb and the
+ * Trail Map, where it is needed.
  *
  * On entry: waiting stones that fit today go on the cairn (a gentle toast offers to go and see
- * them), a waiting app update is switched on (never mid-climb), and the word "cairn" gets its card
- * the first time. The goat says one line per visit from its campIdle bag (campKey = this visit, so
- * at most one moral line); the very first visit it names Sky Lake as where they're going, and after
+ * them), and a waiting app update is offered (never mid-climb). The goat says one line per visit from
+ * its campIdle bag (campKey = this visit, so at most one moral line); the very first visit it names Sky Lake as where they're going, and after
  * the Sky Lake finale the first visit of each day it remembers the top (its summit lines).
- * No clocks, no streaks, no nagging: the counts on tiles are plain facts (stones, unread letters);
- * Plans never shows how many are still to do.
+ * No clocks, no streaks, no nagging: camp never shows how many plans are still to do.
  *
  * Inside the Family Hub village (the village wrote its address to 'fh-home' on this same origin,
  * village/village-pack.js villageHome()), a "Back to the village" button sits under the mountain's
@@ -19,12 +19,11 @@
  * was. Every other screen leads back to camp, so this is the one way out.
  */
 import './camp.css'
-import { goatAvatar, markWordSeen, now, save, update } from '../app/context'
+import { goatAvatar, now, save, update } from '../app/context'
 import type { Screen } from '../app/router'
 import { applyUpdateIfSafe, onUpdateReady, updateReady } from '../app/sw-register'
 import { CAMP_COPY, fill } from '../content/copy'
-import { ASK_COPY, GOAT_STORY_COPY, SIGN_COPY, TRAIL_CALL_COPY } from '../content/courage'
-import { isTrailCallOffered } from '../model/extras'
+import { GOAT_STORY_COPY } from '../content/courage'
 import { newChapter, refreshStory } from '../model/story'
 import { dayKey } from '../model/clock'
 import { goatVoice, scriptedLine, type SpokenLine } from '../model/goatVoice'
@@ -36,8 +35,8 @@ import type { SaveData } from '../storage/schema'
 import { button, screenLayout, setDisabled, tile, toast, type ToastHandle } from '../ui/components'
 import { h } from '../ui/dom'
 import { goatBubble } from '../ui/goatBubble'
+import type { IconName } from '../ui/icons'
 import { villageHome } from '../village/village-pack'
-import { wordCard, type WordBook } from './climb/cards'
 import { CLIMB_COPY } from './climb/copy'
 import { sunsetLine, sunsetPrompt, type Prompt } from './climb/prompts'
 import { campScene, type CampStone } from './campScene'
@@ -47,7 +46,6 @@ import { trailMarkers } from './map/trail'
 /** Camp words beyond the shared CAMP_COPY (content/copy.ts). Plain facts, no nagging. */
 export const CAMP_SCREEN_COPY = {
   climbNext: (n: number, title: string) => `Pitch ${n}: ${title}`,
-  stones: (n: number) => (n === 1 ? '1 stone' : `${n} stones`),
   seeCairn: 'See the cairn',
   newAtCamp: (names: string[]) =>
     names.length === 1 ? `Something new came with it: ${names[0]}.` : `New things came with them: ${names.join(', ')}.`,
@@ -151,62 +149,22 @@ export const campScreen: Screen = (root, ctx) => {
     return el
   }
 
+  const goat = d.profile.goatName || 'Goat'
+  const storyTitle = fill(GOAT_STORY_COPY.title, { goat })
+  const storyLine = storyNote ?? c.storyNote
+  const backLine = letters ? c.backLetters(letters) : c.backNote
+  const hasPlans = d.brave.some((b) => b.status === 'planned')
+  const choice = (o: { label: string; note: string | null; icon: IconName; cls: string; onClick: () => void }) =>
+    withNote(tile({ label: o.label, icon: o.icon, wide: true, class: o.cls, onClick: o.onClick, ariaLabel: o.note ? `${o.label}. ${o.note}` : undefined }), o.note)
+
   const tiles = h(
     'div',
-    { class: 'tiles camp__tiles' },
-    withNote(
-      tile({
-        label: c.climb,
-        icon: 'mountain',
-        tone: 'meadow',
-        wide: true,
-        onClick: climb,
-        class: 'camp__climb' + (sunset ? ' is-sunset' : ''),
-        ariaLabel: climbNote ? `${c.climb}. ${climbNote}` : undefined,
-      }),
-      climbNote,
-    ),
-    tile({ label: c.log, icon: 'stone', tone: 'coral', wide: true, onClick: go('/log'), class: 'camp__log' }),
-    // Plans is a plain tile: no count of brave things still to do (never a to-do list or a nag).
-    tile({ label: c.plans, icon: 'plans', tone: 'sky', onClick: go('/plans') }),
-    withNote(
-      tile({
-        label: c.cairn,
-        icon: 'cairn',
-        tone: 'leaf',
-        onClick: go('/cairn'),
-        ariaLabel: stones.length ? `${c.cairn}, ${s.stones(stones.length)}` : undefined,
-      }),
-      stones.length ? s.stones(stones.length) : null,
-    ),
-    tile({ label: c.weather, icon: 'weather', tone: 'ridge', onClick: go('/weather') }),
-    tile({ label: c.flops, icon: 'flops', tone: 'plum', onClick: go('/flops') }),
-    tile({
-      label: c.letters,
-      icon: 'letter',
-      tone: 'sun',
-      count: letters,
-      ariaLabel: letters ? c.lettersUnread(letters) : undefined,
-      onClick: go('/letters'),
-    }),
-    tile({ label: c.wardrobe, icon: 'wardrobe', tone: 'crumble', onClick: go('/wardrobe') }),
-    tile({ label: c.badges, icon: 'badge', tone: 'summit', onClick: go('/badges') }),
-    // The courage update: the goat's big song (a note when a new part is open) and the camp desk.
-    withNote(
-      tile({
-        label: fill(GOAT_STORY_COPY.title, { goat: d.profile.goatName || 'Goat' }),
-        icon: 'festival',
-        tone: 'coral',
-        onClick: go('/story'),
-        class: 'camp__story' + (storyNote ? ' has-news' : ''),
-        ariaLabel: storyNote ? `${fill(GOAT_STORY_COPY.title, { goat: d.profile.goatName || 'Goat' })}. ${storyNote}` : undefined,
-      }),
-      storyNote,
-    ),
-    tile({ label: ASK_COPY.campDesk, icon: 'question', tone: 'leaf', onClick: go('/ask/desk'), class: 'camp__desk' }),
-    // The improvement list (v6): a scrappy sign any time; the trail call once it is offered.
-    tile({ label: SIGN_COPY.tile, icon: 'pencil', tone: 'sun', onClick: go('/sign'), class: 'camp__sign' }),
-    isTrailCallOffered(d, now()) ? tile({ label: TRAIL_CALL_COPY.tile, icon: 'sound-on', tone: 'sky', onClick: go('/trail-call'), class: 'camp__trail-call' }) : null,
+    { class: 'tiles tiles--calm camp__tiles' },
+    // Her plans when any wait (never how many), else straight to the first question.
+    choice({ label: c.real, note: c.realNote, icon: 'stone', cls: 'camp__real', onClick: go(hasPlans ? '/plans' : '/log') }),
+    choice({ label: storyTitle, note: storyLine, icon: 'festival', cls: 'camp__story' + (storyNote ? ' has-news' : ''), onClick: go('/story') }),
+    choice({ label: c.climb, note: climbNote, icon: 'mountain', cls: 'camp__climb' + (sunset ? ' is-sunset' : ''), onClick: climb }),
+    choice({ label: c.back, note: backLine, icon: 'cairn', cls: 'camp__back' + (letters ? ' has-news' : ''), onClick: go('/looking-back') }),
   )
 
   // The way back to the village, only when this page runs inside it. The save is written on the way
@@ -238,7 +196,12 @@ export const campScreen: Screen = (root, ctx) => {
             { class: 'camp__right' },
             updateRow,
             tiles,
-            h('div', { class: 'camp__grownups' }, button(c.grownups, { variant: 'ghost', icon: 'grownups', onClick: go('/parent') })),
+            h(
+              'div',
+              { class: 'camp__links' },
+              button(c.things, { variant: 'ghost', class: 'camp__things', onClick: go('/things') }),
+              h('span', { class: 'camp__grownups' }, button(c.grownups, { variant: 'ghost', onClick: go('/parent') })),
+            ),
           ),
         ),
       ],
@@ -270,8 +233,7 @@ export const campScreen: Screen = (root, ctx) => {
     say(idleLine(), 7000)
   })
 
-  // Cards: stones that waited and just went on (with a way to watch them hop onto the cairn), and
-  // the word "cairn" the first time camp shows it.
+  // A card for stones that waited and just went on (with a way to watch them hop onto the cairn).
   const cards: ToastHandle[] = []
   if (placed.length) {
     const message = h(
@@ -288,15 +250,10 @@ export const campScreen: Screen = (root, ctx) => {
     )
     cards.push(toast(message, { icon: 'cairn', tone: 'leaf', durationMs: 9000 }))
   }
-  // The word card is general (it may finish showing on the next screen); the stones card is camp's.
-  const words: WordBook = { seen: () => save().glossarySeen, mark: markWordSeen }
-  // On the first visit it waits a moment: the goat is pointing at the top of the mountain.
-  const wordTimer = setTimeout(() => wordCard(words, 'cairn'), firstVisit ? 6000 : 900)
 
   return () => {
     sunsetCard?.close()
     clearTimeout(timer)
-    clearTimeout(wordTimer)
     offUpdate()
     scene.stop()
     bubble.destroy()

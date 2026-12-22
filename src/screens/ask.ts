@@ -135,7 +135,7 @@ export const askScreen: Screen = (root, ctx) => {
   const goat: Speaker = { name: d.profile.goatName, side: 'left', avatar: () => goatFace(d.profile.look, isGoatOut(d)), tone: 'goat' }
 
   const go = (path: string) => ctx.navigate(path, { replace: true })
-  const leave = () => (from && isPitchOpen(save(), from) ? go(`/climb/${from}`) : go('/camp'))
+  const leave = () => (from && isPitchOpen(save(), from) ? go(`/climb/${from}`) : ctx.back('/camp'))
 
   root.appendChild(
     screenLayout({

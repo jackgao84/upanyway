@@ -734,7 +734,7 @@ function buildReview(): { markdown: string; placed: Placed; goat: Section[] } {
 
   para(`## 1. Brave ideas (${braveCount})`)
   para(
-    `Her “${LOG_COPY.ideas.title}” screen (from Log a brave thing), in its groups and order. It always starts with this line:`,
+    `Her “${LOG_COPY.ideas.title}” screen (from Something real → Pick an idea), in its groups and order. It always starts with this line:`,
   )
   para(`> **${md(LOG_COPY.ideas.brave)}** ${md(LOG_COPY.ideas.care)}`)
   para(

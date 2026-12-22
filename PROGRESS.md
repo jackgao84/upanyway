@@ -6,12 +6,18 @@
 
 ## Status
 
-- **Older voice (owner follow-up, Decision 104): built on branch `older`, stacked on `improve-list`; not
-  merged.** Pressure, hardest part and next-time questions in place of "how scary"; a drier, older goat; six
+- **The simpler camp (owner follow-up, Decision 105): built on branch `simpler-camp`; the owner said
+  make it live (2026-12-22).** Four choices at camp, Looking back and Your things, a shorter log
+  with one optional question that takes turns, calmer tiles. No schema change. Checks: (2026-12-22)
+  typecheck clean; check:stubs clean; vitest 733/733 (new `reflect.test.ts`; levels 45/45 included); build
+  clean; REVIEW.md regenerated; privacy scan clean. Playwright, every spec on all three projects, run in
+  parts: all passed except one phone run of courage "watchers for real", where a climbing drag did not
+  register; repeated alone it passed 4 of 4. The camp's story note was reworded after that; camp-screens and
+  brave were run again on the final build (iPad portrait and phone): 16 passed.
+- **Older voice (owner follow-up, Decision 104): merged and live (PR #5).** Pressure, hardest part and next-time questions in place of "how scary"; a drier, older goat; six
   idea cards for an older kid. Checks (2026-12-20): typecheck clean; check:stubs clean; validate 28/28;
   vitest 728/728; review regenerated; build clean. Playwright runs on the pull request.
-- **The improvement list (owner follow-up, Decision 103): built and checked on branch `improve-list`;
-  not merged.** Schema v6. Campfire Night (a playable show for part two's new song); "Will anyone notice?"
+- **The improvement list (owner follow-up, Decision 103): merged and live (PR #4).** Schema v6. Campfire Night (a playable show for part two's new song); "Will anyone notice?"
   before and "What would you tell a friend?" after a slip, read back on the stone; the Weather Station's
   "Before it felt finished" and "Will anyone notice? In real life"; a plan's own no-more-changes day; the
   grown-ups' cairn page shows these answers; the scrappy sign; the trail call and the scramble line (both
@@ -20,16 +26,14 @@
   passed (8 files, 28 tests, the scramble line's own 7 included); vitest 728/728 in 58 files; review 5/5
   with REVIEW.md regenerated; build clean. Playwright specs added or updated (brave, courage) but not run
   here: they run on the pull request. Privacy scan of the diff: clean.
-- **Keep going after a slip (owner follow-up, Decision 101): built and checked on branch `keep-going`; NOT
-  merged.** Part two of the goat's story (Decision 102) is merged into this branch.
+- **Keep going after a slip (owner follow-up, Decision 101): merged and live (PR #2).** Part two of the goat's story (Decision 102) is merged into this branch.
   The festival's end card and goat notice, in one plain sentence with no number, when some beats slipped by
   and she kept drumming; a new happened chip "I slipped up, and I kept going"; two brave ideas and two Oops
   Missions about showing something unfinished and not restarting after a slip. No schema change. Checks
   (2026-12-18): typecheck clean (both configs); check:stubs clean; validate passed; vitest 678/678 in 53
   files (new `keptGoing` tests in `festival.test.ts`); review regenerated; build clean. Playwright runs on
   the pull request (GitHub's Mac runners). Privacy scan of the diff and commit message: clean.
-- **The goat's story, part two: "A new song" (owner follow-up, Decision 102): built and checked on branch
-  `goat-new-song`; not merged.** Three more chapters after the festival (c5 "Not ready yet", c6 "The hum in
+- **The goat's story, part two: "A new song" (owner follow-up, Decision 102): merged and live (PR #3).** Three more chapters after the festival (c5 "Not ready yet", c6 "The hum in
   the middle", c7 "Campfire Night"), a recall beat that quotes her newest advice back, a "Part two" heading
   on the story list, new scenes, and grown-up copy. No schema change. Checks (2026-12-18): typecheck clean
   (both configs); check:stubs clean; vitest 681/681 in 53 files; review 5/5 with REVIEW.md regenerated
@@ -48,15 +52,14 @@
   that slow runner, and the same seven failed on an unchanged copy of main in the same environment, so
   they are the runner, not this change. Still worth one local whole-suite run before merging. Privacy scan of the diff and commit
   message: clean.
-- **The Family Hub village (owner follow-up, Decision 99): built, checked and committed; not pushed.** Inside
+- **The Family Hub village (owner follow-up, Decision 99): merged and live.** Inside
   the village, camp has "Back to the village"; at the old address, Grown-ups → Backup and data has "Moving to
   the village" with Pack for the village. `src/village/village-pack.js` + `.d.ts` are byte-for-byte copies
   from familyhub (`cmp` identical). No storage name added, no save change, no test added or changed. Checks
   (2026-12-06): typecheck clean (both configs); check:stubs clean; validate 21 + 17 passed; vitest 664/664 in
   52 files; build clean (precache unchanged, 11 files); Playwright, the whole suite on all three projects
   with PW_WORKERS=2: 136 passed + 2 skipped (the phone-only sideways-keyboard test on the two iPad projects).
-- **Courage update (owner follow-up): built, checked and committed; NOT pushed — waiting for the owner to
-  say push.** See "Courage update" below for the requirements, design and per-part status (parts 0–7 done).
+- **Courage update (owner follow-up): merged and live (pushed 2026-11-22).** See "Courage update" below for the requirements, design and per-part status (parts 0–7 done).
   Final checks (2026-11-22): typecheck clean (both configs); check:stubs clean (the one new "placeholder"
   hit is the conversation field's input hint); validate 21 + 17 passed; vitest 661/661 in 52 files (review
   5/5, REVIEW.md current); Playwright, the whole suite on all three projects with PW_WORKERS=2: 136 passed +
@@ -810,10 +813,13 @@ Failing pitch → edit the LEVEL. Never the validator, thresholds or tolerances.
     else, stop and tell a grown-up) ≈ 10 s → `cheer` ("{names} can read your cairn to cheer you on.") →
     `#/climb/p01`. The lesson whipper counts (stats, first-whipper badge, its pose).
 - **Camp** `#/camp`: cozy scene (tent, fire, cairn, the goat peeking from the backpack, idle line; first
-  visit: goat names Sky Lake as where they're going) + big buttons: Climb (Trail Map), Log a brave thing,
-  Plans (no count), Cairn, Weather Station, Hall of Flops, Letters (unread count), Wardrobe, Badges, small
-  grown-ups (PIN) button. Waiting stones are placed here on a new day (their hop plays at the next cairn
+  visit: goat names Sky Lake as where they're going) + four choices (Decision 105): **Something real** (→
+  `#/plans` when a plan waits, else `#/log`), the goat's story, Climb (Trail Map), **Looking back** (its note
+  says when a letter waits). Two small links under them: Your things, Grown-ups (PIN). Waiting stones are placed here on a new day (their hop plays at the next cairn
   visit). Only inside the Family Hub village (Decision 99): "Back to the village" under the mountain's name.
+- **Looking back** `#/looking-back`: her last three real things (a tap opens the stone's story), then Cairn
+  (n stones), Weather Station, Hall of Flops, Letters (unread count).
+- **Your things** `#/things`: Wardrobe, Badges, Scrappy sign, and the trail call when it is offered.
 - **Climb** `#/climb/:id[?night=1]`: full-bleed canvas + DOM HUD (camp button, sinking sun — no numbers,
   goat bubble, beta button when offered). A hidden pitch (typed URL) shows "The trail ahead is hidden." with the
   map's sentence for what's missing, and Back to camp. Non-blocking toasts: "New flop unlocked!", word cards,
@@ -823,14 +829,15 @@ Failing pitch → edit the LEVEL. Never the validator, thresholds or tolerances.
   1b `ideas` screen: idea + Oops cards, ALWAYS shows the brave-vs-dangerous line at the top; cards a grown-up
   hid are left out, a group with none left has no heading or jump chip, and with no cards at all it says "No
   idea cards right now. Go back and type your brave thing in your own words.") → 2
-  `forecast` (fear scale, tap = next) → 2b `howFinished` (optional, 0–10 chips, tap = next, Skip;
-  Decision 100) → 3 `worry` (optional, Skip) → 4 `when` ("I'll do it later" → saved
-  to Plans → `#/plans` with goat line | "I already did it!") → 5a `really` (fear scale) → 5b `happened`
-  (one line, quick chips, required) → 5c `outcome` (Nailed it / Wobbly, but I did it / Flopped — and I'm
-  still here) → 5c2 `noticed` (optional, four cards, Skip; Decision 100) → 5d `learned` (optional, chips) → `#/cairn?new=<id>` stacking animation + goat stone line
+  `forecast` (fear scale, tap = next) → 3 `when`. "I'll do it later" → one optional question looking ahead
+  (`worry`, `howFinished` or `willNotice`) → `#/plans` with a goat line. "I already did it!" → 4 `really` (fear
+  scale) → 5 `happened` (one line, quick chips, required) → 6 `outcome` (Nailed it / Wobbly, but I did it /
+  Flopped — and I'm still here) → 7 one optional question looking back (`learned`, `noticed`, `friend` or
+  `howFinished`), with "Add my stone" → `#/cairn?new=<id>` stacking animation + goat stone line. Which optional
+  question comes is `model/reflect.ts` (Decision 105); empty answers are left out.
   (over-cap: "The cairn's full for today — this stone goes on tomorrow." and a waiting stone beside the
   pile, tappable).
-- **Plans** `#/plans`: each plan: "I did it!" (→ 5a–5d), "Not today" (goat: "Fear won this round. That's
+- **Plans** `#/plans`: each plan: "I did it!" (→ 4–7), "Not today" (goat: "Fear won this round. That's
   allowed." + offer "Make it smaller?"; nothing else changes), "Make it smaller" (half of it / with someone
   first / practise at home first / write my own → a NEW plan, `smallerOf` = original, asks its own
   forecast; the original stays unchanged). No dates, counters, streaks or expiry shown.
@@ -847,7 +854,7 @@ Failing pitch → edit the LEVEL. Never the validator, thresholds or tolerances.
 - **Letters** `#/letters`: envelopes; opening one reads the Spotted! note and places a bonus stone (1/day,
   else waits).
 - **Wardrobe** `#/wardrobe`: the designer + unlocked gear. **Badges** `#/badges`. **Finale** `#/finale`.
-- **Map** `#/map`: the mountain with Sky Lake at the top; 16 pitch markers by zone; a hidden pitch opens the
+- **Map** `#/map` (Ranger station and Camp desk links under the big button): the mountain with Sky Lake at the top; 16 pitch markers by zone; a hidden pitch opens the
   trailhead card (`map/trailhead.ts`, Decision 89): "Pitch 4", the headline (`MAP_COPY.locked.headline`: "1
   more stone opens this trail." / "Climb Pitch 4 to open this trail." / "Climb Pitch 4 and add 2 more stones to
   open this trail."), when stones are missing a row of stones (have filled, needed dashed) with "This trail
@@ -1681,6 +1688,24 @@ Test mode never writes stats, poses, badges, stones or attempts.
     the cairn read-out) explain the pressure wording. *Not changed:* the art (the goat is still drawn small
     and fluffy, peeking from the backpack), the fall poses and the Hall of Flops, the goat's story chapters
     (its own stage fright, three baby words removed), and the Watchers' "how many will laugh?".
+
+105. **The simpler camp (owner follow-up).** The owner feels she is in a period of growing up and asked for a
+    cleaner screen, so she can focus on the parts that help her grow. Camp had 12 near-equal tiles (13 with the
+    trail call), the last row off the bottom of an upright iPad, and logging one brave thing could take 12
+    questions. (a) *Camp*: four choices, real life first: Something real, the goat's story, Climb, Looking back.
+    Something real opens her Plans when any wait (never saying how many), else the log. (b) *Looking back* is a
+    page to go through together: her last three real things, each opening its story, then the Cairn, Weather
+    Station, Hall of Flops and Letters. Camp's note says when a letter is waiting. (c) *Your things*: Wardrobe,
+    Badges, the scrappy sign, the trail call. (d) *The camp desk* left camp for the Trail Map, beside the ranger
+    station; the climb's Ask button is unchanged. (e) *The log* asks one optional question instead of up to six
+    (`model/reflect.ts`): one looking ahead for a plan, one looking back for a done thing. They take turns by how
+    many things are logged, never at random and never by her numbers; "tell a friend" only after a slip; a plan
+    with a guess about who will notice always gets "Did anyone notice?", so the Weather Station can still pair
+    them. Trade-off accepted: "Before it felt finished" and "Will anyone notice?" fill up more slowly. How the
+    pressure looked and was, what happened and how it went are always asked: the stones, badges and Weather
+    Station need them. (f) *Look*: plain paper tiles, one ink colour, one accent (Something real). *Not
+    changed:* no feature, stored answer, badge, reward or save field was removed, and there is no migration. The
+    word "cairn" is now explained on Looking back, where the word first shows.
 
 ## Known issues
 

@@ -1,0 +1,71 @@
+/* Looking back and Your things (the simpler camp). */
+.looking-back .layout__body,
+.things .layout__body {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  width: 100%;
+  max-width: calc(680px + 2 * var(--gutter));
+  margin: 0 auto;
+}
+.looking-back__tiles,
+.things__tiles {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.lately {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lately__title {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: 850;
+  color: var(--ink-soft);
+}
+.lately__empty {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--fs-md);
+}
+.lately__row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 72px;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1.5px var(--edge);
+}
+.lately__row.is-pressed {
+  background: var(--paper-2);
+}
+.lately__words {
+  flex: 1;
+  min-width: 0;
+}
+.lately__text {
+  display: block;
+  font-size: var(--fs-md);
+  font-weight: 800;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.lately__how {
+  display: block;
+  margin-top: 3px;
+  color: var(--ink-soft);
+  font-size: var(--fs-sm);
+  font-weight: 650;
+}
+.lately__go {
+  flex: none;
+  color: var(--ink-soft);
+}

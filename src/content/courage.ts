@@ -73,7 +73,7 @@ export const ASK_COPY = {
   /** The climb's button at the camp under a misty stretch. */
   askRanger: 'Ask at the ranger station',
   askDesk: 'Ask at the camp desk',
-  /** The Trail Map's way to the ranger station, and camp's tile for the desk. */
+  /** The Trail Map's ways to the ranger station and the camp desk. */
   rangerStation: 'Ranger station',
   campDesk: 'Camp desk',
 } as const

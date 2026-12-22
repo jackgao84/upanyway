@@ -542,3 +542,11 @@
     opacity: 0.8;
   }
 }
+
+/* The two helpers, side by side under the big button. */
+.trailmap__ask {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 18px;
+}

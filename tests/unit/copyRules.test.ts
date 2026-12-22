@@ -13,7 +13,7 @@ import { CHEER } from '../../src/content/cheer'
 import * as COURAGE_COPY from '../../src/content/courage'
 import { ASK, HELPERS, STEP_WORDS } from '../../src/content/helpers'
 import { CHAPTERS } from '../../src/content/goatStory'
-import { CAMP_COPY, GATE_COPY, RECOVERY_COPY, SETUP_COPY } from '../../src/content/copy'
+import { CAMP_COPY, GATE_COPY, LOOKING_BACK_COPY, RECOVERY_COPY, SETUP_COPY, THINGS_COPY } from '../../src/content/copy'
 import { FALL_POSES } from '../../src/content/fallPoses'
 import { glossary } from '../../src/content/glossary'
 import { FRIEND_CHIPS, HAPPENED_CHIPS } from '../../src/content/happenedChips'
@@ -65,6 +65,8 @@ const KID_NARRATOR = {
   STORY_SCENES: CHAPTERS.map((ch) => ({ title: ch.title, blurb: ch.blurb, beats: ch.beats.map((b) => ('ask' in b ? { ask: b.ask, says: b.options.map((o) => o.says) } : 'who' in b && b.who !== 'goat' ? b.text : '')) })),
   SETUP_COPY,
   CAMP_COPY,
+  LOOKING_BACK_COPY,
+  THINGS_COPY,
   CLIMB_COPY,
   LESSON_COPY,
   CAIRN_COPY,

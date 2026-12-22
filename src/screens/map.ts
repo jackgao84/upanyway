@@ -299,8 +299,13 @@ export const mapScreen: Screen = (root, ctx) => {
     // The intro (with the first-time card for "pitch") rides in the footer, so scrolling the map to
     // her marker never hides it under the header.
     body: [frame],
-    // The ranger station sits by the trail (courage update): ask about anything misty up there.
-    footer: [intro, footerButton, button(ASK_COPY.rangerStation, { variant: 'ghost', icon: 'question', class: 'trailmap__ranger', onClick: () => ctx.navigate('/ask/ranger') })],
+    // The two helpers (courage update): ask about anything misty up there, or where a trail went.
+    footer: [intro, footerButton, h(
+      'div',
+      { class: 'trailmap__ask' },
+      button(ASK_COPY.rangerStation, { variant: 'ghost', class: 'trailmap__ranger', onClick: () => ctx.navigate('/ask/ranger') }),
+      button(ASK_COPY.campDesk, { variant: 'ghost', class: 'trailmap__desk', onClick: () => ctx.navigate('/ask/desk') }),
+    )],
   })
   root.appendChild(layout)
   buildLayer()

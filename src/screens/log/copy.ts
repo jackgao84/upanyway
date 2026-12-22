@@ -10,7 +10,6 @@ export const LOG_COPY = {
   toCamp: 'Back to camp',
   toPlans: 'Back to Plans',
   next: 'Next',
-  skip: 'Skip',
   /** Pressure scale hint under both weather questions. */
   tapWeather: '0 is no pressure at all. 10 is huge.',
   what: {
@@ -39,6 +38,9 @@ export const LOG_COPY = {
     q: 'How finished does it feel?',
     hint: 'Only if you want to. 0 is just started, 10 is all done.',
     label: 'How finished does it feel? 0 to 10',
+    /** Asked after she has done it. */
+    qDid: 'How finished did it feel?',
+    labelDid: 'How finished did it feel? 0 to 10',
   },
   willNotice: {
     q: 'If you slip, will anyone notice?',
@@ -106,6 +108,7 @@ export const LOG_COPY = {
     really: 'Really',
     weather: (label: string, n: number) => `${label}, ${n}`,
   },
+  savePlan: 'Save it for later',
   saved: 'Saved to your Plans.',
 } as const
 

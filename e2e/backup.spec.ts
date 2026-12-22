@@ -128,7 +128,10 @@ test('download a backup, start over, and restore it exactly', async ({ page, fre
   await expectRoute(page, '/parent/home')
   await tap(page.getByRole('button', { name: PARENT_COPY.home.backToCamp }).last())
   await expectRoute(page, '/camp')
-  await expect(page.locator('.camp__tiles')).toContainText(`${totalStones(before)} stones`)
+  await tap(page.locator('.camp__back'))
+  await expect(page.locator('.looking-back__tiles')).toContainText(`${totalStones(before)} stones`)
+  await tap(page.locator('.layout__back'))
+  await expectRoute(page, '/camp')
   await openGrownups(page, DEFAULT_PIN)
 
   // Another device with a different climber: paste the backup text instead.

@@ -162,7 +162,7 @@ export const trailCallScreen: Screen = (root, ctx) => {
     screenLayout({
       class: 'trail-call sign',
       title: c.title,
-      back: () => ctx.navigate('/camp'),
+      back: () => ctx.back('/camp'),
       backLabel: c.camp,
       body: [h('div', { class: 'sign__bubble' }, bubble.el), body],
     }),

@@ -1,6 +1,6 @@
 /**
  * Every camp screen and every grown-ups' page, on every project, reached the way she (or a grown-up)
- * would: by tapping camp's tiles, the Hall's three rooms, every Wardrobe tab, and the grown-ups' cards
+ * would: by tapping camp's four choices, Looking back, Your things, the Hall's three rooms, every Wardrobe tab, and the grown-ups' cards
  * behind the PIN door. Each one shows its main heading, the mute toggle, finger-sized targets (48 px),
  * no sideways scrolling, 16 px text fields and no console errors. Three climbers:
  *
@@ -8,8 +8,10 @@
  * - well into the game: stones, plans, a framed flop, letters (one sealed), badges, poses;
  * - after Sky Lake: the goat out of the pack, treasures in the Wardrobe, the day/night map.
  */
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { CHEER } from '../src/content/cheer'
+import { CAMP_COPY, LOOKING_BACK_COPY, THINGS_COPY } from '../src/content/copy'
+import { SIGN_COPY } from '../src/content/courage'
 import { WEATHER_COPY, CAIRN_COPY } from '../src/screens/cairn/copy'
 import { BADGES_COPY, HALL_COPY, LETTERS_COPY } from '../src/screens/flops/copy'
 import { LOG_COPY, PLANS_COPY } from '../src/screens/log/copy'
@@ -22,6 +24,7 @@ import {
   expect,
   expectRoute,
   gotoCamp,
+  hubTile,
   mainHeading,
   openGrownups,
   openParentPage,
@@ -36,20 +39,15 @@ import {
 
 test.describe.configure({ timeout: 180_000 })
 
-/** A camp tile by the start of its label ("Cairn" also matches "Cairn 4 stones"). */
-function campTile(page: Page, label: string) {
-  return page.locator('.camp__tiles .tile', { has: page.locator('.tile__label', { hasText: new RegExp(`^${label}`) }) })
-}
-
-/** Tap a camp tile, check the screen it opens, run `inside`, then come back to camp. */
-async function visit(page: Page, label: string, route: string, heading: string, inside?: () => Promise<void>): Promise<void> {
-  await tap(campTile(page, label))
+/** Tap a tile or link, check the screen it opens, run `inside`, then come back to `home`. */
+async function visit(page: Page, from: Locator, route: string, heading: string, inside?: () => Promise<void>, home = '/camp'): Promise<void> {
+  await tap(from)
   await expectRoute(page, route)
   await expect(mainHeading(page), `${route} heading`).toHaveText(heading)
   await checkScreen(page, route)
   if (inside) await inside()
   await tap(page.locator('.layout__back'))
-  await expectRoute(page, '/camp')
+  await expectRoute(page, home)
 }
 
 /** Every room of the Hall of Flops. */
@@ -79,15 +77,31 @@ async function wardrobeTabs(page: Page, count: number): Promise<void> {
 async function kidScreens(page: Page, d: SaveData, opts: { tabs: number }): Promise<void> {
   await expect(mainHeading(page)).toHaveText(d.profile.mountainName)
   await checkScreen(page, 'camp')
-  await visit(page, 'Climb', '/map', MAP_COPY.title)
-  await visit(page, 'Log a brave thing', '/log', LOG_COPY.what.q)
-  await visit(page, 'Plans', '/plans', PLANS_COPY.title)
-  await visit(page, 'Cairn', '/cairn', CAIRN_COPY.title)
-  await visit(page, 'Weather Station', '/weather', WEATHER_COPY.title)
-  await visit(page, 'Hall of Flops', '/flops', HALL_COPY.title, () => hallRooms(page))
-  await visit(page, 'Letters', '/letters', LETTERS_COPY.title)
-  await visit(page, 'Wardrobe', '/wardrobe', 'Wardrobe', () => wardrobeTabs(page, opts.tabs))
-  await visit(page, 'Badges', '/badges', BADGES_COPY.title)
+  // Four choices, and only four.
+  await expect(page.locator('.camp__tiles .tile')).toHaveCount(4)
+  await visit(page, page.locator('.camp__climb'), '/map', MAP_COPY.title)
+  // Something real: her plans when any wait, else straight to the first question.
+  if (d.brave.some((b) => b.status === 'planned')) {
+    await visit(page, page.locator('.camp__real'), '/plans', PLANS_COPY.title, () =>
+      visit(page, page.getByRole('button', { name: PLANS_COPY.newPlan }), '/log', LOG_COPY.what.q, undefined, '/plans'),
+    )
+  } else {
+    await visit(page, page.locator('.camp__real'), '/log', LOG_COPY.what.q)
+  }
+  await visit(page, page.locator('.camp__back'), '/looking-back', LOOKING_BACK_COPY.title, async () => {
+    const home = '/looking-back'
+    await expect(page.locator('.lately__row')).toHaveCount(Math.min(3, d.brave.filter((b) => b.status === 'done').length))
+    await visit(page, hubTile(page, 'Cairn'), '/cairn', CAIRN_COPY.title, undefined, home)
+    await visit(page, hubTile(page, 'Weather Station'), '/weather', WEATHER_COPY.title, undefined, home)
+    await visit(page, hubTile(page, 'Hall of Flops'), '/flops', HALL_COPY.title, () => hallRooms(page), home)
+    await visit(page, hubTile(page, 'Letters'), '/letters', LETTERS_COPY.title, undefined, home)
+  })
+  await visit(page, page.locator('.camp__things'), '/things', THINGS_COPY.title, async () => {
+    const home = '/things'
+    await visit(page, hubTile(page, 'Wardrobe'), '/wardrobe', 'Wardrobe', () => wardrobeTabs(page, opts.tabs), home)
+    await visit(page, hubTile(page, 'Badges'), '/badges', BADGES_COPY.title, undefined, home)
+    await visit(page, hubTile(page, SIGN_COPY.tile), '/sign', SIGN_COPY.title, undefined, home)
+  })
 }
 
 /** The grown-ups' home and each of its pages, through the PIN door. */
@@ -136,7 +150,7 @@ test('a climber well into the game: every camp screen and grown-ups page', async
   const d = richSave()
   await seedSave(page, d)
   await gotoCamp(page)
-  await expect(campTile(page, 'Letters').locator('.tile__count')).toHaveText('1')
+  await expect(page.locator('.camp__back .tile__note')).toHaveText(CAMP_COPY.backLetters(1))
   await kidScreens(page, d, { tabs: 6 })
   const worries = d.brave.map((b) => b.worry?.trim()).filter((w): w is string => !!w)
   expect(worries.length, 'the save has a worry to read').toBeGreaterThan(0)
@@ -149,7 +163,7 @@ test('after Sky Lake: every camp screen, with treasures and the night map', asyn
   await gotoCamp(page)
   await kidScreens(page, d, { tabs: 7 })
   // By moonlight every pitch is open.
-  await tap(campTile(page, 'Climb'))
+  await tap(page.locator('.camp__climb'))
   await expectRoute(page, '/map')
   await tap(page.getByRole('radio', { name: MAP_COPY.night }))
   await expect(page.locator('.trail-pin')).toHaveCount(16)

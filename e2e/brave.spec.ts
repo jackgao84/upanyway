@@ -1,21 +1,18 @@
 /**
- * Logging real brave things, on every project, by touch.
+ * Logging real brave things, on every project, by touch (the shorter log, Decision 105).
  *
- * 1. "I already did it!": every question of the log flow in turn (typed brave thing, Fear Forecast,
- *    how finished it feels, worry, how scary it really was, what happened from a chip, "Flopped — and
- *    I'm still here", did anyone notice a slip, what she learned from a chip), with Back keeping every
- *    answer → the cairn drops the new stone (placed today) and reads it back, how finished it felt and
- *    who noticed included → the Hall of Flops hangs it in "My flops" with what she learned as its
- *    caption → the Weather Station waits for two more (its friendly empty state, one slot filled).
- * 2. "I'll do it later": an idea card (how finished skipped) → a plan on Plans → "Not today" (the
- *    goat's exact words, and nothing about the plan changes) → "Make it smaller" → a NEW plan that
- *    points at the first one, which stays exactly as it was → "I did it!" on the smaller step (did
- *    anyone notice skipped) → its stone on the cairn.
- * 3. A plan with how finished it felt: "I did it!" doesn't ask it again, the plan keeps it, and the
- *    stone reads it back with no "noticed" line when that was skipped.
+ * 1. "I already did it!": what, pressure, when, really, what happened, how it went and one optional
+ *    question, with Back keeping every answer → the cairn drops the new stone → the Hall of Flops hangs
+ *    it with what she learned → Looking back lists it → the Weather Station waits for two more.
+ * 2. "I'll do it later": an idea card → a plan → "Not today" (the goat's exact words, and nothing about
+ *    the plan changes) → "Make it smaller" → a NEW plan that points at the first one → "I did it!".
+ * 3. The other optional questions, each in its turn, stored alone and read back on the stone.
+ * 4. A guess about who will notice, saved on a plan, is always asked about afterwards.
+ * 5. Showing it unfinished: the Weather Station's lists, and a plan's no-more-changes day.
  */
 import type { Page } from '@playwright/test'
 import { FRIEND_CHIPS, HAPPENED_CHIPS } from '../src/content/happenedChips'
+import type { BraveThing } from '../src/storage/schema'
 import { IDEAS } from '../src/content/ideas'
 import { LEARN_CHIPS } from '../src/content/learnChips'
 import { SMALLER_WAYS, smallerText } from '../src/content/smaller'
@@ -29,7 +26,9 @@ import {
   expect,
   expectRoute,
   gotoCamp,
+  hubTile,
   mainHeading,
+  openFromCamp,
   readSave,
   seedSave,
   settle,
@@ -72,7 +71,7 @@ async function openStone(page: Page, id: string): Promise<void> {
 test('logs a brave thing she already did, flopped — and still here, all the way to the museum', async ({ page }) => {
   await seedSave(page, climberSave())
   await gotoCamp(page)
-  await tap(page.locator('.camp__log'))
+  await tap(page.locator('.camp__real'))
   await expectRoute(page, '/log')
 
   // 1. What's the brave thing? Next waits for words.
@@ -91,58 +90,24 @@ test('logs a brave thing she already did, flopped — and still here, all the wa
   await checkScreen(page, 'log: forecast')
   await tapWeather(page.locator('.log-fear'), 8)
 
-  // 2b. How finished does it feel? (optional) One tap on a number moves on; no Next until answered.
-  await expectQuestion(page, L.howFinished.q)
-  await expect(page.getByText(L.howFinished.hint)).toBeVisible()
-  const numbers = page.locator('.log-finished')
-  await expect(numbers.getByRole('button')).toHaveCount(11)
-  await expect(buttonNamed(page, L.skip)).toBeVisible()
-  await expect(buttonNamed(page, L.next)).toHaveCount(0)
-  await checkScreen(page, 'log: how finished')
-  await tap(buttonNamed(numbers, '4'))
-
-  // 2c. If you slip, will anyone notice? (optional; only after how finished was answered)
-  await expectQuestion(page, L.willNotice.q)
-  await expect(page.locator('.log-choice--will-notice')).toHaveText([L.willNotice.nobody, L.willNotice.someone, L.willNotice.everyone, L.willNotice.unsure])
-  await checkScreen(page, 'log: will anyone notice')
-  await tap(buttonNamed(page, L.willNotice.everyone))
-
-  // 3. The worry (optional).
-  await expectQuestion(page, L.worry.q)
-  await checkScreen(page, 'log: worry')
-  await typeInto(page.getByRole('textbox', { name: L.worry.label }), 'I forget the words')
-
-  // Back three times and forward again: every answer is kept (Next keeps it, a tap would change it).
-  await stepBack(page)
-  await expectQuestion(page, L.willNotice.q)
-  await expect(buttonNamed(page, L.willNotice.everyone)).toHaveAttribute('aria-pressed', 'true')
-  await stepBack(page)
-  await expectQuestion(page, L.howFinished.q)
-  await expect(buttonNamed(numbers, '4')).toHaveAttribute('aria-pressed', 'true')
-  await expect(numbers.locator('[aria-pressed="true"]')).toHaveCount(1)
+  // Back and forward again: the answer is kept (Next keeps it, a tap would change it).
+  await expectQuestion(page, L.when.q)
   await stepBack(page)
   await expectQuestion(page, L.forecast.q)
   await expect(page.locator('.log-fear').getByRole('radio', { name: /^8,/ })).toHaveAttribute('aria-checked', 'true')
   await tap(buttonNamed(page, L.next))
-  await expectQuestion(page, L.howFinished.q)
-  await tap(buttonNamed(page, L.next))
-  await expectQuestion(page, L.willNotice.q)
-  await tap(buttonNamed(page, L.next))
-  await expectQuestion(page, L.worry.q)
-  await expect(page.getByRole('textbox', { name: L.worry.label })).toHaveValue('I forget the words')
-  await tap(buttonNamed(page, L.next))
 
-  // 4. Done yet? "I already did it!"
+  // 3. Done yet? "I already did it!"
   await expectQuestion(page, L.when.q)
   await checkScreen(page, 'log: when')
   await tap(page.getByRole('button', { name: new RegExp(`^${L.when.did}`) }))
 
-  // 5a. How scary was it really?
+  // 4. How scary was it really?
   await expectQuestion(page, L.really.q)
   await checkScreen(page, 'log: really')
   await tapWeather(page.locator('.log-fear'), 3)
 
-  // 5b. What actually happened? A chip fills the line (and lights up).
+  // 5. What actually happened? A chip fills the line (and lights up).
   await expectQuestion(page, L.happened.q)
   await expect(buttonNamed(page, L.next)).toBeDisabled()
   await checkScreen(page, 'log: happened')
@@ -153,7 +118,7 @@ test('logs a brave thing she already did, flopped — and still here, all the wa
   await expect(page.getByRole('textbox', { name: L.happened.label })).toHaveValue(happened)
   await tap(buttonNamed(page, L.next))
 
-  // 5c. How did it go? All three ways are the same size.
+  // 6. How did it go? All three ways are the same size.
   await expectQuestion(page, L.outcome.q)
   const outcomes = page.locator('.log-choice--outcome')
   await expect(outcomes).toHaveCount(3)
@@ -162,40 +127,7 @@ test('logs a brave thing she already did, flopped — and still here, all the wa
   await checkScreen(page, 'log: outcome')
   await tap(page.getByRole('button', { name: L.outcome.flopped }))
 
-  // 5c2. Did anyone notice a slip? (optional) Four answers, the same size, and no goat reacting.
-  await expectQuestion(page, L.noticed.q)
-  const noticed = page.locator('.log-choice--noticed')
-  await expect(noticed).toHaveCount(4)
-  await expect(noticed).toHaveText([L.noticed.nobody, L.noticed.someone, L.noticed.none, L.noticed.unsure])
-  const heights = await noticed.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().height)))
-  expect(new Set(heights).size, `the four answers are the same height (${heights.join(', ')})`).toBe(1)
-  await expect(page.locator('.log .goat-bubble')).toHaveCount(0)
-  await expect(buttonNamed(page, L.next)).toHaveCount(0)
-  await checkScreen(page, 'log: noticed')
-  await tap(buttonNamed(page, L.noticed.someone))
-
-  // 5c3. After a slip: what would you tell a friend who did that? (optional; a chip or her own words)
-  await expectQuestion(page, L.friend.q)
-  await checkScreen(page, 'log: tell a friend')
-  const friend = FRIEND_CHIPS[0]
-  await tap(buttonNamed(page.locator('.log-chips'), friend))
-  await expect(page.getByRole('textbox', { name: L.friend.label })).toHaveValue(friend)
-  await tap(buttonNamed(page, L.next))
-
-  // Back from what she learned: the answers are still there, and Next keeps them.
-  await expectQuestion(page, L.learned.q)
-  await stepBack(page)
-  await expectQuestion(page, L.friend.q)
-  await expect(page.getByRole('textbox', { name: L.friend.label })).toHaveValue(friend)
-  await stepBack(page)
-  await expectQuestion(page, L.noticed.q)
-  await expect(buttonNamed(page, L.noticed.someone)).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.locator('.log-choice--noticed[aria-pressed="true"]')).toHaveCount(1)
-  await tap(buttonNamed(page, L.next))
-  await expectQuestion(page, L.friend.q)
-  await tap(buttonNamed(page, L.next))
-
-  // 5d. What did I learn? (optional) After a flop: the goat, and where the flop will hang.
+  // 7. One optional question, the first of the turn-takers. After a flop: the goat, and where the flop will hang.
   await expectQuestion(page, L.learned.q)
   await expect(page.locator('.log-flop__note')).toHaveText(L.learned.flop)
   await expect(page.locator('.log-flop .goat-bubble__text')).not.toBeEmpty()
@@ -214,14 +146,9 @@ test('logs a brave thing she already did, flopped — and still here, all the wa
     text: brave,
     status: 'done',
     forecast: 8,
-    finished: 4,
-    willNotice: 'everyone',
-    worry: 'I forget the words',
     really: 3,
     whatHappened: happened,
     outcome: 'flopped',
-    noticed: 'someone',
-    friendWords: friend,
     learned,
     oops: false,
     stoneDay: todayKey(),
@@ -235,20 +162,9 @@ test('logs a brave thing she already did, flopped — and still here, all the wa
   expect(Object.keys((await readSave(page)).badges)).toContain('still-here')
   await checkScreen(page, 'cairn with the new stone')
 
-  // Tap the stone: its story reads back how finished it felt and who noticed, in the same quiet lines.
-  await openStone(page, b.id)
-  const story = page.locator('.story--brave')
-  await expect(story.locator('.story__qa--finished')).toHaveText(`${STORY_COPY.howFinished}${STORY_COPY.finished(4)}`)
-  await expect(story.locator('.story__qa--noticed')).toHaveText(`${STORY_COPY.noticedQ}${STORY_COPY.noticed.someone}`)
-  await expect(story.locator('.story__qa--will-notice')).toHaveText(`${STORY_COPY.willNoticeQ}${STORY_COPY.willNotice.everyone}`)
-  await expect(story.locator('.story__qa--friend')).toHaveText(`${STORY_COPY.friend}${friend}`)
-  await expect(story).toContainText('Felt 4 out of 10 finished')
-  await page.keyboard.press('Escape')
-  await expect(story).toHaveCount(0)
-
   // The Hall of Flops: "My flops" frames it with what she learned.
   await backToCamp(page)
-  await tap(page.getByRole('button', { name: 'Hall of Flops' }))
+  await openFromCamp(page, 'looking-back', 'Hall of Flops')
   await expectRoute(page, '/flops')
   await expect(mainHeading(page)).toHaveText(HALL_COPY.title)
   await tap(page.getByRole('radio', { name: HALL_COPY.tabs.mine }))
@@ -260,8 +176,13 @@ test('logs a brave thing she already did, flopped — and still here, all the wa
   await checkScreen(page, 'flops: my flops')
 
   // The Weather Station: one forecast so far, two more to go.
-  await backToCamp(page)
-  await tap(page.getByRole('button', { name: WEATHER_COPY.title }))
+  await tap(page.locator('.layout__back'))
+  await expectRoute(page, '/looking-back')
+  await expect(page.locator('.lately__text')).toHaveText([brave])
+  await tap(page.locator('.lately__row'))
+  await expect(page.locator('.story--brave')).toContainText(learned)
+  await page.keyboard.press('Escape')
+  await tap(hubTile(page, WEATHER_COPY.title))
   await expectRoute(page, '/weather')
   await expect(mainHeading(page)).toHaveText(WEATHER_COPY.title)
   await expect(page.getByText(WEATHER_COPY.emptyTitle)).toBeVisible()
@@ -274,7 +195,7 @@ test('logs a brave thing she already did, flopped — and still here, all the wa
 test('saves a plan for later; Not today costs nothing; Make it smaller adds a new plan and keeps the first', async ({ page }) => {
   await seedSave(page, climberSave())
   await gotoCamp(page)
-  await tap(page.locator('.camp__log'))
+  await tap(page.locator('.camp__real'))
   await expectQuestion(page, L.what.q)
 
   // Pick an idea: the brave-vs-dangerous line is always at the top.
@@ -288,12 +209,12 @@ test('saves a plan for later; Not today costs nothing; Make it smaller adds a ne
   await tap(page.locator('.idea-card').filter({ hasText: idea.text }).first())
   await expectQuestion(page, L.forecast.q)
   await tapWeather(page.locator('.log-fear'), 6)
-  await expectQuestion(page, L.howFinished.q)
-  await tap(buttonNamed(page, L.skip))
-  await expectQuestion(page, L.worry.q)
-  await tap(buttonNamed(page, L.skip))
   await expectQuestion(page, L.when.q)
   await tap(page.getByRole('button', { name: new RegExp(`^${L.when.later}`) }))
+  // One optional question looking ahead, left empty.
+  await expectQuestion(page, L.worry.q)
+  await checkScreen(page, 'log: worry')
+  await tap(buttonNamed(page, L.savePlan))
 
   // Saved to Plans.
   await expectRoute(page, '/plans')
@@ -304,7 +225,7 @@ test('saves a plan for later; Not today costs nothing; Make it smaller adds a ne
   const plan = save.brave[0]
   expect(plan).toMatchObject({ text: idea.text, ideaId: idea.id, status: 'planned', forecast: 6, notTodayCount: 0 })
   expect(plan.stoneDay ?? null, 'a plan has no stone yet').toBeNull()
-  expect('finished' in plan, 'how finished was skipped: left out').toBe(false)
+  expect(plan.worry ?? '', 'the hardest part was left empty').toBe('')
   const cards = page.locator('.plan')
   await expect(cards).toHaveCount(1)
   await expect(cards.first().locator('.plan__text')).toHaveText(idea.text)
@@ -362,8 +283,6 @@ test('saves a plan for later; Not today costs nothing; Make it smaller adds a ne
   await tap(buttonNamed(page, L.next))
   await expectQuestion(page, L.outcome.q)
   await tap(page.getByRole('button', { name: L.outcome.nailed }))
-  await expectQuestion(page, L.noticed.q)
-  await tap(buttonNamed(page, L.skip))
   await expectQuestion(page, L.learned.q)
   await expect(page.locator('.log-flop')).toHaveCount(0)
   await tap(buttonNamed(page, L.learned.done))
@@ -371,7 +290,6 @@ test('saves a plan for later; Not today costs nothing; Make it smaller adds a ne
   await expect(page.locator('.cairn-info__num')).toHaveText('1', { timeout: 15_000 })
   save = await readSave(page)
   expect(save.brave.find((x) => x.id === step!.id)).toMatchObject({ status: 'done', really: 1, outcome: 'nailed', stoneDay: todayKey() })
-  expect('noticed' in save.brave.find((x) => x.id === step!.id)!, 'did anyone notice was skipped: left out').toBe(false)
   expect(save.brave.find((x) => x.id === original.id), 'the first plan still waits, unchanged').toEqual(original)
 
   // Back on Plans only the first plan is left.
@@ -381,63 +299,137 @@ test('saves a plan for later; Not today costs nothing; Make it smaller adds a ne
   await expect(cards.first().locator('.plan__text')).toHaveText(idea.text)
 })
 
-test('a plan keeps how finished it felt; "I did it!" doesn’t ask it again, and the stone reads it back', async ({ page }) => {
-  await seedSave(page, climberSave())
-  await gotoCamp(page)
-  await tap(page.locator('.camp__log'))
-  await expectQuestion(page, L.what.q)
-  const brave = 'Show my drawing before it is done'
-  await typeInto(page.getByRole('textbox', { name: L.what.label }), brave)
-  await tap(buttonNamed(page, L.next))
-  await expectQuestion(page, L.forecast.q)
-  await tapWeather(page.locator('.log-fear'), 7)
-  await expectQuestion(page, L.howFinished.q)
-  await tap(buttonNamed(page.locator('.log-finished'), '0'))
-  await expectQuestion(page, L.willNotice.q)
-  await tap(buttonNamed(page, L.skip))
-  await expectQuestion(page, L.worry.q)
-  await tap(buttonNamed(page, L.skip))
-  await expectQuestion(page, L.when.q)
-  await tap(page.getByRole('button', { name: new RegExp(`^${L.when.later}`) }))
-  await expectRoute(page, '/plans')
-  let save = await readSave(page)
-  expect(save.brave).toHaveLength(1)
-  expect(save.brave[0]).toMatchObject({ text: brave, status: 'planned', forecast: 7, finished: 0 })
-  // Nowhere else shows it: not on the plan.
-  await expect(page.locator('.plan').first()).not.toContainText(/finished/i)
+/** Done things already on the cairn, so a chosen question's turn comes up. */
+function doneThings(n: number): BraveThing[] {
+  return Array.from({ length: n }, (_, i) => {
+    const at = new Date(Date.now() - (i + 2) * 86_400_000)
+    return { id: `old-${i}`, createdAt: at.toISOString(), text: `Older thing ${i}`, oops: false, forecast: 5, status: 'done', notTodayCount: 0, doneAt: at.toISOString(), really: 3, whatHappened: 'It was fine', outcome: 'nailed', stoneDay: todayKey(at) }
+  })
+}
 
-  // "I did it!": straight to how scary it really was (how finished isn't asked again).
-  await tap(page.locator('.plan').first().locator('.plan__did'))
-  await expectQuestion(page, L.really.q)
-  await stepBack(page)
-  await expectRoute(page, '/plans')
-  await tap(page.locator('.plan').first().locator('.plan__did'))
+/** From the first question to the end of "how did it go". */
+async function logUpToOutcome(page: Page, text: string, outcome: string): Promise<void> {
+  await expectQuestion(page, L.what.q)
+  await typeInto(page.getByRole('textbox', { name: L.what.label }), text)
+  await tap(buttonNamed(page, L.next))
+  await tapWeather(page.locator('.log-fear'), 7)
+  await tap(page.getByRole('button', { name: new RegExp(`^${L.when.did}`) }))
+  await sayHowItWent(page, outcome)
+}
+
+async function sayHowItWent(page: Page, outcome: string): Promise<void> {
   await expectQuestion(page, L.really.q)
   await tapWeather(page.locator('.log-fear'), 2)
   await expectQuestion(page, L.happened.q)
-  await tap(buttonNamed(page.locator('.log-chips'), HAPPENED_CHIPS[HAPPENED_CHIPS.length - 1]))
+  await tap(buttonNamed(page.locator('.log-chips'), HAPPENED_CHIPS[0]))
   await tap(buttonNamed(page, L.next))
   await expectQuestion(page, L.outcome.q)
-  await tap(page.getByRole('button', { name: L.outcome.wobbly }))
+  await tap(page.getByRole('button', { name: outcome }))
+}
+
+test('the other questions take turns: did anyone notice, a friend, how finished it felt', async ({ page }) => {
+  const d = climberSave()
+  d.brave = doneThings(1)
+  await seedSave(page, d)
+
+  // Second thing: did anyone notice? Four answers, the same size; a second tap clears one.
+  await page.goto('./#/log')
+  await logUpToOutcome(page, 'Second thing', L.outcome.wobbly)
   await expectQuestion(page, L.noticed.q)
-  await tap(buttonNamed(page, L.skip))
-  // Wobbly is a slip to be kind about: the friend question comes, and Skip leaves it out.
-  await expectQuestion(page, L.friend.q)
-  await tap(buttonNamed(page, L.skip))
-  await expectQuestion(page, L.learned.q)
+  const noticed = page.locator('.log-choice--noticed')
+  await expect(noticed).toHaveText([L.noticed.nobody, L.noticed.someone, L.noticed.none, L.noticed.unsure])
+  const heights = await noticed.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().height)))
+  expect(new Set(heights).size, `the four answers are the same height (${heights.join(', ')})`).toBe(1)
+  await expect(page.locator('.log .goat-bubble')).toHaveCount(0)
+  await checkScreen(page, 'log: noticed')
+  const someone = buttonNamed(page, L.noticed.someone)
+  await tap(buttonNamed(page, L.noticed.nobody))
+  await tap(someone)
+  await expect(page.locator('.log-choice--noticed[aria-pressed="true"]')).toHaveCount(1)
+  await tap(someone)
+  await expect(page.locator('.log-choice--noticed[aria-pressed="true"]')).toHaveCount(0)
+  await tap(someone)
+  // Back one step and forward again keeps it.
+  await stepBack(page)
+  await expectQuestion(page, L.outcome.q)
+  await tap(page.getByRole('button', { name: L.outcome.wobbly }))
+  await expect(someone).toHaveAttribute('aria-pressed', 'true')
   await tap(buttonNamed(page, L.learned.done))
   await expectRoute(page, '/cairn')
-  save = await readSave(page)
-  const b = save.brave[0]
-  expect(b).toMatchObject({ status: 'done', finished: 0, really: 2, outcome: 'wobbly', whatHappened: 'It was still scary, and I did it anyway' })
-  expect('noticed' in b).toBe(false)
-  expect('friendWords' in b, 'the friend question was skipped: left out').toBe(false)
-  expect('willNotice' in b, 'will anyone notice was skipped: left out').toBe(false)
 
-  await openStone(page, b.id)
-  const story = page.locator('.story--brave')
-  await expect(story.locator('.story__qa--finished')).toContainText(STORY_COPY.finished(0))
-  await expect(story.locator('.story__qa--noticed'), 'skipped: no line for it').toHaveCount(0)
+  // Third: what would you tell a friend (it went wobbly).
+  await page.goto('./#/log')
+  await logUpToOutcome(page, 'Third thing', L.outcome.wobbly)
+  await expectQuestion(page, L.friend.q)
+  await checkScreen(page, 'log: tell a friend')
+  await tap(buttonNamed(page.locator('.log-chips'), FRIEND_CHIPS[0]))
+  await expect(page.getByRole('textbox', { name: L.friend.label })).toHaveValue(FRIEND_CHIPS[0])
+  await tap(buttonNamed(page, L.learned.done))
+  await expectRoute(page, '/cairn')
+
+  // Fourth: how finished did it feel?
+  await page.goto('./#/log')
+  await logUpToOutcome(page, 'Fourth thing', L.outcome.wobbly)
+  await expectQuestion(page, L.howFinished.qDid)
+  const numbers = page.locator('.log-finished')
+  await expect(numbers.getByRole('button')).toHaveCount(11)
+  await checkScreen(page, 'log: how finished')
+  await tap(buttonNamed(numbers, '4'))
+  await expect(numbers.locator('[aria-pressed="true"]')).toHaveCount(1)
+  await tap(buttonNamed(page, L.learned.done))
+  await expectRoute(page, '/cairn')
+
+  const made = (await readSave(page)).brave.filter((b) => !b.id.startsWith('old-'))
+  const of = (text: string) => made.find((b) => b.text === text)!
+  expect(of('Second thing').noticed).toBe('someone')
+  expect(of('Third thing').friendWords).toBe(FRIEND_CHIPS[0])
+  expect(of('Fourth thing').finished).toBe(4)
+  // Only the one question each: nothing else is stored.
+  expect(of('Second thing')).not.toHaveProperty('finished')
+  expect(of('Third thing')).not.toHaveProperty('noticed')
+  expect(of('Fourth thing')).not.toHaveProperty('friendWords')
+
+  // Its stone reads it back.
+  await openStone(page, of('Fourth thing').id)
+  await expect(page.locator('.story--brave .story__qa--finished')).toHaveText(`${STORY_COPY.howFinished}${STORY_COPY.finished(4)}`)
+  await expect(page.locator('.story--brave .story__qa--noticed'), 'not asked: no line for it').toHaveCount(0)
+})
+
+test('a guess about who will notice, saved on a plan, is always asked about afterwards', async ({ page }) => {
+  const d = climberSave()
+  d.brave = doneThings(2)
+  await seedSave(page, d)
+  await gotoCamp(page)
+  await tap(page.locator('.camp__real'))
+  const brave = 'Show my drawing before it is done'
+  await expectQuestion(page, L.what.q)
+  await typeInto(page.getByRole('textbox', { name: L.what.label }), brave)
+  await tap(buttonNamed(page, L.next))
+  await tapWeather(page.locator('.log-fear'), 7)
+  await tap(page.getByRole('button', { name: new RegExp(`^${L.when.later}`) }))
+  await expectQuestion(page, L.willNotice.q)
+  await expect(page.locator('.log-choice--will-notice')).toHaveText([L.willNotice.nobody, L.willNotice.someone, L.willNotice.everyone, L.willNotice.unsure])
+  await checkScreen(page, 'log: will anyone notice')
+  await tap(buttonNamed(page, L.willNotice.everyone))
+  await tap(buttonNamed(page, L.savePlan))
+  await expectRoute(page, '/plans')
+  expect((await readSave(page)).brave.find((b) => b.text === brave)).toMatchObject({ status: 'planned', willNotice: 'everyone' })
+
+  // With a plan waiting, Something real opens her plans.
+  await tap(page.locator('.layout__back'))
+  await expectRoute(page, '/camp')
+  await tap(page.locator('.camp__real'))
+  await expectRoute(page, '/plans')
+  await tap(page.locator('.plan').first().locator('.plan__did'))
+  await sayHowItWent(page, L.outcome.nailed)
+  await expectQuestion(page, L.noticed.q)
+  await tap(buttonNamed(page, L.noticed.nobody))
+  await tap(buttonNamed(page, L.learned.done))
+  await expectRoute(page, '/cairn')
+  const b = (await readSave(page)).brave.find((x) => x.text === brave)!
+  expect(b).toMatchObject({ status: 'done', willNotice: 'everyone', noticed: 'nobody' })
+  await page.goto('./#/weather')
+  await expect(page.locator('.wx-notice')).toContainText(STORY_COPY.noticed.nobody)
 })
 
 test('showing it unfinished: the Weather Station lists, and a plan’s no-more-changes day', async ({ page }) => {
