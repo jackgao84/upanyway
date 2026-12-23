@@ -252,6 +252,68 @@
   font-weight: 800;
 }
 
+/* A short list under a small quiet heading (Something real, Looking back, a project). */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.group__title {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: 850;
+  color: var(--ink-soft);
+}
+.group__empty {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--fs-md);
+  line-height: 1.45;
+}
+
+/* A calm row that opens something. */
+.rowbtn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 72px;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1.5px var(--edge);
+}
+.rowbtn.is-pressed {
+  background: var(--paper-2);
+}
+.rowbtn__words {
+  flex: 1;
+  min-width: 0;
+}
+.rowbtn__title {
+  display: block;
+  font-size: var(--fs-md);
+  font-weight: 800;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.rowbtn__note {
+  display: block;
+  margin-top: 3px;
+  color: var(--ink-soft);
+  font-size: var(--fs-sm);
+  font-weight: 650;
+}
+.rowbtn__go {
+  flex: none;
+  color: var(--ink-soft);
+}
+
 /* Paper notes (letters, stone stories, flops) */
 .note {
   position: relative;

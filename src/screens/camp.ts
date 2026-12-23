@@ -2,8 +2,7 @@
  * Camp, the hub (#/camp). Her mountain's name, the camp picture — her by the fire, the goat peeking
  * out of the backpack (or, once it has climbed out at Sky Lake, sitting beside her), her real cairn,
  * and every camp decoration her stones have unlocked after the summit — a goat line, and four choices
- * (Decision 105), the ones that help her grow first: Something real (her Plans, or straight to logging
- * when none wait), the goat's story, Climb, and Looking back. Two small links under them: Your things
+ * (Decision 105), the ones that help her grow first: Something real (her projects and plans, Decision 106), the goat's story, Climb, and Looking back. Two small links under them: Your things
  * (Wardrobe, Badges, the scrappy sign…) and Grown-ups. The camp desk is reached from the climb and the
  * Trail Map, where it is needed.
  *
@@ -153,15 +152,13 @@ export const campScreen: Screen = (root, ctx) => {
   const storyTitle = fill(GOAT_STORY_COPY.title, { goat })
   const storyLine = storyNote ?? c.storyNote
   const backLine = letters ? c.backLetters(letters) : c.backNote
-  const hasPlans = d.brave.some((b) => b.status === 'planned')
   const choice = (o: { label: string; note: string | null; icon: IconName; cls: string; onClick: () => void }) =>
     withNote(tile({ label: o.label, icon: o.icon, wide: true, class: o.cls, onClick: o.onClick, ariaLabel: o.note ? `${o.label}. ${o.note}` : undefined }), o.note)
 
   const tiles = h(
     'div',
     { class: 'tiles tiles--calm camp__tiles' },
-    // Her plans when any wait (never how many), else straight to the first question.
-    choice({ label: c.real, note: c.realNote, icon: 'stone', cls: 'camp__real', onClick: go(hasPlans ? '/plans' : '/log') }),
+    choice({ label: c.real, note: c.realNote, icon: 'stone', cls: 'camp__real', onClick: go('/plans') }),
     choice({ label: storyTitle, note: storyLine, icon: 'festival', cls: 'camp__story' + (storyNote ? ' has-news' : ''), onClick: go('/story') }),
     choice({ label: c.climb, note: climbNote, icon: 'mountain', cls: 'camp__climb' + (sunset ? ' is-sunset' : ''), onClick: climb }),
     choice({ label: c.back, note: backLine, icon: 'cairn', cls: 'camp__back' + (letters ? ' has-news' : ''), onClick: go('/looking-back') }),

@@ -8,7 +8,7 @@ import { SETUP_COPY } from '../../content/copy'
 export const LOG_COPY = {
   back: 'Back',
   toCamp: 'Back to camp',
-  toPlans: 'Back to Plans',
+  toPlans: 'Back to Something real',
   next: 'Next',
   /** Pressure scale hint under both weather questions. */
   tapWeather: '0 is no pressure at all. 10 is huge.',
@@ -28,6 +28,20 @@ export const LOG_COPY = {
     oopsTag: 'Oops',
     /** No cards to show (a grown-up hid them all). */
     none: { title: 'No idea cards right now', text: 'Go back and type your brave thing in your own words.' },
+  },
+  /** Showing a project (Decision 106): who for, smallest first; each fills in the words below it. */
+  who: {
+    q: 'Who will you show?',
+    hint: 'Tap one, or change the words. It doesn’t have to be finished.',
+    label: 'What I’ll show',
+    home: 'Someone at home',
+    friend: 'A friend',
+    few: 'A few people',
+    text: {
+      home: (thing: string) => `Show someone at home: ${thing}`,
+      friend: (thing: string) => `Show a friend: ${thing}`,
+      few: (thing: string) => `Show a few people: ${thing}`,
+    },
   },
   forecast: {
     q: 'How much pressure is on this one?',
@@ -113,8 +127,13 @@ export const LOG_COPY = {
 } as const
 
 export const PLANS_COPY = {
-  title: 'Plans',
-  intro: 'Brave things for later. They wait as long as you like.',
+  title: 'Something real',
+  working: 'Working on',
+  workingEmpty: 'A project is something you keep coming back to: a song, a dance, a swim stroke.',
+  start: 'Start a project',
+  next: (words: string) => `Next go: ${words}`,
+  plans: 'Plans',
+  plansEmpty: 'Nothing waiting. A brave thing you save for later goes here.',
   toCamp: 'Back to camp',
   newPlan: 'Log a brave thing',
   did: 'I did it!',
@@ -128,11 +147,6 @@ export const PLANS_COPY = {
     q: 'Make it smaller?',
     yes: 'Make it smaller',
     no: 'Not now',
-  },
-  empty: {
-    title: 'No plans right now',
-    text: 'When you save a brave thing for later, it waits here.',
-    action: 'Log a brave thing',
   },
   /**
    * A plan's "No more changes after…" day (v6): the day she stops changing it and just practises it.

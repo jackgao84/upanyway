@@ -1707,6 +1707,27 @@ Test mode never writes stats, poses, badges, stones or attempts.
     changed:* no feature, stored answer, badge, reward or save field was removed, and there is no migration. The
     word "cairn" is now explained on Looking back, where the word first shows.
 
+106. **Projects, and the calm look everywhere (owner follow-up: "the next major update, keeping to the clean UI
+    principle").** Two parts, in separate commits. **(1) Projects.** In climbing a project is a route you keep
+    coming back to. She can now keep one longer real thing (a song, a dance, a stroke) and write a line after each
+    go: what happened, and (optional) what she'd change. The game already said "one brave thing, once"; most of
+    what she really does takes many goes, and the hard part for her is showing it before it feels finished. So:
+    (a) *It lives inside Something real* (`#/plans`, now titled that): projects on top, plans under them, the log
+    button at the foot. Camp keeps its four choices; Something real always opens this page now, so a project can
+    be found (one tap more to log when nothing waits). (b) *A project's page* shows the thing to try next in her
+    own words, her goes as marks on a rope, newest first, and two buttons: write down a go, show it to someone.
+    (c) *Showing it* is an ordinary brave thing (`projectId` on it) that starts from who she'll show, from someone
+    at home to a few people, and asks how finished it feels. It never ends the project: showing happens in the
+    middle, and she can keep working on it after. (d) *Goes earn nothing*: no stone, badge, count, total, streak
+    or reminder, and the page never says how many or how long since. Only showing it earns its one stone, like
+    any brave thing. (e) At most three at once; "Put it away" costs nothing, keeps every word, and it can be
+    picked up again (Looking back → Projects you put away). (f) Grown-ups can read them, with no dates, on Read
+    the cairn. Schema v7 (additive: `projects`, and `projectId` on a brave thing). **(2) The calm look.** The
+    simpler camp's plain paper reached only the camp pages. Now every screen outside the climb uses it: flat
+    buttons, thin lines in place of raised edges, no tape or tilted paper, icons without tinted boxes, one accent.
+    A plan shows two buttons and two quiet links in place of four equal ones. *Not changed:* the climb itself, the
+    goat's and the climber's looks (hers to choose), every feature, stored answer, badge and reward.
+
 ## Known issues
 
 - **Commit identity:** every commit is authored and committed as the owner's GitHub handle + noreply address

@@ -21,7 +21,7 @@ export interface RouteMatch {
 
 export interface ScreenContext extends RouteMatch {
   /** Navigate to an app path like '/camp' (no leading '#'). */
-  navigate: (path: string, opts?: { replace?: boolean }) => void
+  navigate: (path: string, opts?: NavigateOpts) => void
   /** Go back if there is in-app history, otherwise to `fallback`. */
   back: (fallback?: string) => void
 }
@@ -67,6 +67,14 @@ export function matchPattern(pattern: string, path: string): Record<string, stri
 /** In-app history depth, kept in history.state so it survives reloads and follows back/forward. */
 interface HistoryState {
   upDepth?: number
+  /** The hash of the page before this one. */
+  upFrom?: string
+}
+
+export interface NavigateOpts {
+  replace?: boolean
+  /** With `replace`: when the page before this one is the target, go back to it, so it isn't there twice. */
+  orBack?: boolean
 }
 
 function depthNow(): number {
@@ -101,13 +109,18 @@ export class Router {
     this.render()
   }
 
-  navigate(path: string, opts: { replace?: boolean } = {}): void {
+  navigate(path: string, opts: NavigateOpts = {}): void {
     const target = '#' + (path.startsWith('/') ? path : '/' + path)
+    const from = (history.state as HistoryState | null)?.upFrom
+    if (opts.replace && opts.orBack && from === target && depthNow() > 0) {
+      history.back()
+      return
+    }
     if (location.hash !== target) {
       const cur = depthNow()
       try {
-        if (opts.replace) history.replaceState({ upDepth: cur }, '', target)
-        else history.pushState({ upDepth: cur + 1 }, '', target)
+        if (opts.replace) history.replaceState({ upDepth: cur, upFrom: from }, '', target)
+        else history.pushState({ upDepth: cur + 1, upFrom: location.hash }, '', target)
       } catch {
         // Safari throttles history calls (100 per 30 s); a plain hash change still navigates.
         if (opts.replace) location.replace(target)

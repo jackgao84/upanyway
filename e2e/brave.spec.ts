@@ -50,6 +50,9 @@ async function expectQuestion(page: Page, text: string): Promise<void> {
 
 /** Back to camp with the screen's own back button. */
 async function backToCamp(page: Page): Promise<void> {
+  // Logged from Something real, so that page comes first.
+  await tap(page.locator('.layout__back'))
+  await expectRoute(page, '/plans')
   await tap(page.locator('.layout__back'))
   await expectRoute(page, '/camp')
 }
@@ -57,6 +60,14 @@ async function backToCamp(page: Page): Promise<void> {
 /** The log flow's own Back (one step back, every answer kept). */
 async function stepBack(page: Page): Promise<void> {
   await tap(page.locator('.layout__back'))
+}
+
+/** From camp: Something real → Log a brave thing. */
+async function openLog(page: Page): Promise<void> {
+  await tap(page.locator('.camp__real'))
+  await expectRoute(page, '/plans')
+  await tap(buttonNamed(page, PLANS_COPY.newPlan))
+  await expectRoute(page, '/log')
 }
 
 /** Open a stone's story on the cairn (its invisible button, as VoiceOver would) once it has landed. */
@@ -71,8 +82,7 @@ async function openStone(page: Page, id: string): Promise<void> {
 test('logs a brave thing she already did, flopped — and still here, all the way to the museum', async ({ page }) => {
   await seedSave(page, climberSave())
   await gotoCamp(page)
-  await tap(page.locator('.camp__real'))
-  await expectRoute(page, '/log')
+  await openLog(page)
 
   // 1. What's the brave thing? Next waits for words.
   await expectQuestion(page, L.what.q)
@@ -178,7 +188,7 @@ test('logs a brave thing she already did, flopped — and still here, all the wa
   // The Weather Station: one forecast so far, two more to go.
   await tap(page.locator('.layout__back'))
   await expectRoute(page, '/looking-back')
-  await expect(page.locator('.lately__text')).toHaveText([brave])
+  await expect(page.locator('.lately__row .rowbtn__title')).toHaveText([brave])
   await tap(page.locator('.lately__row'))
   await expect(page.locator('.story--brave')).toContainText(learned)
   await page.keyboard.press('Escape')
@@ -195,7 +205,7 @@ test('logs a brave thing she already did, flopped — and still here, all the wa
 test('saves a plan for later; Not today costs nothing; Make it smaller adds a new plan and keeps the first', async ({ page }) => {
   await seedSave(page, climberSave())
   await gotoCamp(page)
-  await tap(page.locator('.camp__real'))
+  await openLog(page)
   await expectQuestion(page, L.what.q)
 
   // Pick an idea: the brave-vs-dangerous line is always at the top.
@@ -400,7 +410,7 @@ test('a guess about who will notice, saved on a plan, is always asked about afte
   d.brave = doneThings(2)
   await seedSave(page, d)
   await gotoCamp(page)
-  await tap(page.locator('.camp__real'))
+  await openLog(page)
   const brave = 'Show my drawing before it is done'
   await expectQuestion(page, L.what.q)
   await typeInto(page.getByRole('textbox', { name: L.what.label }), brave)
@@ -415,7 +425,7 @@ test('a guess about who will notice, saved on a plan, is always asked about afte
   await expectRoute(page, '/plans')
   expect((await readSave(page)).brave.find((b) => b.text === brave)).toMatchObject({ status: 'planned', willNotice: 'everyone' })
 
-  // With a plan waiting, Something real opens her plans.
+  // Something real is in the history once: one step back is camp.
   await tap(page.locator('.layout__back'))
   await expectRoute(page, '/camp')
   await tap(page.locator('.camp__real'))

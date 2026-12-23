@@ -128,6 +128,8 @@ export interface NewBraveThing {
   finished?: number | null
   /** "If you slip, will anyone notice?" (optional; a skip leaves it out). Never affects rewards. */
   willNotice?: BraveWillNotice | null
+  /** The project she is showing (model/projects.ts). Never affects rewards. */
+  projectId?: string
 }
 
 function clampScale(n: number): number {
@@ -156,6 +158,7 @@ export function addBraveThing(d: SaveData, input: NewBraveThing, now: Date): Bra
   if (worry) b.worry = worry
   if (typeof input.finished === 'number' && Number.isFinite(input.finished)) b.finished = clampScale(input.finished)
   if (input.willNotice && WILL_NOTICE_ANSWERS.includes(input.willNotice)) b.willNotice = input.willNotice
+  if (input.projectId) b.projectId = input.projectId
   d.brave.push(b)
   return b
 }
@@ -190,7 +193,7 @@ export function makeSmallerPlan(
 ): BraveThing | null {
   const original = d.brave.find((x) => x.id === originalId)
   if (!original) return null
-  const b = addBraveThing(d, { ...input, oops: original.oops }, now)
+  const b = addBraveThing(d, { ...input, oops: original.oops, projectId: original.projectId }, now)
   b.smallerOf = original.id
   if (original.notTodayCount > 0) b.afterNotToday = true
   return b

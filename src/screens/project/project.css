@@ -1,0 +1,138 @@
+/* A project's page (Decision 106): its name, what to try next, two buttons, and the rope of goes. */
+.project .layout__body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: calc(620px + 2 * var(--gutter));
+  margin: 0 auto;
+}
+.project__name {
+  margin: 4px 0 0;
+  font-size: var(--fs-2xl);
+  font-weight: 900;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.project__now,
+.project__resting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+.project__next {
+  width: 100%;
+  padding: 16px 20px 18px;
+  border-radius: var(--r-lg);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.5px var(--edge);
+}
+.project__next-words {
+  margin: 4px 0 0;
+  font-size: var(--fs-xl);
+  font-weight: 850;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.project__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+}
+.project__actions > .btn {
+  flex: 1 1 240px;
+  padding: 12px 14px;
+  font-size: var(--fs-lg);
+}
+.project__show-note {
+  margin: -6px 0 0;
+  color: var(--ink-soft);
+  font-size: var(--fs-sm);
+  font-weight: 650;
+}
+.project__away {
+  align-self: center;
+}
+
+/* The rope: a line down the left with a mark for each go, newest at the top. */
+.rope {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin: 4px 0 0;
+  padding: 0 0 0 34px;
+  list-style: none;
+}
+.rope::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 9px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--edge-deep);
+}
+.rope__mark {
+  position: relative;
+}
+.rope__mark::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: -31px;
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--ink-soft);
+  border-radius: 50%;
+  background: var(--paper);
+}
+.rope__mark--shown::before {
+  top: 50%;
+  margin-top: -10px;
+  border-color: var(--coral-deep);
+  background: var(--coral);
+}
+.rope__mark--start::before {
+  top: 4px;
+  width: 8px;
+  height: 8px;
+  left: -28px;
+  border-color: var(--edge-deep);
+  background: var(--edge-deep);
+}
+.rope__words,
+.rope__next,
+.rope__when {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.rope__words {
+  font-size: var(--fs-lg);
+  font-weight: 750;
+  line-height: 1.35;
+}
+.rope__next {
+  margin-top: 2px;
+  font-weight: 650;
+}
+.rope__when {
+  margin-top: 2px;
+  color: var(--ink-soft);
+  font-size: var(--fs-sm);
+  font-weight: 650;
+}
+.project-go__what {
+  margin: 8px 0 0;
+  color: var(--ink-soft);
+  font-size: var(--fs-md);
+  font-weight: 800;
+  text-align: center;
+  overflow-wrap: anywhere;
+}

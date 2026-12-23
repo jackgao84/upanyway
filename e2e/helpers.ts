@@ -1048,6 +1048,18 @@ export function richSave(opts: { stones?: number; summit?: boolean; now?: Date }
       stoneDay: null,
     },
   )
+  d.projects = [
+    {
+      id: 'project-1',
+      createdAt: iso(11),
+      text: 'My song for the show',
+      goes: [
+        { id: 'go-1', at: iso(9, 1), happened: 'It fell apart after the first verse', next: 'Start from the middle' },
+        { id: 'go-2', at: iso(1), happened: 'The middle worked. The end wobbled', next: 'Just the last two lines' },
+      ],
+    },
+    { id: 'project-2', createdAt: iso(20), text: 'Butterfly stroke', goes: [{ id: 'go-3', at: iso(19), happened: 'Mostly splashing' }], restingSince: iso(8) },
+  ]
   d.letters.push(
     {
       id: 'letter-1',

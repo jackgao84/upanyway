@@ -133,6 +133,7 @@ export function richSave(): SaveData {
       finished: 0,
       willNotice: 'unsure',
       lockOn: '2026-09-20',
+      projectId: 'pr-1',
       status: 'planned',
       notTodayCount: 2,
       stoneDay: null,
@@ -165,6 +166,18 @@ export function richSave(): SaveData {
   d.hiddenIdeas = ['school-assembly', 'oops-worst-joke']
   d.badges = { 'first-whipper': at(2026, 9, 1).toISOString(), 'attempts-10': at(2026, 9, 3).toISOString() }
   d.glossarySeen = ['pitch', 'whipper']
+  d.projects = [
+    {
+      id: 'pr-1',
+      createdAt: at(2026, 9, 1).toISOString(),
+      text: 'My song',
+      goes: [
+        { id: 'g-1', at: at(2026, 9, 2).toISOString(), happened: 'It fell apart', next: 'Slower' },
+        { id: 'g-2', at: at(2026, 9, 3).toISOString(), happened: 'A new bit worked' },
+      ],
+    },
+    { id: 'pr-2', createdAt: at(2026, 9, 1).toISOString(), text: 'Butterfly stroke', goes: [], restingSince: at(2026, 9, 4).toISOString() },
+  ]
   d.looksScary = { meadow: { forecast: 8, really: 3, at: at(2026, 9, 2).toISOString() }, hollow: { forecast: 6, really: null, at: at(2026, 9, 3).toISOString() } }
   d.climbTime = { day: '2026-09-05', seconds: 312.5 }
   d.summit = { reached: false, finaleSeen: false }

@@ -152,7 +152,7 @@ export const CAMP_COPY = {
   climb: 'Climb',
   /** The simpler camp (Decision 105): four choices and two small links. Real things come first. */
   real: 'Something real',
-  realNote: 'Plan it, or log one you did',
+  realNote: 'Projects, plans and brave things',
   /** When nothing new waits: true before, between and after the chapters. */
   storyNote: 'Chapters and shows',
   back: 'Looking back',

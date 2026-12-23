@@ -1,0 +1,55 @@
+/**
+ * Words on a project's pages (#/project/…, #/projects; Decision 106). Plain facts: no morals, no praise,
+ * and never how many goes, how long since the last one, or that one is due.
+ */
+export const PROJECT_COPY = {
+  back: 'Back to Something real',
+  start: {
+    q: 'What are you working on?',
+    hint: 'Something you’ll keep coming back to.',
+    label: 'My project',
+    placeholder: 'Type it here…',
+    save: 'Start',
+    full: 'You have three projects going. Put one away to start another.',
+  },
+  page: {
+    title: 'Project',
+    next: 'Next go',
+    go: 'Write down a go',
+    show: 'Show it to someone',
+    showNote: 'Finished or not.',
+    waiting: 'In your plans',
+    rope: 'On the rope',
+    empty: 'Each go you write down makes a mark here.',
+    nextWas: (words: string) => `Next: ${words}`,
+    shown: 'Showed it',
+    started: (when: string) => (when ? `Started ${when}` : 'Started'),
+    away: 'Put it away',
+    awayText: 'Everything you wrote stays. You can pick it up again from Looking back.',
+    awayYes: 'Put it away',
+    awayNo: 'Keep it here',
+    resting: 'You put this one away.',
+    pickUp: 'Pick it up again',
+  },
+  go: {
+    q: 'What happened this go?',
+    hint: 'Tap one, or write your own.',
+    label: 'What happened this go',
+    placeholder: 'Type what happened…',
+    last: (words: string) => `You were going to try: ${words}`,
+    nextQ: 'What will you try next go?',
+    nextHint: 'If you like. Tap one, or write your own.',
+    nextLabel: 'What I’ll try next go',
+    nextPlaceholder: 'Type it here…',
+    next: 'Next',
+    back: 'Back',
+    save: 'Save this go',
+  },
+  away: {
+    title: 'Projects you put away',
+    back: 'Back to Looking back',
+    empty: 'Nothing put away.',
+  },
+  /** On a shown thing's own story: the way back to its project. */
+  see: 'See the project',
+} as const

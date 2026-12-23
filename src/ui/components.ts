@@ -201,6 +201,33 @@ export function tile(opts: TileOpts): HTMLButtonElement {
   return el
 }
 
+export interface RowOpts {
+  title: string
+  note?: string | null
+  onClick: () => void
+  class?: string
+  /** data-id on the row. */
+  id?: string
+}
+
+/** A calm row that opens something: her words, one quiet line under them, and an arrow. */
+export function rowButton(opts: RowOpts): HTMLButtonElement {
+  const el = h(
+    'button',
+    { type: 'button', class: 'rowbtn' + (opts.class ? ' ' + opts.class : ''), dataset: opts.id ? { id: opts.id } : undefined },
+    h(
+      'span',
+      { class: 'rowbtn__words' },
+      h('span', { class: 'rowbtn__title' }, opts.title),
+      opts.note ? h('span', { class: 'rowbtn__note' }, opts.note) : null,
+    ),
+    h('span', { class: 'rowbtn__go', 'aria-hidden': 'true' }, icon('next', 24)),
+  )
+  pressable(el)
+  onTap(el, () => opts.onClick())
+  return el
+}
+
 // ---------------------------------------------------------------------------------------------
 // Screen layout
 

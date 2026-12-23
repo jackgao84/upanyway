@@ -5,7 +5,7 @@
 import type { DayKey } from '../model/clock'
 import type { LevelId, ZoneId } from '../game/types'
 
-export const CURRENT_SCHEMA_VERSION = 6
+export const CURRENT_SCHEMA_VERSION = 7
 
 /** Flattened [x0, y0, x1, y1, …] world units, rounded to integers, ≤ ARC_POINTS points. */
 export type Arc = number[]
@@ -70,6 +70,8 @@ export interface BraveThing {
   notTodayCount: number
   /** If this plan is a smaller version of another plan, that plan's id. */
   smallerOf?: string
+  /** v7, optional: she is showing (or showed) this project of hers. Showing it never ends the project. */
+  projectId?: string
   /** Made smaller after a "Not today" on its original (the smaller-step badge; never displayed). */
   afterNotToday?: true
   doneAt?: string
@@ -224,6 +226,32 @@ export interface StoryState {
  * v6: a scrappy sign. She draws for about a minute with no undo, and it hangs at camp exactly as drawn.
  * It can't be deleted or redrawn (a grown-up's full reset aside). `image` is a small JPEG data URL.
  */
+/** One go at a project, in her words. Earns nothing and is never counted for her. */
+export interface ProjectGo {
+  id: string
+  at: string
+  happened: string
+  /** "What would you change next go?" (optional). The newest one heads the project's page. */
+  next?: string
+}
+
+/**
+ * v7: something real she keeps coming back to (climbers call a route like that a project). At most
+ * MAX_ACTIVE_PROJECTS at once; `restingSince` = put away (kept whole, and she can pick it up again).
+ * There is no "finished": she can show it at any point, and that is a brave thing with this `projectId`.
+ */
+export interface Project {
+  id: string
+  createdAt: string
+  text: string
+  /** Oldest first. */
+  goes: ProjectGo[]
+  restingSince?: string
+}
+export const MAX_ACTIVE_PROJECTS = 3
+export const MAX_PROJECT_CHARS = 60
+export const MAX_GO_CHARS = 140
+
 export interface ScrappySign {
   id: string
   at: string
@@ -345,6 +373,8 @@ export interface SaveData {
   trailCall: { at: string } | null
   /** v6: held-back extras a grown-up has opened early (id → when). */
   extras: { opened: Partial<Record<ExtraId, string>> }
+  /** v7: what she is working on, and what she put away, in the order she started them. */
+  projects: Project[]
   flags: {
     ropeExplained: boolean
     firstCampVisit: boolean
@@ -427,6 +457,7 @@ export function defaultSave(now: Date = new Date()): SaveData {
     signs: [],
     trailCall: null,
     extras: { opened: {} },
+    projects: [],
     flags: { ropeExplained: false, firstCampVisit: false, braveVsDangerousSeen: false, persistGranted: null },
     testMode: false,
   }

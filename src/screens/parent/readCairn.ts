@@ -13,8 +13,9 @@
  */
 import { now, save } from '../../app/context'
 import type { Screen } from '../../app/router'
+import { activeProjects, nextToTry, restingProjects } from '../../model/projects'
 import { totalStones } from '../../model/stones'
-import type { BraveThing } from '../../storage/schema'
+import type { BraveThing, Project } from '../../storage/schema'
 import { button, emptyState } from '../../ui/components'
 import { h } from '../../ui/dom'
 import { icon, weatherIcon, weatherLabel } from '../../ui/icons'
@@ -102,6 +103,19 @@ function planItem(b: BraveThing): HTMLElement {
   )
 }
 
+/** A project and her goes, newest first. No dates and no totals: nothing here to check up on. */
+function projectItem(p: Project): HTMLElement {
+  const next = nextToTry(p)
+  return h(
+    'li',
+    { class: 'pp-item pp-project' },
+    h('p', { class: 'pp-brave__text' }, p.text),
+    p.restingSince ? h('p', { class: 'pp__text pp__text--faint' }, c.projectAway) : null,
+    next && !p.restingSince ? h('p', { class: 'pp-brave__story' }, h('strong', null, c.projectNext), ' ', next) : null,
+    ...[...p.goes].reverse().map((g) => h('p', { class: 'pp-brave__story' }, h('strong', null, c.projectGo), ' ', g.happened)),
+  )
+}
+
 export const readCairnScreen: Screen = (root, ctx) => {
   const d = save()
   const today = now()
@@ -152,11 +166,16 @@ export const readCairnScreen: Screen = (root, ctx) => {
     plans.length ? h('ul', { class: 'pp-list' }, ...plans.map(planItem)) : h('p', { class: 'pp__text pp__text--faint' }, c.nonePlans),
   )
 
+  const projects = [...activeProjects(d), ...restingProjects(d)]
+  const projectsPanel = projects.length
+    ? panel({ title: c.projectsTitle, icon: 'rope', tone: 'sun', lead: c.projectsNote }, h('ul', { class: 'pp-list' }, ...projects.map(projectItem)))
+    : null
+
   root.appendChild(
     parentLayout(ctx, {
       title: c.title,
       class: 'parent--cairn',
-      body: [h('p', { class: 'pp-page-lead' }, c.lead), summary, cheer, donePanel, plansPanel],
+      body: [h('p', { class: 'pp-page-lead' }, c.lead), summary, cheer, projectsPanel, donePanel, plansPanel],
     }),
   )
 }

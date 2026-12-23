@@ -4,6 +4,8 @@
  * The goat's own rules (groups, moral cap, picker) are in goatVoice.test.ts.
  */
 import { describe, expect, it } from 'vitest'
+import { GO_CHIPS, NEXT_CHIPS, PROJECT_CHIPS } from '../../src/content/projectChips'
+import { PROJECT_COPY } from '../../src/screens/project/copy'
 import { CAMP_COPY, GATE_COPY, LOOKING_BACK_COPY, SETUP_COPY, THINGS_COPY, fill, joinNames } from '../../src/content/copy'
 import * as COURAGE_COPY from '../../src/content/courage'
 import { ASK, HELPERS, STEP_WORDS } from '../../src/content/helpers'
@@ -60,6 +62,8 @@ const COPY = {
   GATE_COPY,
   CAMP_COPY,
   LOOKING_BACK_COPY,
+  PROJECT_COPY,
+  projectChips: { GO_CHIPS, NEXT_CHIPS, PROJECT_CHIPS },
   THINGS_COPY,
   GOAT_LINES,
   SCRIPTED,

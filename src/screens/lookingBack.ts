@@ -9,17 +9,17 @@
 import './lookingBack.css'
 import { markWordSeen, now, save } from '../app/context'
 import type { Screen } from '../app/router'
-import { audio } from '../audio/audio'
 import { CAMP_COPY, LOOKING_BACK_COPY } from '../content/copy'
+import { restingProjects } from '../model/projects'
 import { unopenedLetters, totalStones } from '../model/stones'
 import type { BraveThing } from '../storage/schema'
-import { pressable, screenLayout, tile, type OverlayHandle } from '../ui/components'
+import { button, rowButton, screenLayout, tile, type OverlayHandle } from '../ui/components'
 import { h } from '../ui/dom'
-import { icon } from '../ui/icons'
 import { openStoneStory } from './cairn/story'
 import { wordCard, type WordBook } from './climb/cards'
 import { dayPhrase } from './flops/when'
 import { LOG_COPY } from './log/copy'
+import { PROJECT_COPY } from './project/copy'
 
 const c = LOOKING_BACK_COPY
 /** How many of her latest things show at the top (the Cairn has them all). */
@@ -40,32 +40,19 @@ export const lookingBackScreen: Screen = (root, ctx) => {
   const stones = totalStones(d)
   let story: OverlayHandle | null = null
   const open = (id: string) => {
-    audio.tap()
     story?.close()
     story = openStoneStory(id, {
       onClose: () => {
         story = null
       },
+      goTo: ctx.navigate,
     })
   }
 
   const rows = latestDone(d.brave).map((b) => {
     const when = dayPhrase(b.doneAt ?? b.createdAt, t)
     const how = b.outcome ? LOG_COPY.outcome[b.outcome] : ''
-    const el = h(
-      'button',
-      { type: 'button', class: 'lately__row', dataset: { id: b.id } },
-      h(
-        'span',
-        { class: 'lately__words' },
-        h('span', { class: 'lately__text' }, b.text),
-        h('span', { class: 'lately__how' }, [how, when].filter(Boolean).join(' · ')),
-      ),
-      h('span', { class: 'lately__go', 'aria-hidden': 'true' }, icon('next', 24)),
-    )
-    pressable(el)
-    el.addEventListener('click', () => open(b.id))
-    return el
+    return rowButton({ title: b.text, note: [how, when].filter(Boolean).join(' · '), class: 'lately__row', id: b.id, onClick: () => open(b.id) })
   })
 
   const stonesTile = tile({ label: CAMP_COPY.cairn, icon: 'cairn', onClick: () => ctx.navigate('/cairn') })
@@ -80,9 +67,9 @@ export const lookingBackScreen: Screen = (root, ctx) => {
       body: [
         h(
           'section',
-          { class: 'lately' },
-          h('h2', { class: 'lately__title' }, c.lately),
-          ...(rows.length ? rows : [h('p', { class: 'lately__empty' }, c.empty)]),
+          { class: 'group lately' },
+          h('h2', { class: 'group__title' }, c.lately),
+          ...(rows.length ? rows : [h('p', { class: 'group__empty lately__empty' }, c.empty)]),
         ),
         h(
           'nav',
@@ -98,6 +85,10 @@ export const lookingBackScreen: Screen = (root, ctx) => {
             onClick: () => ctx.navigate('/letters'),
           }),
         ),
+        // Only when there are any: a quiet way to the projects she put away.
+        restingProjects(d).length
+          ? button(PROJECT_COPY.away.title, { variant: 'ghost', class: 'looking-back__away', onClick: () => ctx.navigate('/projects') })
+          : null,
       ],
     }),
   )

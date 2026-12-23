@@ -106,6 +106,7 @@ export const cairnScreen: Screen = (root, ctx) => {
     onTap: (id) => {
       story?.close()
       story = openStoneStory(id, {
+          goTo: ctx.navigate,
         onClose: () => {
           story = null
         },
