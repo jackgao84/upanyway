@@ -8,8 +8,10 @@ import { activeProjects, addGo, canStartProject, nextToTry, pickUp, putAway, res
 import { aheadQuestion, backQuestion } from '../../src/model/reflect'
 import { addBraveThing, completeBraveThing, makeSmallerPlan, totalStones } from '../../src/model/stones'
 import { exportJson, parseImport } from '../../src/storage/backup'
-import { MIGRATIONS, migrateToCurrent, normalize } from '../../src/storage/migrations'
+import { KEYS } from '../../src/storage/keys'
+import { MIGRATIONS, loadSave, migrateToCurrent, normalize } from '../../src/storage/migrations'
 import { CURRENT_SCHEMA_VERSION, MAX_ACTIVE_PROJECTS, MAX_GO_CHARS, MAX_PROJECT_CHARS, type Project, type SaveData } from '../../src/storage/schema'
+import { MemoryStorage, Store } from '../../src/storage/store'
 import { DAY1, at, fresh, richSave } from './fixtures'
 
 const start = (d: SaveData, text: string, when = DAY1): Project => {
@@ -45,6 +47,48 @@ describe('v6 → v7', () => {
     want.projects = []
     for (const b of want.brave) delete b.projectId
     expect(data).toEqual(want)
+  })
+
+  /** What a tab still on v6 leaves: the v7 save it read in the backup, and its own save without her projects. */
+  const oldTabWrote = (createdAt?: string) => {
+    const storage = new MemoryStorage()
+    storage.setItem(KEYS.backup, JSON.stringify(richSave()))
+    const doc = v6doc()
+    doc.stats.whippers += 1
+    if (createdAt) doc.createdAt = createdAt
+    storage.setItem(KEYS.save, JSON.stringify(doc))
+    return storage
+  }
+  const want = () => {
+    const d = richSave()
+    d.stats.whippers += 1
+    return d
+  }
+
+  it('a tab still on v6 writing over her projects does not lose them (next time the game opens)', () => {
+    expect(richSave().projects.length).toBeGreaterThan(0)
+    const storage = oldTabWrote()
+    expect(new Store(storage).data).toEqual(want())
+    expect(JSON.parse(storage.getItem(KEYS.save) as string)).toEqual(want())
+    expect(JSON.parse(storage.getItem(KEYS.backup) as string).projects, 'the full copy is kept').toEqual(richSave().projects)
+  })
+
+  it('... nor while this tab is open: it takes the climb, keeps her projects and writes both', () => {
+    const storage = new MemoryStorage()
+    storage.setItem(KEYS.save, JSON.stringify(richSave()))
+    const store = new Store(storage)
+    const other = oldTabWrote()
+    for (const k of [KEYS.backup, KEYS.save]) {
+      storage.setItem(k, other.getItem(k) as string)
+      store.externalWrite({ key: k, newValue: storage.getItem(k), url: 'https://example.test/' })
+    }
+    expect(store.data).toEqual(want())
+    expect(JSON.parse(storage.getItem(KEYS.save) as string)).toEqual(want())
+  })
+
+  it('another game (a reset, or another climber) never gets them', () => {
+    const storage = oldTabWrote('2020-01-01T00:00:00.000Z')
+    expect(loadSave(storage, DAY1).data.projects).toEqual([])
   })
 
   it('a backup carries her projects through an export and back', () => {
@@ -88,14 +132,15 @@ describe('a go', () => {
     expect(nextToTry(p)).toBeNull()
   })
 
-  it('is nothing without words, or on a project that is not there or is put away', () => {
+  it('is nothing without words or a project; one put away in another tab still keeps her words', () => {
     const d = fresh()
     const p = start(d, 'My song')
     expect(addGo(d, p.id, { happened: '  ' }, DAY1)).toBeNull()
     expect(addGo(d, 'nope', { happened: 'x' }, DAY1)).toBeNull()
     putAway(d, p.id, DAY1)
-    expect(addGo(d, p.id, { happened: 'x' }, DAY1)).toBeNull()
-    expect(p.goes).toEqual([])
+    expect(addGo(d, p.id, { happened: 'x' }, DAY1)?.happened).toBe('x')
+    expect(p.restingSince, 'and it stays put away').toBeTruthy()
+    expect(p.goes.map((g) => g.happened)).toEqual(['x'])
   })
 
   it('earns nothing, however many there are: no stone, no badge, no count', () => {

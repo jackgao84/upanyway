@@ -6,7 +6,7 @@ import { expect, test } from '@playwright/test'
 import { GO_CHIPS, NEXT_CHIPS, PROJECT_CHIPS } from '../src/content/projectChips'
 import { LOG_COPY as L, PLANS_COPY } from '../src/screens/log/copy'
 import { PROJECT_COPY as C } from '../src/screens/project/copy'
-import { buttonNamed, checkScreen, climberSave, expectRoute, gotoCamp, logDoneBraveThing, mainHeading, readSave, seedSave, settle, tap, typeInto } from './helpers'
+import { buttonNamed, checkScreen, climberSave, expectRoute, gotoCamp, logDoneBraveThing, mainHeading, readSave, seedSave, settle, tap, TAP_GAP_MS, typeInto } from './helpers'
 
 test('a project: start it, write down goes, show it unfinished, put it away, pick it up', async ({ page }) => {
   await seedSave(page, climberSave())
@@ -44,7 +44,15 @@ test('a project: start it, write down goes, show it unfinished, put it away, pic
   // Back keeps the answer.
   await tap(page.locator('.layout__back'))
   await expect(page.getByRole('textbox', { name: C.go.label })).toHaveValue(GO_CHIPS[2])
-  await tap(buttonNamed(page, C.go.next))
+  await page.waitForTimeout(TAP_GAP_MS)
+  // A double tap on Next: "Save this go" now sits under her finger, and must not take the second tap.
+  const box = await buttonNamed(page, C.go.next).boundingBox()
+  if (!box) throw new Error('no Next button')
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+  await expect(mainHeading(page)).toHaveText(C.go.nextQ)
+  await page.waitForTimeout(TAP_GAP_MS)
+  await expect(mainHeading(page), 'the second question is still there').toHaveText(C.go.nextQ)
   await tap(buttonNamed(page, NEXT_CHIPS[1]))
   await checkScreen(page, 'project go: next')
   await tap(buttonNamed(page, C.go.save))
@@ -116,6 +124,7 @@ test('a plan to show a project waits on its page and in her plans; three project
   await page.goto('./#/plans')
   await expect(page.locator('.project-row')).toHaveCount(3)
   await expect(page.locator('.plans__start')).toHaveCount(0)
+  await expect(page.locator('.plans__full')).toHaveText(C.start.full)
   await tap(page.locator('.project-row').filter({ hasText: 'Two' }))
   await tap(buttonNamed(page, C.page.show))
   await tap(buttonNamed(page, L.who.friend))
@@ -129,6 +138,9 @@ test('a plan to show a project waits on its page and in her plans; three project
   await expectRoute(page, '/plans')
   await expect(page.locator('.plan__text')).toHaveText([L.who.text.friend('Two')])
   expect((await readSave(page)).brave[0]).toMatchObject({ projectId: 'pr-1', finished: 4, status: 'planned' })
+  // Its back button says camp, and means it, though a project was open before the log.
+  await tap(page.locator('.layout__back'))
+  await expectRoute(page, '/camp')
   await page.goto('./#/project/pr-1')
   await expect(page.locator('.project__planned')).toHaveText(L.who.text.friend('Two'))
   await checkScreen(page, 'project: a plan to show it')

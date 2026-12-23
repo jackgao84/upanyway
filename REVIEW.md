@@ -638,7 +638,7 @@ At camp and the screens around it: logging a brave thing, the cairn and Plans.
 
 - A project. So this is the one we keep coming back to.
 - Climbers stare at projects for weeks. I can do staring.
-- It’s allowed to sound rough. Mine start with a squeak.
+- It’s allowed to be rough. Mine start with a squeak.
 - New project. I’ll save it a seat in the backpack. *(only while the goat is in the backpack)*
 - Good, something hard. I’ll be nervous next to you.
 
@@ -648,8 +648,8 @@ At camp and the screens around it: logging a brave thing, the cairn and Plans.
 
 - Written down. My memory is mostly grass, so that helps.
 - That go has a mark on the rope now.
-- You came back to it. I usually hide from mine.
-- A messy go still makes a mark. I checked.
+- You wrote about yours. I usually hide from mine.
+- Any go makes a mark. I checked.
 - Noted. The rope remembers where you got to.
 
 #### A brave thing that flopped (7)

@@ -871,6 +871,24 @@ function fromDocument(parsed: unknown, now: Date): { data: SaveData; fromVersion
   }
 }
 
+/**
+ * A tab still running the version before projects (v7) can write its save over a newer one, without them.
+ * That tab put the newer save in the backup when it read it, so when the backup is this same game, her
+ * projects (and which brave things showed them) come back from there. True when something was brought back.
+ */
+function keepProjects(data: SaveData, fromVersion: number, backupText: string | null, now: Date): boolean {
+  if (fromVersion >= 7 || backupText === null) return false
+  const backup = fromDocument(parseJson(backupText), now)
+  if (!backup || backup.fromVersion < 7 || backup.data.createdAt !== data.createdAt || !backup.data.projects.length) return false
+  data.projects = backup.data.projects
+  const shown = new Map(backup.data.brave.map((b) => [b.id, b.projectId]))
+  for (const b of data.brave) {
+    const id = shown.get(b.id)
+    if (id) b.projectId = id
+  }
+  return true
+}
+
 export function loadSave(storage: StorageLike, now: Date = new Date()): LoadResult {
   const text = safeGet(storage, KEYS.save)
   if (text === null) return { data: defaultSave(now), info: { kind: 'fresh' } }
@@ -883,7 +901,8 @@ export function loadSave(storage: StorageLike, now: Date = new Date()): LoadResu
       return { data, info: { kind: 'newer', fromVersion, message: LOAD_MESSAGES.newer } }
     }
     if (fromVersion === CURRENT_SCHEMA_VERSION) return { data, info: { kind: 'loaded', fromVersion } }
-    safeSet(storage, KEYS.backup, text)
+    // A backup that gave its projects back is kept: until this is written, it is their only copy.
+    if (!keepProjects(data, fromVersion, safeGet(storage, KEYS.backup), now)) safeSet(storage, KEYS.backup, text)
     return { data, info: { kind: 'migrated', fromVersion, message: LOAD_MESSAGES.migrated } }
   }
 

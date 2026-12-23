@@ -171,6 +171,7 @@
 }
 .finale-card__goat .goat-bubble__bubble::before {
   background: var(--sky-soft);
+  box-shadow: none;
 }
 
 .finale-card__new {

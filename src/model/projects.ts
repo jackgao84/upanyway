@@ -47,11 +47,14 @@ export function startProject(d: SaveData, text: string, now: Date): Project | nu
   return p
 }
 
-/** Write down a go. An empty line is no go; an empty "next" is left out. */
+/**
+ * Write down a go. An empty line is no go; an empty "next" is left out. A project put away meanwhile (in
+ * another tab) still takes it: her words are never dropped.
+ */
 export function addGo(d: SaveData, id: string, input: { happened: string; next?: string }, now: Date): ProjectGo | null {
   const p = projectById(d, id)
   const happened = clean(input.happened).slice(0, MAX_GO_CHARS)
-  if (!p || p.restingSince || !happened) return null
+  if (!p || !happened) return null
   const go: ProjectGo = { id: newId('g'), at: now.toISOString(), happened }
   const next = clean(input.next).slice(0, MAX_GO_CHARS)
   if (next) go.next = next

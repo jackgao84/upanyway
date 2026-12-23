@@ -656,7 +656,7 @@ export const GOAT_LINES: Record<GoatMoment, GoatLine[]> = {
   projectStarted: [
     { text: "A project. So this is the one we keep coming back to." },
     { text: 'Climbers stare at projects for weeks. I can do staring.', mood: 'giggly' },
-    { text: "It's allowed to sound rough. Mine start with a squeak.", mood: 'giggly' },
+    { text: "It's allowed to be rough. Mine start with a squeak.", mood: 'giggly' },
     { text: "New project. I'll save it a seat in the backpack.", pack: true },
     { text: "Good, something hard. I'll be nervous next to you.", mood: 'wobbly' },
   ],
@@ -665,8 +665,8 @@ export const GOAT_LINES: Record<GoatMoment, GoatLine[]> = {
   goLogged: [
     { text: 'Written down. My memory is mostly grass, so that helps.', mood: 'giggly' },
     { text: 'That go has a mark on the rope now.' },
-    { text: 'You came back to it. I usually hide from mine.', mood: 'giggly' },
-    { text: 'A messy go still makes a mark. I checked.' },
+    { text: 'You wrote about yours. I usually hide from mine.', mood: 'giggly' },
+    { text: 'Any go makes a mark. I checked.' },
     { text: 'Noted. The rope remembers where you got to.' },
   ],
 

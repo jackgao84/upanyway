@@ -31,6 +31,7 @@ import { button, rowButton, screenLayout, sheet, type OverlayHandle } from '../u
 import { Disposer, clear, h, prefersReducedMotion } from '../ui/dom'
 import { goatBubble, type GoatBubble } from '../ui/goatBubble'
 import { icon, weatherIcon, weatherLabel } from '../ui/icons'
+import { PROJECT_COPY } from './project/copy'
 import { PLANS_COPY } from './log/copy'
 import { SAVED_TOAST_MS, takeJustSaved } from './log/events'
 import { goatSpot } from './log/goatSpot'
@@ -93,7 +94,7 @@ export const plansScreen: Screen = (root, ctx) => {
           return rowButton({ title: p.text, note: next ? c.next(next) : null, class: 'project-row', id: p.id, onClick: () => ctx.navigate(`/project/${encodeURIComponent(p.id)}`) })
         })
       : [h('p', { class: 'group__empty' }, c.workingEmpty)]),
-    canStartProject(save()) ? button(c.start, { variant: 'secondary', icon: 'plus', class: 'plans__start', onClick: () => ctx.navigate('/project/new') }) : null,
+    canStartProject(save()) ? button(c.start, { variant: 'secondary', icon: 'plus', class: 'plans__start', onClick: () => ctx.navigate('/project/new') }) : h('p', { class: 'group__empty plans__full' }, PROJECT_COPY.start.full),
   )
   const newButton = button(c.newPlan, { variant: 'primary', size: 'big', icon: 'plus', onClick: () => ctx.navigate('/log') })
 
@@ -102,7 +103,8 @@ export const plansScreen: Screen = (root, ctx) => {
       class: 'plans',
       title: c.title,
       tone: 'sky',
-      back: () => ctx.back('/camp'),
+      // Straight to camp, as it says: she may have come here from a project.
+      back: () => ctx.navigate('/camp'),
       backLabel: c.toCamp,
       body: [spot.el, projects, h('section', { class: 'group' }, h('h2', { class: 'group__title' }, c.plans), list)],
       footer: [newButton],

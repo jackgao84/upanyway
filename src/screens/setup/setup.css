@@ -441,6 +441,8 @@
   top: -8px;
   bottom: auto;
   margin-left: -9px;
+  border-radius: 5px 0 0 0;
+  box-shadow: inset 1.5px 1.5px 0 var(--edge);
 }
 .meet__hint {
   margin-top: -4px;

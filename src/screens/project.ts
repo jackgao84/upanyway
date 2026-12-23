@@ -18,7 +18,7 @@ import { GO_CHIPS, NEXT_CHIPS, PROJECT_CHIPS } from '../content/projectChips'
 import { goatVoice } from '../model/goatVoice'
 import { addGo, canStartProject, nextToTry, pickUp, projectById, putAway, restingProjects, ropeMarks, showings, startProject, type RopeMark } from '../model/projects'
 import { MAX_GO_CHARS, MAX_PROJECT_CHARS } from '../storage/schema'
-import { button, progressDots, rowButton, screenLayout, setDisabled, sheet, type OverlayHandle } from '../ui/components'
+import { button, progressDots, rowButton, screenLayout, setDisabled, sheet, toast, type OverlayHandle } from '../ui/components'
 import { h } from '../ui/dom'
 import { openStoneStory } from './cairn/story'
 import { dayPhrase } from './flops/when'
@@ -27,6 +27,9 @@ import { noteProject, takeProjectNews } from './log/events'
 import { answerField, chipFor, clean, question, quickChips } from './log/fields'
 import { goatSpot } from './log/goatSpot'
 import { PROJECT_COPY } from './project/copy'
+
+/** The same window the kit's buttons use for an accidental second tap. */
+const DOUBLE_TAP_MS = 380
 
 const path = (id: string): string => `/project/${encodeURIComponent(id)}`
 
@@ -92,8 +95,14 @@ export const startProjectScreen: Screen = (root, ctx) => {
     update((d) => {
       id = startProject(d, text, now())?.id ?? ''
     })
+    if (!id) {
+      // Another tab started a third one meanwhile: her words stay here.
+      done = false
+      toast(c.full)
+      return
+    }
     noteProject('projectStarted')
-    ctx.navigate(id ? path(id) : '/plans', { replace: true })
+    ctx.navigate(path(id), { replace: true })
   }
   const go = button(c.save, { size: 'big', onClick: start })
   root.appendChild(
@@ -132,16 +141,21 @@ export const goScreen: Screen = (root, ctx) => {
   const finish = () => {
     if (done || !clean(happened)) return
     done = true
+    let saved = false
     update((d) => {
-      addGo(d, id, { happened, next }, now())
+      saved = !!addGo(d, id, { happened, next }, now())
     })
-    noteProject('goLogged')
+    if (saved) noteProject('goLogged')
     ctx.back(path(id))
   }
 
   function show(step: 'happened' | 'next'): void {
     const first = step === 'happened'
+    // The next page's buttons sit where these were: the second tap of a double tap is not an answer to it.
+    const shownAt = performance.now()
+    const tooSoon = () => performance.now() - shownAt < DOUBLE_TAP_MS
     const forward = () => {
+      if (tooSoon()) return
       if (!first) finish()
       else if (clean(happened)) show('next')
     }
@@ -149,7 +163,11 @@ export const goScreen: Screen = (root, ctx) => {
     const page = screenLayout({
       class: `log project-go project-go--${step}`,
       narrow: true,
-      back: first ? () => ctx.back(path(id)) : () => show('happened'),
+      back: () => {
+        if (tooSoon()) return
+        if (first) ctx.back(path(id))
+        else show('happened')
+      },
       backLabel: c.back,
       top: progressDots(2, first ? 0 : 1),
       body: [
@@ -247,7 +265,8 @@ export const projectScreen: Screen = (root, ctx) => {
       class: 'project' + (resting ? ' project--resting' : ''),
       title: c.title,
       back: () => ctx.back('/plans'),
-      backLabel: PROJECT_COPY.back,
+      // She may have come from her plans, a stone's story or the ones she put away.
+      backLabel: PROJECT_COPY.go.back,
       body: [
         h('h2', { class: 'project__name' }, project.text),
         spot.el,
@@ -255,7 +274,7 @@ export const projectScreen: Screen = (root, ctx) => {
           ? h(
               'div',
               { class: 'project__resting' },
-              h('p', { class: 'group__empty' }, room ? c.resting : `${c.resting} ${PROJECT_COPY.start.full}`),
+              h('p', { class: 'group__empty' }, room ? c.resting : `${c.resting} ${c.noRoom}`),
               room
                 ? button(c.pickUp, {
                     variant: 'secondary',

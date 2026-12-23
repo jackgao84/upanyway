@@ -10,8 +10,8 @@
   or pushed. The owner looks at it first; the live game stays as it is until they say so.** Schema v7 (additive).
   Something real (`#/plans`) holds projects, plans and the log; every screen outside the climb has the flat, plain
   look. Going live means a copy still on schema v6 (the village's pinned one included) cannot restore a v7 backup.
-  Not tested on a real iPad. Checks (2026-12-24): typecheck clean (both configs); check:stubs clean; vitest 746/746
-  (unit 632, levels 45, game 69); REVIEW.md regenerated; build clean; privacy scan clean. Playwright, every
+  Not tested on a real iPad. Checks (2026-12-24): typecheck clean (both configs); check:stubs clean; vitest 749/749
+  (unit 635, levels 45, game 69); REVIEW.md regenerated; build clean; privacy scan clean. Playwright, every
   spec on all three projects: 166 passed, 2 skipped (a phone-only test, on the two iPad sizes).
 - **The simpler camp (owner follow-up, Decision 105): built on branch `simpler-camp`; the owner said
   make it live (2026-12-22).** Four choices at camp, Looking back and Your things, a shorter log
@@ -1741,7 +1741,9 @@ Test mode never writes stats, poses, badges, stones or attempts.
     simpler camp's plain paper reached only the camp pages. Now every screen outside the climb uses it: flat
     buttons, thin lines in place of raised edges, no tape or tilted paper, icons without tinted boxes, one accent.
     A plan shows two buttons and two quiet links in place of four equal ones. The story list shows the parts that
-    are open and only the next one, not a row of "still on its way" cards. *Not changed:* the climb itself, the
+    are open and only the next one, not a row of "still on its way" cards. *After a review of the whole change:* a save written by
+    a tab still on schema v6 gets her projects back from the backup (`keepProjects` in `migrations.ts`); the second
+    tap of a double tap on Next is not taken by "Save this go"; Something real's back button always goes to camp. *Not changed:* the climb itself, the
     goat's and the climber's looks (hers to choose), every feature, stored answer, badge and reward.
 
 ## Known issues

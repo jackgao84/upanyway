@@ -30,6 +30,7 @@ export const PROJECT_COPY = {
     awayNo: 'Keep it here',
     resting: 'You put this one away.',
     pickUp: 'Pick it up again',
+    noRoom: 'You have three projects going. Put one away to pick this one up.',
   },
   go: {
     q: 'What happened this go?',
