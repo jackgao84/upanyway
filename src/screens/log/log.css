@@ -70,30 +70,13 @@
   align-self: center;
   width: fit-content;
   max-width: 100%;
-  margin: 14px 0 2px;
+  margin: 0;
   padding: 14px 16px 14px 14px;
-  border-radius: 6px 6px 18px 6px;
-  background-color: #fffef8;
-  background-image: var(--grain-a);
-  background-size: 6px 6px;
+  border-radius: var(--r-md);
+  background: var(--card);
   color: var(--ink);
-  box-shadow:
-    0 3px 0 var(--edge),
-    0 12px 22px -16px rgba(110, 62, 34, 0.45);
-  transform: rotate(-0.8deg);
+  box-shadow: inset 0 0 0 1.5px var(--edge);
   animation: ticket-in 0.45s var(--ease-out) both;
-}
-.log-ticket::before {
-  content: '';
-  position: absolute;
-  top: -10px;
-  left: 50%;
-  width: 78px;
-  height: 20px;
-  margin-left: -39px;
-  border-radius: 3px;
-  background: rgba(245, 184, 61, 0.45);
-  transform: rotate(-3deg);
 }
 .log-ticket__icon {
   flex: none;
@@ -101,13 +84,7 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: 14px;
-  background: var(--coral-soft);
-  color: var(--coral-deep);
-}
-.log-ticket--oops .log-ticket__icon {
-  background: var(--zone-crumble-soft);
-  color: var(--zone-crumble);
+  color: var(--ink-soft);
 }
 .log-ticket__text {
   flex: 1 1 auto;
@@ -123,7 +100,7 @@
   align-items: center;
   gap: 2px;
   padding-left: 10px;
-  border-left: 2px dashed var(--line);
+  border-left: 1.5px solid var(--line);
 }
 .log-ticket__weather {
   display: flex;
@@ -145,11 +122,11 @@
 @keyframes ticket-in {
   from {
     opacity: 0;
-    transform: translateY(-6px) rotate(-2deg);
+    transform: translateY(-6px);
   }
   to {
     opacity: 1;
-    transform: rotate(-0.8deg);
+    transform: none;
   }
 }
 
@@ -335,9 +312,7 @@
   width: 50px;
   height: 50px;
   border-radius: 17px;
-  background: var(--tone-soft);
-  color: var(--tone);
-  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.05);
+  color: var(--ink-soft);
 }
 .ideas__title {
   font-size: var(--fs-xl);
@@ -369,32 +344,11 @@
   font-weight: 800;
   line-height: 1.25;
 }
-/* Oops Missions: their own corner of the page, cards a little wonky on purpose. */
+/* Oops Missions: their own corner of the page. */
 .ideas__section--oops {
   margin-top: 10px;
-  padding: 18px 16px 20px;
-  border-radius: var(--r-xl);
-  background:
-    var(--grain-b),
-    var(--zone-crumble-soft);
-  background-size:
-    5px 5px,
-    100% 100%;
-  box-shadow:
-    inset 0 0 0 2.5px rgba(201, 124, 75, 0.25),
-    0 3px 0 rgba(201, 124, 75, 0.18);
-}
-.ideas__section--oops .ideas__head-icon {
-  background: var(--card);
-}
-.ideas__section--oops .idea-card:nth-child(odd) {
-  transform: rotate(-0.7deg);
-}
-.ideas__section--oops .idea-card:nth-child(even) {
-  transform: rotate(0.6deg);
-}
-.ideas__section--oops .idea-card.is-pressed {
-  transform: translateY(3px);
+  padding-top: 26px;
+  border-top: 1.5px solid var(--edge);
 }
 
 /* ------------------------------------------------------------------------------------------ */

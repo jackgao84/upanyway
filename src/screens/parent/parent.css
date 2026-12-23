@@ -55,9 +55,7 @@
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0) 60%, var(--tone-soft, transparent) 260%),
     var(--card);
-  box-shadow:
-    var(--shadow-paper),
-    inset 0 0 0 1.5px rgba(236, 216, 192, 0.85);
+  box-shadow: inset 0 0 0 1.5px var(--edge);
 }
 .pp__head {
   display: flex;
@@ -71,9 +69,7 @@
   width: 48px;
   height: 48px;
   border-radius: 16px;
-  background: var(--tone-soft, var(--sun-soft));
-  color: var(--tone, var(--coral));
-  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.05);
+  color: var(--ink-soft);
 }
 .pp__title {
   font-size: var(--fs-xl);
@@ -178,9 +174,7 @@
   padding: 16px 18px;
   border-radius: var(--r-md);
   background: #fffef9;
-  box-shadow:
-    0 3px 0 var(--line),
-    inset 0 0 0 1.5px rgba(236, 216, 192, 0.7);
+  box-shadow: inset 0 0 0 1.5px var(--edge);
 }
 .pp-item.is-fresh {
   animation: pp-fresh 1.6s var(--ease-out) both;
@@ -189,13 +183,11 @@
   0%,
   35% {
     box-shadow:
-      0 3px 0 var(--line),
       inset 0 0 0 3px var(--sun);
   }
   100% {
     box-shadow:
-      0 3px 0 var(--line),
-      inset 0 0 0 1.5px rgba(236, 216, 192, 0.7);
+      inset 0 0 0 1.5px var(--edge);
   }
 }
 .pp-item__top {
@@ -279,7 +271,6 @@
 }
 .pp-home__card--cheer {
   grid-column: 1 / -1;
-  background: linear-gradient(115deg, var(--card) 0%, var(--card) 45%, var(--coral-soft) 130%);
 }
 .pp-home__card--cheer .card__title {
   font-size: var(--fs-xl);
@@ -394,7 +385,7 @@
   height: 34px;
   border-radius: 50% 50% 0 0;
   background: var(--leaf);
-  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 0 0 1.5px var(--edge);
 }
 @keyframes pp-sink {
   from {
@@ -435,9 +426,6 @@
 .pp-test-switch.is-on .switch__track {
   background: var(--plum);
 }
-.pp-test-switch.is-on .switch__thumb {
-  box-shadow: 0 3px 0 #6b4f8f;
-}
 
 /* ------------------------------------------------------------------------------------------ */
 /* Who it's from (letters) */
@@ -472,21 +460,6 @@
 .pp-letter__paper {
   position: relative;
   padding-top: 26px;
-  background-color: #fffef8;
-  background-image: var(--grain-a);
-  background-size: 6px 6px;
-}
-.pp-letter__paper::before {
-  content: '';
-  position: absolute;
-  top: -10px;
-  left: 50%;
-  width: 92px;
-  height: 22px;
-  margin-left: -46px;
-  border-radius: 3px;
-  background: rgba(245, 184, 61, 0.45);
-  transform: rotate(-2deg);
 }
 .pp-letter__stamp {
   align-self: flex-end;
@@ -498,7 +471,6 @@
   font-weight: 900;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  transform: rotate(4deg);
 }
 textarea.pp-letter__input {
   min-height: 150px;
@@ -536,7 +508,7 @@ textarea.pp-letter__input {
   border-radius: 50%;
   background: var(--leaf-soft);
   color: var(--leaf-deep);
-  box-shadow: 0 4px 0 var(--edge);
+  box-shadow: inset 0 0 0 1.5px var(--edge);
   animation: pp-pop 0.5s var(--ease-pop) both;
 }
 @keyframes pp-pop {
@@ -624,9 +596,7 @@ textarea.pp-letter__input {
   transition: box-shadow var(--t-med);
 }
 .pp-oops-rule.is-on {
-  box-shadow:
-    0 3px 0 rgba(110, 62, 34, 0.08),
-    inset 0 0 0 2.5px var(--sun);
+  box-shadow: inset 0 0 0 2.5px var(--sun);
 }
 .pp-ideas {
   display: grid;
@@ -645,7 +615,7 @@ textarea.pp-letter__input {
   flex: 1 1 auto;
   align-items: flex-start;
   border-radius: var(--r-lg) var(--r-lg) 0 0;
-  box-shadow: inset 0 0 0 1.5px rgba(236, 216, 192, 0.85);
+  box-shadow: inset 0 0 0 1.5px var(--edge);
 }
 .pp-idea__card .card__icon {
   width: 52px;
@@ -659,7 +629,7 @@ textarea.pp-letter__input {
   margin: 0;
   border-radius: 0 0 var(--r-lg) var(--r-lg);
   background: var(--paper-2);
-  box-shadow: 0 3px 0 var(--edge);
+  box-shadow: inset 0 0 0 1.5px var(--edge);
 }
 .pp-idea.is-fresh .pp-idea__card {
   box-shadow: inset 0 0 0 3px var(--leaf);
@@ -696,9 +666,7 @@ textarea.pp-letter__input {
   padding: 16px 14px 18px;
   border-radius: var(--r-lg);
   background: var(--zone-crumble-soft);
-  box-shadow:
-    inset 0 0 0 2.5px rgba(201, 124, 75, 0.25),
-    0 3px 0 rgba(201, 124, 75, 0.18);
+  box-shadow: inset 0 0 0 2.5px rgba(201, 124, 75, 0.25);
 }
 .pp-hide__head {
   display: flex;
@@ -712,11 +680,7 @@ textarea.pp-letter__input {
   width: 42px;
   height: 42px;
   border-radius: 14px;
-  background: var(--tone-soft, var(--paper-2));
-  color: var(--tone, var(--ink-soft));
-}
-.pp-hide__group--oops .pp-hide__icon {
-  background: var(--card);
+  color: var(--ink-soft);
 }
 .pp-hide__title {
   font-size: var(--fs-lg);
@@ -789,9 +753,7 @@ textarea.pp-letter__input {
   padding: 14px 16px;
   border-radius: var(--r-md);
   background: var(--card);
-  box-shadow:
-    var(--shadow-paper),
-    inset 0 0 0 1.5px rgba(236, 216, 192, 0.85);
+  box-shadow: inset 0 0 0 1.5px var(--edge);
 }
 .pp-stat__icon {
   grid-row: 1 / 3;
@@ -800,8 +762,7 @@ textarea.pp-letter__input {
   width: 46px;
   height: 46px;
   border-radius: 14px;
-  background: var(--tone-soft);
-  color: var(--tone);
+  color: var(--ink-soft);
 }
 .pp-stat__num {
   font-size: var(--fs-2xl);
@@ -969,10 +930,8 @@ textarea.pp-letter__input {
   gap: 12px;
   padding: 20px 20px 22px;
   border-radius: var(--r-lg);
-  background: linear-gradient(180deg, var(--card) 0%, var(--card) 62%, var(--tone-soft) 170%);
-  box-shadow:
-    var(--shadow-paper),
-    inset 0 0 0 1.5px rgba(236, 216, 192, 0.85);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.5px var(--edge);
 }
 .pp-tip__head {
   display: flex;
@@ -989,7 +948,6 @@ textarea.pp-letter__input {
   background: var(--tone);
   color: var(--white);
   font-weight: 900;
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.12);
 }
 .pp-tip__title {
   flex: 1 1 auto;
@@ -1059,8 +1017,7 @@ textarea.pp-letter__input {
   width: 44px;
   height: 44px;
   border-radius: 14px;
-  background: var(--sky-soft);
-  color: var(--sky-deep);
+  color: var(--ink-soft);
 }
 .pp-fact__text {
   display: flex;
@@ -1185,9 +1142,7 @@ textarea.pp-letter__input {
   line-height: 1.45;
 }
 .pp-update {
-  box-shadow:
-    var(--shadow-paper),
-    inset 0 0 0 2.5px var(--sun);
+  box-shadow: inset 0 0 0 2.5px var(--sun);
 }
 /* Moving to the village (only at the old address): what went into the file, then Save the file. */
 .pp-village__result {
@@ -1212,8 +1167,7 @@ textarea.pp-letter__input {
   margin-top: 10px;
 }
 .btn.is-done {
-  background: var(--leaf);
-  box-shadow: 0 4px 0 var(--leaf-deep);
+  background: var(--leaf-deep);
 }
 .pp-copy__text {
   margin-top: 12px;

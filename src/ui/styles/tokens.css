@@ -1,4 +1,4 @@
-/* Design tokens. Cozy storybook: warm sunrise paper, rounded shapes, soft paper-cut shadows. */
+/* Design tokens. Cozy storybook: warm sunrise paper, rounded shapes, thin lines. */
 
 :root {
   /* Paper + ink */
@@ -90,12 +90,12 @@
   --tap-min: 48px;
   --tap-big: 68px;
 
-  /* Paper-cut shadows: a crisp offset "edge" plus a soft lift */
-  --shadow-edge: 0 4px 0 var(--edge);
-  --shadow-paper: 0 3px 0 var(--edge), 0 10px 22px -12px rgba(110, 62, 34, 0.35);
-  --shadow-lift: 0 5px 0 var(--edge), 0 18px 30px -16px rgba(110, 62, 34, 0.42);
-  --shadow-float: 0 4px 0 rgba(201, 165, 130, 0.9), 0 22px 44px -18px rgba(80, 44, 24, 0.5);
-  --shadow-press: 0 1px 0 var(--edge), 0 4px 10px -8px rgba(110, 62, 34, 0.35);
+  /* A thin line round paper things; only what floats over a page casts a shadow (Decision 106) */
+  --shadow-edge: inset 0 0 0 1.5px var(--edge);
+  --shadow-paper: inset 0 0 0 1.5px var(--edge);
+  --shadow-lift: inset 0 0 0 1.5px var(--edge);
+  --shadow-float: 0 16px 36px -16px rgba(80, 44, 24, 0.5);
+  --shadow-press: inset 0 0 0 1.5px var(--edge-deep);
   --shadow-inset: inset 0 2px 0 rgba(110, 62, 34, 0.08);
 
   /* Paper grain (two offset dot fields, very faint) */

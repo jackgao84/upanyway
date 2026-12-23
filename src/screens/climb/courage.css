@@ -194,7 +194,7 @@
   white-space: normal;
   animation: climb-pop 0.42s var(--ease-pop);
   box-shadow:
-    0 4px 0 var(--btn-edge),
+    inset 0 0 0 1.5px var(--edge-deep),
     0 14px 24px -14px rgba(80, 44, 24, 0.55);
 }
 .climb-hud__ask .btn__icon {

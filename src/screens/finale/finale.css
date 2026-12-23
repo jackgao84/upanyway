@@ -167,7 +167,7 @@
 .finale-card__goat .goat-bubble__bubble {
   margin-bottom: 14px;
   background: var(--sky-soft);
-  box-shadow: 0 3px 0 rgba(76, 143, 172, 0.35);
+  box-shadow: none;
 }
 .finale-card__goat .goat-bubble__bubble::before {
   background: var(--sky-soft);
@@ -211,7 +211,7 @@
   height: 40px;
   border-radius: 50%;
   background: var(--card);
-  box-shadow: 0 2px 0 var(--edge);
+  box-shadow: inset 0 0 0 1.5px var(--edge);
 }
 
 .finale-card__actions {

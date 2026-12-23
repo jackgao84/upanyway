@@ -39,7 +39,11 @@ export const storyScreen: Screen = (root, ctx) => {
   const d = save()
   const vars = { goat: goatName() }
   const fresh = newChapter(d)
-  const items = CHAPTER_IDS.map((id) => {
+  // What is open, and only the very next part: the rest would be the same line over and over.
+  const shown = CHAPTER_IDS.filter((id) => isChapterOpen(d, id))
+  const next = CHAPTER_IDS.find((id) => !isChapterOpen(d, id))
+  if (next) shown.push(next)
+  const items = shown.map((id) => {
     const open = isChapterOpen(d, id)
     const played = isChapterPlayed(d, id)
     const isFestival = id === 'festival'

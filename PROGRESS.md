@@ -6,6 +6,13 @@
 
 ## Status
 
+- **Projects, and the calm look everywhere (owner follow-up, Decision 106): built on branch `projects`, not merged
+  or pushed. The owner looks at it first; the live game stays as it is until they say so.** Schema v7 (additive).
+  Something real (`#/plans`) holds projects, plans and the log; every screen outside the climb has the flat, plain
+  look. Going live means a copy still on schema v6 (the village's pinned one included) cannot restore a v7 backup.
+  Not tested on a real iPad. Checks (2026-12-24): typecheck clean (both configs); check:stubs clean; vitest 746/746
+  (unit 632, levels 45, game 69); REVIEW.md regenerated; build clean; privacy scan clean. Playwright, every
+  spec on all three projects: 166 passed, 2 skipped (a phone-only test, on the two iPad sizes).
 - **The simpler camp (owner follow-up, Decision 105): built on branch `simpler-camp`; the owner said
   make it live (2026-12-22).** Four choices at camp, Looking back and Your things, a shorter log
   with one optional question that takes turns, calmer tiles. No schema change. Checks: (2026-12-22)
@@ -597,7 +604,7 @@ src/
   game/art/{rig.ts, poses.ts, fallPosesAnim.ts, climber.ts, goat.ts, preview.ts}
   audio/{audio.ts, sfx.ts, ambient.ts}
   screens/setup/{hello,recovery,names,handover,climber,goat,mountain,lesson,brave,cheer}.ts
-  screens/{camp,climb,cairn,log,plans,weather,flops,letters,wardrobe,map,badges,finale}.ts
+  screens/{camp,climb,cairn,log,plans,project,weather,flops,letters,wardrobe,map,badges,finale}.ts
   screens/parent/{gate,home,settings,letter,grownupFlop,ideas,readCairn,cheer,data,pin}.ts
   screens/parent/recoveryCode.ts (+ recovery.css: the code shown once — first run, gate, Change PIN)
   village/village-pack.js (+ .d.ts)  the Family Hub village's shared module, a byte-for-byte copy from
@@ -611,7 +618,7 @@ e2e/*.spec.ts  e2e/helpers.ts
 
 ---
 
-## Data schema (`src/storage/schema.ts`, schemaVersion 6 — written; keep this in sync)
+## Data schema (`src/storage/schema.ts`, schemaVersion 7 — written; keep this in sync)
 
 ```ts
 type DayKey = string                       // local 'YYYY-MM-DD'
@@ -625,7 +632,11 @@ interface BraveThing { id; createdAt; text; ideaId?; oops: boolean; forecast: nu
   afterNotToday?: true /*made smaller after a Not today on the original; badge only, never displayed*/
   doneAt?; really?: number; whatHappened?: string; outcome?: 'nailed'|'wobbly'|'flopped'; learned?
   noticed?: 'nobody'|'someone'|'none'|'unsure' /*v5: done only, "Did anyone notice a slip?" (optional)*/
-  stoneDay: DayKey | null }          // day its stone was placed; null = not done yet, or waiting (cap)
+  stoneDay: DayKey | null            // day its stone was placed; null = not done yet, or waiting (cap)
+  projectId?: string }               // v7: showing a project (kept by a smaller plan made from it)
+interface ProjectGo { id; at; happened: string /*≤ 140*/; next?: string }
+interface Project { id; createdAt; text /*≤ 60*/; goes: ProjectGo[] /*oldest first*/
+  restingSince?: string }            // v7: put away; ≤ 3 not put away at once; there is no "finished"
 interface Letter { id; createdAt; from: string; text; openedAt?; stoneDay: DayKey | null }
 interface GrownupFlop { id; createdAt; who; what; learned }
 interface CustomIdea { id; createdAt; text; oops: boolean }
@@ -649,7 +660,7 @@ interface SaveData { schemaVersion; createdAt
   pitches: Partial<Record<LevelId, PitchProgress>>
   stats: { whippers; sends; bigLeapsTried; betaAsked }
   poses: Record<poseId, { firstAt; count }>
-  brave; letters; grownupFlops; customIdeas
+  brave; letters; grownupFlops; customIdeas; projects: Project[] /*v7*/
   hiddenIdeas: string[]              // v2: built-in idea/Oops ids a grown-up hid from her ideas screen
   badges: Record<badgeId, earnedAtIso>
   glossarySeen: string[]; looksScary: Partial<Record<ZoneId, { forecast; really; at }>>
@@ -814,11 +825,11 @@ Failing pitch → edit the LEVEL. Never the validator, thresholds or tolerances.
     `#/climb/p01`. The lesson whipper counts (stats, first-whipper badge, its pose).
 - **Camp** `#/camp`: cozy scene (tent, fire, cairn, the goat peeking from the backpack, idle line; first
   visit: goat names Sky Lake as where they're going) + four choices (Decision 105): **Something real** (→
-  `#/plans` when a plan waits, else `#/log`), the goat's story, Climb (Trail Map), **Looking back** (its note
+  `#/plans`, always: Decision 106), the goat's story, Climb (Trail Map), **Looking back** (its note
   says when a letter waits). Two small links under them: Your things, Grown-ups (PIN). Waiting stones are placed here on a new day (their hop plays at the next cairn
   visit). Only inside the Family Hub village (Decision 99): "Back to the village" under the mountain's name.
 - **Looking back** `#/looking-back`: her last three real things (a tap opens the stone's story), then Cairn
-  (n stones), Weather Station, Hall of Flops, Letters (unread count).
+  (n stones), Weather Station, Hall of Flops, Letters (unread count), and a quiet link to Projects you put away once there is one.
 - **Your things** `#/things`: Wardrobe, Badges, Scrappy sign, and the trail call when it is offered.
 - **Climb** `#/climb/:id[?night=1]`: full-bleed canvas + DOM HUD (camp button, sinking sun — no numbers,
   goat bubble, beta button when offered). A hidden pitch (typed URL) shows "The trail ahead is hidden." with the
@@ -837,7 +848,11 @@ Failing pitch → edit the LEVEL. Never the validator, thresholds or tolerances.
   question comes is `model/reflect.ts` (Decision 105); empty answers are left out.
   (over-cap: "The cairn's full for today — this stone goes on tomorrow." and a waiting stone beside the
   pile, tappable).
-- **Plans** `#/plans`: each plan: "I did it!" (→ 4–7), "Not today" (goat: "Fear won this round. That's
+- **Something real** `#/plans` (Decision 106): "Working on" (her projects, Start a project), then "Plans", with
+  Log a brave thing at the foot. **Project** `#/project/new`, `#/project/:id` (next go, Write down a go, Show it to
+  someone → `#/log?project=:id`, her goes on a rope, Put it away), `#/project/:id/go`, `#/projects` (put away).
+  Nothing there is counted, dated as late, or rewarded.
+- **Plans** (on `#/plans`): each plan: "I did it!" (→ 4–7), "Not today" (goat: "Fear won this round. That's
   allowed." + offer "Make it smaller?"; nothing else changes), "Make it smaller" (half of it / with someone
   first / practise at home first / write my own → a NEW plan, `smallerOf` = original, asks its own
   forecast; the original stays unchanged). No dates, counters, streaks or expiry shown.
@@ -1725,7 +1740,8 @@ Test mode never writes stats, poses, badges, stones or attempts.
     the cairn. Schema v7 (additive: `projects`, and `projectId` on a brave thing). **(2) The calm look.** The
     simpler camp's plain paper reached only the camp pages. Now every screen outside the climb uses it: flat
     buttons, thin lines in place of raised edges, no tape or tilted paper, icons without tinted boxes, one accent.
-    A plan shows two buttons and two quiet links in place of four equal ones. *Not changed:* the climb itself, the
+    A plan shows two buttons and two quiet links in place of four equal ones. The story list shows the parts that
+    are open and only the next one, not a row of "still on its way" cards. *Not changed:* the climb itself, the
     goat's and the climber's looks (hers to choose), every feature, stored answer, badge and reward.
 
 ## Known issues

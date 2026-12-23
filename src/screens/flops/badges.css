@@ -28,7 +28,7 @@
   color: #b45a32;
   font-size: var(--fs-md);
   font-weight: 900;
-  box-shadow: 0 2px 0 rgba(238, 138, 92, 0.35);
+  box-shadow: inset 0 0 0 1.5px var(--edge);
 }
 .badges__section {
   display: flex;
@@ -60,9 +60,7 @@
   border-radius: var(--r-lg);
   background: var(--card);
   color: var(--ink);
-  box-shadow:
-    var(--shadow-paper),
-    inset 0 0 0 1.5px rgba(236, 216, 192, 0.85);
+  box-shadow: inset 0 0 0 1.5px var(--edge);
 }
 .badge-card.is-earned {
   background:
@@ -110,8 +108,6 @@
   color: var(--white);
   font-size: var(--fs-sm);
   font-weight: 900;
-  box-shadow: 0 2px 0 var(--coral-deep);
-  transform: rotate(-4deg);
 }
 
 /* The medal: a ribbon, a round disc with the badge's icon, and the number for the attempt ones. */
@@ -207,9 +203,7 @@
 /* Not yet: the same medal as a soft paper outline, waiting. The words stay easy to read. */
 .badge-card.is-locked {
   background: rgba(252, 239, 223, 0.72);
-  box-shadow:
-    0 2px 0 rgba(226, 196, 164, 0.55),
-    inset 0 0 0 2px rgba(226, 196, 164, 0.55);
+  box-shadow: inset 0 0 0 1.5px var(--edge);
 }
 .badge-card.is-locked .badge-medal__disc {
   background: var(--paper-3);
@@ -260,7 +254,7 @@
   height: 12px;
   border-radius: var(--r-pill);
   background: var(--paper-3);
-  box-shadow: inset 0 2px 0 rgba(110, 62, 34, 0.08);
+  box-shadow: inset 0 0 0 1.5px var(--edge);
   overflow: hidden;
 }
 .badge-card__fill {

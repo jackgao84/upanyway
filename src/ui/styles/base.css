@@ -73,7 +73,7 @@ body {
   background-color: var(--paper);
   background-image:
     var(--grain-a), var(--grain-b),
-    linear-gradient(180deg, var(--dawn) 0%, var(--paper) 42%, var(--paper-2) 100%);
+    linear-gradient(180deg, #ffeedd 0%, var(--paper) 42%, var(--paper-2) 100%);
   background-size:
     6px 6px,
     11px 11px,
