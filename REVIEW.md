@@ -4,7 +4,7 @@ Every built-in idea card she can pick and everything the goat says, in one place
 
 - 51 brave ideas in 5 groups
 - 24 Oops Missions
-- 296 goat lines in 47 groups
+- 309 goat lines in 50 groups
 - the courage update (section 4): 42 more goat lines and 400 lines on screen, in 9 features
 
 **This file is generated from the game’s content. Don’t edit it by hand.**
@@ -120,7 +120,7 @@ The last group on her ideas screen: small mistakes made on purpose. Under the he
 - Slip once on purpose in a practice at home, then keep going <sub>`oops-practice-slip`</sub>
 - Sing one line wrong on purpose and ask who noticed <sub>`oops-wrong-line`</sub>
 
-## 3. The goat’s lines (296)
+## 3. The goat’s lines (309)
 
 The goat rides in her backpack and is scared of heights: it is the fear, coming along and saying so out loud while the climb goes on anyway. Within a group the goat goes through every line before any comes round again, and never says the same line twice in a row.
 
@@ -584,7 +584,7 @@ After, up close:
 - Bad from far away. Fine up close. Huh.
 - We went anyway. It’s nothing like I imagined.
 
-### 3.6 Camp (75 lines)
+### 3.6 Camp (88 lines)
 
 At camp and the screens around it: logging a brave thing, the cairn and Plans.
 
@@ -651,6 +651,34 @@ At camp and the screens around it: logging a brave thing, the cairn and Plans.
 - You wrote about yours. I usually hide from mine.
 - Any go makes a mark. I checked.
 - Noted. The rope remembers where you got to.
+
+#### Something hard: she has written it down (5)
+
+*When:* On Something hard, once she taps “Done writing”. The goat never sees what she wrote, so each line has to hold whatever it was.
+
+- I don’t have an answer. I can sit here with you.
+- Thank you for putting it into words.
+- You don’t have to carry that on your own.
+- Whatever it is, I’m still here with you.
+- It’s on the page now. Take your time.
+
+#### Something hard: she kept it (4)
+
+*When:* She chose “Keep it”. The words stay on this device only.
+
+- Kept. You can come back to it.
+- Okay. I’ll be at camp if you want some company.
+- Kept. You can still show someone, any day.
+- It’s here if you want it.
+
+#### Something hard: she let it go (4)
+
+*When:* She chose “Let it go”, and the words were deleted.
+
+- The words are gone. I didn’t keep a copy.
+- Okay. Those words are deleted.
+- The words are gone. You can still tell someone, any day.
+- The words are gone. You can always write more.
 
 #### A brave thing that flopped (7)
 

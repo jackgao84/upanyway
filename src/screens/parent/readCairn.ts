@@ -171,11 +171,14 @@ export const readCairnScreen: Screen = (root, ctx) => {
     ? panel({ title: c.projectsTitle, icon: 'rope', tone: 'sun', lead: c.projectsNote }, h('ul', { class: 'pp-list' }, ...projects.map(projectItem)))
     : null
 
+  // Words only: these pages never open that store, not even to say whether it holds anything.
+  const hardPanel = panel({ title: c.hardTitle, icon: 'info', tone: 'sky', class: 'pp-hard' }, h('p', { class: 'pp__text' }, c.hardText))
+
   root.appendChild(
     parentLayout(ctx, {
       title: c.title,
       class: 'parent--cairn',
-      body: [h('p', { class: 'pp-page-lead' }, c.lead), summary, cheer, projectsPanel, donePanel, plansPanel],
+      body: [h('p', { class: 'pp-page-lead' }, c.lead), summary, cheer, projectsPanel, donePanel, plansPanel, hardPanel],
     }),
   )
 }

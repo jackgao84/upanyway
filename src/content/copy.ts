@@ -159,6 +159,8 @@ export const CAMP_COPY = {
   backNote: 'Your stones, patterns, flops and letters',
   backLetters: (n: number) => (n === 1 ? 'A new letter is waiting' : `${n} new letters are waiting`),
   things: 'Your things',
+  /** A page to write down something hard; nothing on camp ever says whether she has (Decision 107). */
+  hard: 'Something hard',
   cairn: 'Cairn',
   weather: 'Weather Station',
   flops: 'Hall of Flops',

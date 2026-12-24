@@ -14,6 +14,7 @@ import { CAMP_COPY, LOOKING_BACK_COPY, THINGS_COPY } from '../src/content/copy'
 import { SIGN_COPY } from '../src/content/courage'
 import { WEATHER_COPY, CAIRN_COPY } from '../src/screens/cairn/copy'
 import { BADGES_COPY, HALL_COPY, LETTERS_COPY } from '../src/screens/flops/copy'
+import { HARD_COPY } from '../src/screens/hard/copy'
 import { PROJECT_COPY } from '../src/screens/project/copy'
 import { LOG_COPY, PLANS_COPY } from '../src/screens/log/copy'
 import { MAP_COPY } from '../src/screens/map/copy'
@@ -110,6 +111,7 @@ async function kidScreens(page: Page, d: SaveData, opts: { tabs: number }): Prom
     await visit(page, hubTile(page, 'Badges'), '/badges', BADGES_COPY.title, undefined, home)
     await visit(page, hubTile(page, SIGN_COPY.tile), '/sign', SIGN_COPY.title, undefined, home)
   })
+  await visit(page, page.locator('.camp__hard'), '/hard', HARD_COPY.title)
 }
 
 /** The grown-ups' home and each of its pages, through the PIN door. */

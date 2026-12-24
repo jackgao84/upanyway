@@ -420,6 +420,21 @@ function layoutGoat(placed: Placed): { sections: Section[]; courage: Feature[] }
         parts: one(lines('goLogged', 'camp')),
       },
       {
+        title: 'Something hard: she has written it down',
+        when: 'On Something hard, once she taps “Done writing”. The goat never sees what she wrote, so each line has to hold whatever it was.',
+        parts: one(lines('hardWritten', 'camp')),
+      },
+      {
+        title: 'Something hard: she kept it',
+        when: 'She chose “Keep it”. The words stay on this device only.',
+        parts: one(lines('hardKept', 'camp')),
+      },
+      {
+        title: 'Something hard: she let it go',
+        when: 'She chose “Let it go”, and the words were deleted.',
+        parts: one(lines('hardLetGo', 'camp')),
+      },
+      {
         title: 'A brave thing that flopped',
         when: `Logging a brave thing she has done, she chose “${LOG_COPY.outcome.flopped}”. Said with respect, never as a joke.`,
         parts: one(lines('flopLogged', 'camp')),

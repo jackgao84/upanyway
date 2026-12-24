@@ -123,6 +123,30 @@ type Stage = { name: string; save: () => SaveData; path: string; check: (page: P
 /** Each stage opens the app on its own device (a fresh context) with its own save. */
 const STAGES: Stage[] = [
   {
+    name: 'something hard',
+    save: () => climberSave(),
+    path: './#/hard/write',
+    check: async (page, kb, where) => {
+      const field = fields(page).first()
+      await field.fill(Array.from({ length: 12 }, (_, i) => `Line ${i + 1}`).join('\n'))
+      await checkField(page, field, kb, `${where}: what's hard`)
+      // The page for longer writing: the whole field fits above the button, so the last line can be seen.
+      await field.focus()
+      await page.evaluate((px) => window.__kb?.(px), kb)
+      await expect
+        .poll(() =>
+          field.evaluate((el, px) => {
+            const footer = document.querySelector('.layout__footer') as HTMLElement
+            const bars = getComputedStyle(footer).position !== 'relative'
+            const limit = bars ? footer.getBoundingClientRect().top : window.innerHeight - px
+            return Math.round(limit - el.getBoundingClientRect().bottom)
+          }, kb),
+        )
+        .toBeGreaterThanOrEqual(0)
+      await page.evaluate(() => window.__kb?.(0))
+    },
+  },
+  {
     name: 'the grown-ups’ names',
     save: () => withRecovery(withPin(defaultSave())),
     path: './#/setup/names',
