@@ -6,7 +6,7 @@
 
 ## Status
 
-- **Something hard (owner follow-up, Decision 107): built on branch `hard-things`, not pushed.** A page to write
+- **Something hard (owner follow-up, Decision 107): built on branch `hard-things`, released by pull request.** A page to write
   down a hard thing, then keep it, show a grown-up, or let it go. No AI, no network, no schema change.
   Checks (2026-12-24): typecheck clean (both configs); check:stubs clean; vitest 757/757 (unit 643, levels 45,
   game 69); REVIEW.md regenerated; build clean; privacy scan clean. Playwright, every spec on all three projects:
