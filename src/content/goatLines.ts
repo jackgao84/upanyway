@@ -77,6 +77,10 @@ export type GoatMoment =
   | 'planSaved'
   | 'projectStarted'
   | 'goLogged'
+  // Something hard.
+  | 'hardWritten'
+  | 'hardKept'
+  | 'hardLetGo'
   // The courage update.
   | 'nervesMeter'
   | 'nervesExcited'
@@ -221,6 +225,9 @@ export const MOMENT_MOOD: Record<GoatMoment, GoatMood> = {
   planSaved: 'happy',
   projectStarted: 'happy',
   goLogged: 'calm',
+  hardWritten: 'calm',
+  hardKept: 'calm',
+  hardLetGo: 'calm',
   nervesMeter: 'wobbly',
   nervesExcited: 'happy',
   nervesBreath: 'calm',
@@ -668,6 +675,29 @@ export const GOAT_LINES: Record<GoatMoment, GoatLine[]> = {
     { text: 'You wrote about yours. I usually hide from mine.', mood: 'giggly' },
     { text: 'Any go makes a mark. I checked.' },
     { text: 'Noted. The rope remembers where you got to.' },
+  ],
+
+  // Something hard (Decision 107). Each line must hold whatever she wrote, even the worst: no jokes, no
+  // advice beyond "not on your own", no guess about what it was, nothing that makes it sound small. Letting go
+  // deletes the words, never the hard thing: only "the words" are gone.
+  hardWritten: [
+    { text: "I don't have an answer. I can sit here with you." },
+    { text: 'Thank you for putting it into words.' },
+    { text: "You don't have to carry that on your own." },
+    { text: "Whatever it is, I'm still here with you." },
+    { text: "It's on the page now. Take your time." },
+  ],
+  hardKept: [
+    { text: 'Kept. You can come back to it.' },
+    { text: "Okay. I'll be at camp if you want some company." },
+    { text: 'Kept. You can still show someone, any day.' },
+    { text: "It's here if you want it." },
+  ],
+  hardLetGo: [
+    { text: "The words are gone. I didn't keep a copy." },
+    { text: 'Okay. Those words are deleted.' },
+    { text: 'The words are gone. You can still tell someone, any day.' },
+    { text: 'The words are gone. You can always write more.' },
   ],
 
   // --- The courage update -------------------------------------------------------------------

@@ -12,6 +12,8 @@ comes along anyway.
   network requests; everything stays on the device.
 - **Set up in under three minutes**: a grown-up picks a PIN, writes down a one-time recovery code (it
   resets a forgotten PIN), adds the names she calls them, then hands it over.
+- **Something hard**: a page to write down a hard thing, then keep it, show a grown-up, or let it go. It is
+  kept apart from the save, on that device only: not in backups, not on the grown-ups' pages, and the page says so.
 - **Grown-ups' corner** (behind the PIN): daily climbing time, Spotted! letters, idea cards (add your
   own, or hide built-in ones and show them again), reading her cairn, How to cheer, backups, and a test
   mode.

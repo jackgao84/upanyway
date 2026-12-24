@@ -32,6 +32,7 @@ import { logDidScreen, logScreen } from '../screens/log'
 import { gateScreen } from '../screens/parent/gate'
 import { parentScreen } from '../screens/parent/home'
 import { plansScreen } from '../screens/plans'
+import { hardReadScreen, hardScreen, hardWriteScreen } from '../screens/hard'
 import { goScreen, projectScreen, putAwayScreen, startProjectScreen } from '../screens/project'
 import { braveScreen } from '../screens/setup/brave'
 import { cheerScreen } from '../screens/setup/cheer'
@@ -77,6 +78,9 @@ export const ROUTES: Route[] = [
   { pattern: '/project/:id', screen: projectScreen },
   { pattern: '/project/:id/go', screen: goScreen },
   { pattern: '/projects', screen: putAwayScreen },
+  { pattern: '/hard', screen: hardScreen },
+  { pattern: '/hard/write', screen: hardWriteScreen },
+  { pattern: '/hard/:id', screen: hardReadScreen },
   { pattern: '/cairn', screen: cairnScreen },
   { pattern: '/weather', screen: weatherScreen },
   { pattern: '/flops', screen: flopsScreen },

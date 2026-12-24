@@ -286,6 +286,10 @@ export const PARENT_COPY = {
     friend: 'What they’d tell a friend',
     willNotice: { nobody: 'Nobody will notice', someone: 'Someone might notice', everyone: 'Everyone will notice', unsure: 'Not sure' },
     noticedAnswer: { nobody: 'Nobody noticed', someone: 'Someone noticed', none: 'There wasn’t a slip', unsure: 'Not sure' },
+    /** What these pages can't show (Decision 107). Honest both ways: the climber is told the same. */
+    hardTitle: 'What isn’t here',
+    hardText:
+      'Camp also has “Something hard”, a page for writing down a hard thing. What’s kept there isn’t shown here or saved in backups, and the game doesn’t check it, so it can’t warn you. The page has no lock, and your climber is told that. They can choose to show you, but if you’re worried, ask them; don’t wait for this page. Listen to the end first. If someone is being hurt, might hurt themselves or isn’t safe, get help today.',
     lockDay: (day: string) => `No more changes after ${day}, then just practise (their own day)`,
   },
   data: {
@@ -293,7 +297,7 @@ export const PARENT_COPY = {
     lead: 'Everything lives only on this device. Nothing is ever sent anywhere.',
     export: {
       title: 'Save a backup',
-      text: 'A backup is one small file with the whole game in it. Save one now and then, and always before changing devices or starting over.',
+      text: 'A backup is one small file with the whole game in it, except the trail call’s sound and anything kept in “Something hard”. Save one now and then, and always before changing devices or starting over.',
       share: 'Share / Save to Files',
       download: 'Download file',
       copy: 'Copy as text',
@@ -315,7 +319,7 @@ export const PARENT_COPY = {
      */
     village: {
       title: 'Moving to the village',
-      text: 'Use this once, when the games move into the village. It makes one file with everything saved here. Save it to Files, then bring it into the village.',
+      text: 'Use this once, when the games move into the village. It makes one file with what’s saved here, except anything kept in “Something hard”, which stays behind. Save it to Files, then bring it into the village.',
       pack: 'Pack for the village',
       packing: 'Packing…',
       nothing: 'Nothing is saved here to pack.',
@@ -349,7 +353,7 @@ export const PARENT_COPY = {
       cancel: 'Cancel',
       confirmTitle: 'Replace the game on this device?',
       confirmBody:
-        'The game here now is replaced by the backup. A copy of the current game is kept in this browser until the next restore or reset.',
+        'The game here now is replaced by the backup. A copy of the current game is kept in this browser until the next restore or reset. Anything kept in “Something hard” isn’t part of a backup, so it stays as it is; only Start over deletes it.',
       confirmYes: 'Restore it',
       done: 'Backup restored.',
     },
@@ -375,7 +379,7 @@ export const PARENT_COPY = {
     },
     update: {
       title: 'Update ready',
-      text: 'A new version of Up Anyway has downloaded. Restarting takes a moment, and nothing is lost.',
+      text: 'A new version of Up Anyway has downloaded. Restarting takes a moment. Everything saved stays; anything half-typed is lost.',
       restart: 'Restart now',
       restarting: 'Restarting…',
     },
@@ -385,14 +389,18 @@ export const PARENT_COPY = {
       button: 'Start over…',
       ask1Title: 'Start over from the very beginning?',
       ask1Body:
-        'Everything in the game on this device goes back to the first-run setup. A copy is kept in this browser until the next restore or reset, but a backup file is the only truly safe copy.',
+        'Everything in the game on this device goes back to the first-run setup. A copy is kept in this browser until the next restore or reset, but a backup file is the only truly safe copy. Anything kept in “Something hard” is deleted for good: it’s never in a copy or a backup.',
       exportFirst: 'Save a backup first',
       exported: 'Backup saved',
       next: 'Start over…',
       cancel: 'Keep everything',
       ask2Title: 'Last check',
       ask2Body: 'This can’t be undone from inside the game, and no backup file was saved just now.',
-      ask2BodySaved: 'Your backup file is saved. Restoring it later brings everything back.',
+      ask2BodySaved: 'Your backup file is saved. Restoring it later brings everything back, except the trail call’s sound and anything kept in “Something hard”.',
+      /** The one part that didn't clear. Says nothing about whether anything was there. */
+      hardTitle: '“Something hard” couldn’t be cleared',
+      hardBody: 'If anything was kept there, it may still be on this device. You can try again, or start over anyway.',
+      hardAnyway: 'Start over anyway',
       yes: 'Start over',
       back: 'Go back',
     },

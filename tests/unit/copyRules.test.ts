@@ -14,6 +14,7 @@ import * as COURAGE_COPY from '../../src/content/courage'
 import { ASK, HELPERS, STEP_WORDS } from '../../src/content/helpers'
 import { CHAPTERS } from '../../src/content/goatStory'
 import { GO_CHIPS, NEXT_CHIPS, PROJECT_CHIPS } from '../../src/content/projectChips'
+import { HARD_COPY } from '../../src/screens/hard/copy'
 import { PROJECT_COPY } from '../../src/screens/project/copy'
 import { CAMP_COPY, GATE_COPY, LOOKING_BACK_COPY, RECOVERY_COPY, SETUP_COPY, THINGS_COPY } from '../../src/content/copy'
 import { FALL_POSES } from '../../src/content/fallPoses'
@@ -69,6 +70,7 @@ const KID_NARRATOR = {
   CAMP_COPY,
   LOOKING_BACK_COPY,
   PROJECT_COPY,
+  HARD_COPY,
   projectChips: { GO_CHIPS, NEXT_CHIPS, PROJECT_CHIPS },
   THINGS_COPY,
   CLIMB_COPY,

@@ -2,8 +2,8 @@
  * Camp, the hub (#/camp). Her mountain's name, the camp picture — her by the fire, the goat peeking
  * out of the backpack (or, once it has climbed out at Sky Lake, sitting beside her), her real cairn,
  * and every camp decoration her stones have unlocked after the summit — a goat line, and four choices
- * (Decision 105), the ones that help her grow first: Something real (her projects and plans, Decision 106), the goat's story, Climb, and Looking back. Two small links under them: Your things
- * (Wardrobe, Badges, the scrappy sign…) and Grown-ups. The camp desk is reached from the climb and the
+ * (Decision 105), the ones that help her grow first: Something real (her projects and plans, Decision 106), the goat's story, Climb, and Looking back. Three small links under them: Your things
+ * (Wardrobe, Badges, the scrappy sign…), Something hard (Decision 107) and Grown-ups. The camp desk is reached from the climb and the
  * Trail Map, where it is needed.
  *
  * On entry: waiting stones that fit today go on the cairn (a gentle toast offers to go and see
@@ -23,6 +23,7 @@ import type { Screen } from '../app/router'
 import { applyUpdateIfSafe, onUpdateReady, updateReady } from '../app/sw-register'
 import { CAMP_COPY, fill } from '../content/copy'
 import { GOAT_STORY_COPY } from '../content/courage'
+import { hasHardDraft } from '../model/hardSession'
 import { newChapter, refreshStory } from '../model/story'
 import { dayKey } from '../model/clock'
 import { goatVoice, scriptedLine, type SpokenLine } from '../model/goatVoice'
@@ -76,18 +77,20 @@ export function campDecorations(d: SaveData): Map<string, string | null> {
 export const campScreen: Screen = (root, ctx) => {
   // A new version waiting (found on launch, back in the foreground or online): a small button she
   // taps when she likes; the page then reloads once into it. Never applied without the tap here.
+  // Not while words on Something hard wait for her to decide: the reload would lose them.
+  const offerUpdate = () => updateReady() && !hasHardDraft(save())
   const updateButton = button(CAMP_SCREEN_COPY.update, {
     icon: 'download',
     variant: 'secondary',
     class: 'camp__update-btn',
     onClick: () => {
-      if (applyUpdateIfSafe()) setDisabled(updateButton, true)
-      else updateRow.hidden = !updateReady()
+      if (offerUpdate() && applyUpdateIfSafe()) setDisabled(updateButton, true)
+      else updateRow.hidden = !offerUpdate()
     },
   })
-  const updateRow = h('div', { class: 'camp__update', hidden: !updateReady() }, updateButton)
+  const updateRow = h('div', { class: 'camp__update', hidden: !offerUpdate() }, updateButton)
   const offUpdate = onUpdateReady(() => {
-    updateRow.hidden = false
+    updateRow.hidden = !offerUpdate()
   })
 
   // Stones that waited (over a day's cap) go on now if today has room.
@@ -197,6 +200,7 @@ export const campScreen: Screen = (root, ctx) => {
               'div',
               { class: 'camp__links' },
               button(c.things, { variant: 'ghost', class: 'camp__things', onClick: go('/things') }),
+              button(c.hard, { variant: 'ghost', class: 'camp__hard', onClick: go('/hard') }),
               h('span', { class: 'camp__grownups' }, button(c.grownups, { variant: 'ghost', onClick: go('/parent') })),
             ),
           ),

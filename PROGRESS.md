@@ -6,6 +6,11 @@
 
 ## Status
 
+- **Something hard (owner follow-up, Decision 107): built on branch `hard-things`, released by pull request.** A page to write
+  down a hard thing, then keep it, show a grown-up, or let it go. No AI, no network, no schema change.
+  Checks (2026-12-24): typecheck clean (both configs); check:stubs clean; vitest 757/757 (unit 643, levels 45,
+  game 69); REVIEW.md regenerated; build clean; privacy scan clean. Playwright, every spec on all three projects:
+  184 passed, 2 skipped (a phone-only test, on the two iPad sizes). Not tested on a real iPad.
 - **Projects, and the calm look everywhere (owner follow-up, Decision 106): built on branch `projects`; the owner said
   make it live (2026-12-24).** Schema v7 (additive).
   Something real (`#/plans`) holds projects, plans and the log; every screen outside the climb has the flat, plain
@@ -826,10 +831,14 @@ Failing pitch → edit the LEVEL. Never the validator, thresholds or tolerances.
 - **Camp** `#/camp`: cozy scene (tent, fire, cairn, the goat peeking from the backpack, idle line; first
   visit: goat names Sky Lake as where they're going) + four choices (Decision 105): **Something real** (→
   `#/plans`, always: Decision 106), the goat's story, Climb (Trail Map), **Looking back** (its note
-  says when a letter waits). Two small links under them: Your things, Grown-ups (PIN). Waiting stones are placed here on a new day (their hop plays at the next cairn
+  says when a letter waits). Three small links under them: Your things, Something hard, Grown-ups (PIN). Waiting stones are placed here on a new day (their hop plays at the next cairn
   visit). Only inside the Family Hub village (Decision 99): "Back to the village" under the mountain's name.
 - **Looking back** `#/looking-back`: her last three real things (a tap opens the stone's story), then Cairn
   (n stones), Weather Station, Hall of Flops, Letters (unread count), and a quiet link to Projects you put away once there is one.
+- **Something hard** `#/hard` (Decision 107): write something, "Kept" (rows that say only when), who can see it.
+  `#/hard/write` → keep it / show a grown-up / let it go. `#/hard/:id` one she kept. Showing: pick how to start →
+  a card with her words (or not) and a few lines for the grown-up. The line about telling a trusted grown-up is on
+  every step up to the card she hands over.
 - **Your things** `#/things`: Wardrobe, Badges, Scrappy sign, and the trail call when it is offered.
 - **Climb** `#/climb/:id[?night=1]`: full-bleed canvas + DOM HUD (camp button, sinking sun — no numbers,
   goat bubble, beta button when offered). A hidden pitch (typed URL) shows "The trail ahead is hidden." with the
@@ -1745,6 +1754,27 @@ Test mode never writes stats, poses, badges, stones or attempts.
     a tab still on schema v6 gets her projects back from the backup (`keepProjects` in `migrations.ts`); the second
     tap of a double tap on Next is not taken by "Save this go"; Something real's back button always goes to camp. *Not changed:* the climb itself, the
     goat's and the climber's looks (hers to choose), every feature, stored answer, badge and reward.
+
+107. **Something hard (owner follow-up).** A place to write down a hard thing. An AI to talk to was considered and
+    not built: it can't be both private and safe, may stand in for people, and would break "no network requests".
+    Built instead: (a) *A page* where
+    she writes a hard thing and picks what happens to it: keep it, show a grown-up, or let it go. Nothing is stored
+    before she picks. (b) *Its own store*, `upanyway:hard-things` in IndexedDB (`storage/hardThings.ts`), never the
+    save: the save is copied to the backup key, backup files and the village's pack, so words there would outlive
+    "Let it go" and could be read by others. Trade-off accepted and said on the page: what she keeps doesn't move
+    to another device or address and is lost if the device is wiped. The village's packer lists databases by name;
+    don't add this one. (c) *The save says nothing*: no stone, badge, count, flag or word card, so nothing rewards
+    writing here and nothing tells a grown-up she has. (d) *Honest both ways*: the page says nobody is told and
+    who could still see it (it has no lock); Read the cairn tells grown-ups the page exists, that they can't read
+    it there and that the game can't warn them. The game does not scan her words. (e) *Start over* empties the
+    store unread. Test mode has its own in-memory box, so a grown-up looking around never sees hers. (f) *The goat*
+    answers with one fixed line; it hasn't "read" anything, so every line must hold for the worst thing she could
+    have written: no jokes, no advice, nothing that makes it sound small.
+    *After two rounds of review:* a card is followed by "Is the iPad back with you?" before her words show again
+    (one card promises to leave them out, and the grown-up is the one who taps Done); undecided words are memory
+    only, belong to one save (`createdAt`, `model/hardSession.ts`) so the next climber is never offered them, and
+    hold back camp's update button; "Let it go"'s yes ignores a double tap; a browser that never answers counts as
+    a failure after 4 s and her words come back; Start over, backup and restore say what happens to kept things.
 
 ## Known issues
 

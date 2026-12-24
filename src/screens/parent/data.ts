@@ -19,6 +19,7 @@
  * - Start over: asked twice, with "Save a backup first" offered → store.reset() (the old save is kept
  *   in the backup key; never localStorage.clear) → #/setup.
  */
+import { clearHardThings } from '../../storage/hardThings'
 import { clearTrailCall } from '../../storage/trailCall'
 import { isStandalone, now, save, update } from '../../app/context'
 import type { Screen } from '../../app/router'
@@ -638,6 +639,8 @@ export const dataScreen: Screen = (root, ctx) => {
         danger: true,
       })
       if (!ok) return
+      // The hard things kept here go first (never shown on these pages, not even a count; Decision 107).
+      if (!(await clearHardThings()) && !(await confirm({ title: r.hardTitle, body: h('p', null, r.hardBody), yes: r.hardAnyway, no: r.back, danger: true }))) return
       store().reset(now())
       // The trail call's sound lives beside the save (on this device only): it goes too.
       void clearTrailCall()

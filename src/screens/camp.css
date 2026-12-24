@@ -50,8 +50,9 @@
 }
 .camp__links {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 20px;
+  gap: 4px 20px;
   margin-top: 14px;
 }
 /* Inside the Family Hub village only: "Back to the village", under the mountain's name. */

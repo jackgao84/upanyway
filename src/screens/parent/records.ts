@@ -5,6 +5,7 @@
  * Nothing here ever touches her brave things, stones or stats.
  */
 import { clearTestSigns } from '../../model/signs'
+import { clearTestHard } from '../../model/hardSession'
 import { clearTestAsked } from '../../model/helpers'
 import { clearTestLatency } from '../../model/story'
 import { clearTestGuesses } from '../../model/watchers'
@@ -49,6 +50,7 @@ export function applyTestMode(d: SaveData, on: boolean): void {
   clearTestGuesses()
   clearTestLatency()
   clearTestSigns()
+  clearTestHard()
   if (!on) d.profile.look.gear = pruneGear(d.profile.look.gear, new Set(unlockedGear(d).map((g) => g.id)))
 }
 
