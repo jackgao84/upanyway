@@ -136,9 +136,12 @@ export class Store {
       setItem: (k, v) => this.storage.setItem(k, v),
       removeItem: (k) => this.storage.removeItem(k),
     }
-    this.doc = loadSave(latest).data
+    const { data, info } = loadSave(latest)
+    this.doc = data
     this.syncedText = JSON.stringify(this.doc)
-    this.dirty = false
+    // An older version's tab left her projects out and they were brought back: write them down again.
+    this.dirty = info.kind === 'migrated' && data.projects.length > 0
+    if (this.dirty) this.flush()
     // Loading an older or newer version's save writes the backup here, which no event reports.
     this.backupText = this.read(KEYS.backup)
     this.emit()

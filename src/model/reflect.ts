@@ -11,6 +11,9 @@
  * - A plan with a guess about who will notice always gets "Did anyone notice a slip?", so the guess meets
  *   what really happened (the Weather Station pairs them).
  *
+ * - Showing a project (Decision 106) asks how finished it feels, so she can see later that unfinished went
+ *   fine; once she has said, the others take their turns.
+ *
  * Which one is next is worked out from how many things she has logged, never stored and never random, and
  * it never looks at her numbers. Every one of them is optional and none changes a reward.
  */
@@ -28,7 +31,8 @@ export function wasSlip(outcome: BraveOutcome | null): boolean {
 }
 
 /** The one question for a thing she is saving for later. */
-export function aheadQuestion(d: SaveData): AheadQuestion {
+export function aheadQuestion(d: SaveData, project = false): AheadQuestion {
+  if (project) return 'howFinished'
   return AHEAD_QUESTIONS[d.brave.length % AHEAD_QUESTIONS.length]
 }
 
@@ -39,11 +43,14 @@ export interface DoneSoFar {
   willNotice: BraveWillNotice | null
   /** She has already said how finished it felt. */
   saidFinished: boolean
+  /** It is one of her projects. */
+  project?: boolean
 }
 
 /** The one question for a thing she has done. */
 export function backQuestion(d: SaveData, so: DoneSoFar): BackQuestion {
   if (so.willNotice) return 'noticed'
+  if (so.project && !so.saidFinished) return 'howFinished'
   const fits = BACK_QUESTIONS.filter((q) => (q !== 'friend' || wasSlip(so.outcome)) && (q !== 'howFinished' || !so.saidFinished))
   const done = d.brave.filter((b) => b.status === 'done').length
   return fits[done % fits.length]

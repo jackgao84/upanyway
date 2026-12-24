@@ -10,7 +10,7 @@ import { isExtraOpen, isTrailCallOffered, openExtra } from '../../src/model/extr
 import { addBraveThing, completeBraveThing, setLockOn } from '../../src/model/stones'
 import { exportJson, parseImport } from '../../src/storage/backup'
 import { MIGRATIONS, migrateToCurrent, normalize } from '../../src/storage/migrations'
-import { CURRENT_SCHEMA_VERSION, MAX_SIGNS, WILL_NOTICE_ANSWERS } from '../../src/storage/schema'
+import { MAX_SIGNS, WILL_NOTICE_ANSWERS } from '../../src/storage/schema'
 import { DAY1, at, fresh, richSave } from './fixtures'
 
 /** The rich save as a v5 document: no v6 parts or answers. */
@@ -31,8 +31,7 @@ function v5doc(): Record<string, any> {
 const PNG = 'data:image/png;base64,iVBORw0KGgo='
 
 describe('v5 → v6', () => {
-  it('is the current version, and the step adds the three empty parts', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(6)
+  it('the step adds the three empty parts', () => {
     const before = v5doc()
     const out = MIGRATIONS[5](JSON.parse(JSON.stringify(before)), DAY1)
     expect(out).toEqual({ ...before, signs: [], trailCall: null, extras: { opened: {} }, schemaVersion: 6 })

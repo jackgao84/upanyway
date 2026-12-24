@@ -100,7 +100,7 @@
   min-height: var(--tap);
   animation: climb-pop 0.42s var(--ease-pop);
   box-shadow:
-    0 4px 0 var(--btn-edge),
+    inset 0 0 0 1.5px var(--edge-deep),
     0 14px 24px -14px rgba(80, 44, 24, 0.55);
 }
 .climb-hud__beta .btn__icon {
@@ -386,8 +386,7 @@
   padding-top: 4px;
   border-radius: 20px;
   box-shadow:
-    0 3px 0 var(--edge),
-    inset 0 0 0 2px rgba(255, 255, 255, 0.7);
+    inset 0 0 0 1.5px var(--edge);
 }
 .climb-compare__num {
   font-size: var(--fs-lg);

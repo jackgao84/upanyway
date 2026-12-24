@@ -410,6 +410,16 @@ function layoutGoat(placed: Placed): { sections: Section[]; courage: Feature[] }
         parts: one(lines('planSaved', 'camp')),
       },
       {
+        title: 'Starting a project',
+        when: `On Something real she taps “${PLANS_COPY.start}” and says what she’s working on. The goat says one line on its page.`,
+        parts: one(lines('projectStarted', 'camp')),
+      },
+      {
+        title: 'Writing down a go',
+        when: 'She writes a line about a go at her project. The goat never says how good it was, how many there have been or how long it’s been.',
+        parts: one(lines('goLogged', 'camp')),
+      },
+      {
         title: 'A brave thing that flopped',
         when: `Logging a brave thing she has done, she chose “${LOG_COPY.outcome.flopped}”. Said with respect, never as a joke.`,
         parts: one(lines('flopLogged', 'camp')),

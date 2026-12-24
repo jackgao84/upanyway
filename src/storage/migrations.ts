@@ -29,6 +29,8 @@ import {
   NOTICED_ANSWERS,
   WILL_NOTICE_ANSWERS,
   EXTRA_IDS,
+  MAX_GO_CHARS,
+  MAX_PROJECT_CHARS,
   MAX_SIGNS,
   MAX_SIGN_CHARS,
   defaultLook,
@@ -43,6 +45,8 @@ import {
   type LooksScaryRecord,
   type PitchProgress,
   type PitchRun,
+  type Project,
+  type ProjectGo,
   type SaveData,
   type ScrappySign,
   type SendRecord,
@@ -262,6 +266,14 @@ function v5to6(d: Obj): Obj {
   }
 }
 
+/**
+ * v6 → v7: projects (things she keeps coming back to). No v6 save has any, and `projectId` on a brave
+ * thing is optional, so nothing else changes.
+ */
+function v6to7(d: Obj): Obj {
+  return { ...d, projects: Array.isArray(d.projects) ? d.projects : [], schemaVersion: 7 }
+}
+
 export const MIGRATIONS: Record<number, (d: Record<string, unknown>, now: Date) => Record<string, unknown>> = {
   0: v0to1,
   1: v1to2,
@@ -269,6 +281,7 @@ export const MIGRATIONS: Record<number, (d: Record<string, unknown>, now: Date) 
   3: v3to4,
   4: v4to5,
   5: v5to6,
+  6: v6to7,
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -480,6 +493,8 @@ function normalizeBraveThing(v: unknown, now: Date): BraveThing | null {
   const smallerOf = optStr(v.smallerOf)
   if (smallerOf) b.smallerOf = smallerOf
   if (smallerOf && v.afterNotToday === true) b.afterNotToday = true
+  const projectId = optStr(v.projectId)
+  if (projectId) b.projectId = projectId
   if (status === 'done') {
     b.doneAt = doneAt ?? createdAt
     const really = num(v.really, NaN, 0, 10, true)
@@ -507,6 +522,28 @@ function normalizeSigns(v: unknown, now: Date): ScrappySign[] {
     out.push({ id: str(s.id), at: isoOf(s.at) ?? now.toISOString(), image })
   }
   return uniqueIds(out.slice(-MAX_SIGNS), 's')
+}
+
+/** Her projects as she wrote them: long words are cut, never dropped; a go with no words is no go. */
+function normalizeProject(v: unknown, now: Date): Project | null {
+  if (!isObj(v)) return null
+  const text = optStr(v.text)
+  if (!text) return null
+  const goes: (ProjectGo | null)[] = (Array.isArray(v.goes) ? v.goes : []).map((g) => {
+    if (!isObj(g)) return null
+    const happened = optStr(g.happened)
+    if (!happened) return null
+    const next = optStr(g.next)
+    return { id: str(g.id), at: isoOf(g.at) ?? now.toISOString(), happened: happened.slice(0, MAX_GO_CHARS), ...(next ? { next: next.slice(0, MAX_GO_CHARS) } : {}) }
+  })
+  const restingSince = isoOf(v.restingSince)
+  return {
+    id: str(v.id),
+    createdAt: isoOf(v.createdAt) ?? now.toISOString(),
+    text: text.slice(0, MAX_PROJECT_CHARS),
+    goes: uniqueIds(goes, 'g'),
+    ...(restingSince ? { restingSince } : {}),
+  }
 }
 
 function normalizeExtras(v: unknown): SaveData['extras']['opened'] {
@@ -741,6 +778,7 @@ export function normalize(raw: unknown, now: Date = new Date()): SaveData {
     signs: normalizeSigns(r.signs, now),
     trailCall: isObj(r.trailCall) && isoOf(r.trailCall.at) ? { at: isoOf(r.trailCall.at) as string } : null,
     extras: { opened: normalizeExtras(r.extras) },
+    projects: uniqueIds(list(r.projects).map((v) => normalizeProject(v, now)), 'pr'),
     festival: { latencyMs: Number.isFinite(num(obj(r.festival).latencyMs, NaN)) ? num(obj(r.festival).latencyMs, 0, -1000, 1000, true) : null },
     flags: {
       ropeExplained: bool(flags.ropeExplained, false),
@@ -833,6 +871,24 @@ function fromDocument(parsed: unknown, now: Date): { data: SaveData; fromVersion
   }
 }
 
+/**
+ * A tab still running the version before projects (v7) can write its save over a newer one, without them.
+ * That tab put the newer save in the backup when it read it, so when the backup is this same game, her
+ * projects (and which brave things showed them) come back from there. True when something was brought back.
+ */
+function keepProjects(data: SaveData, fromVersion: number, backupText: string | null, now: Date): boolean {
+  if (fromVersion >= 7 || backupText === null) return false
+  const backup = fromDocument(parseJson(backupText), now)
+  if (!backup || backup.fromVersion < 7 || backup.data.createdAt !== data.createdAt || !backup.data.projects.length) return false
+  data.projects = backup.data.projects
+  const shown = new Map(backup.data.brave.map((b) => [b.id, b.projectId]))
+  for (const b of data.brave) {
+    const id = shown.get(b.id)
+    if (id) b.projectId = id
+  }
+  return true
+}
+
 export function loadSave(storage: StorageLike, now: Date = new Date()): LoadResult {
   const text = safeGet(storage, KEYS.save)
   if (text === null) return { data: defaultSave(now), info: { kind: 'fresh' } }
@@ -845,7 +901,8 @@ export function loadSave(storage: StorageLike, now: Date = new Date()): LoadResu
       return { data, info: { kind: 'newer', fromVersion, message: LOAD_MESSAGES.newer } }
     }
     if (fromVersion === CURRENT_SCHEMA_VERSION) return { data, info: { kind: 'loaded', fromVersion } }
-    safeSet(storage, KEYS.backup, text)
+    // A backup that gave its projects back is kept: until this is written, it is their only copy.
+    if (!keepProjects(data, fromVersion, safeGet(storage, KEYS.backup), now)) safeSet(storage, KEYS.backup, text)
     return { data, info: { kind: 'migrated', fromVersion, message: LOAD_MESSAGES.migrated } }
   }
 

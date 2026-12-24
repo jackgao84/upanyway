@@ -325,7 +325,9 @@ test('the story for real: her advice is kept, quoted at the cairn, and the grown
   await gotoCamp(page)
   await expect(page.locator('.camp__story .tile__note')).toHaveText(GOAT_STORY_COPY.tileNew)
   await tap(page.locator('.camp__story'))
-  await expect(page.locator('.story-item.is-waiting')).toHaveCount(7)
+  // What is open, and only the next part.
+  await expect(page.locator('.story-item.is-waiting')).toHaveCount(1)
+  await expect(page.locator('.story-part')).toHaveCount(0)
   await expect(page.locator('.story-item.is-new')).toHaveAttribute('data-chapter', 'c1')
   await tap(page.locator('.story-item[data-chapter="c1"]').getByRole('button'))
   await expectRoute(page, '/story/c1')

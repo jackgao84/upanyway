@@ -13,6 +13,7 @@
  *
  * #/log/did/:id runs 4–7 for a plan ("I did it!" on Plans).
  * #/log?idea=<id> (a brave idea tapped on the hidden trail's card) starts with that idea chosen, at 2.
+ * #/log?project=<id> ("Show it to someone" on a project) asks who she'll show in place of 1.
  *
  * The steps live inside one screen (one history entry): the in-screen Back goes to the previous step
  * and keeps every answer; finishing replaces the entry, so Back from Plans or the cairn goes where she
@@ -33,9 +34,10 @@ import type { GoatMood as ArtGoatMood } from '../../game/art/goat'
 import { evaluateBadges } from '../../model/badges'
 import { goatVoice } from '../../model/goatVoice'
 import { visibleIdeas } from '../../model/ideas'
+import { projectById } from '../../model/projects'
 import { aheadQuestion, backQuestion, wasSlip, type AheadQuestion, type BackQuestion } from '../../model/reflect'
 import { addBraveThing, completeBraveThing } from '../../model/stones'
-import type { BraveNoticed, BraveOutcome, BraveWillNotice } from '../../storage/schema'
+import type { BraveNoticed, BraveOutcome, BraveWillNotice, Project } from '../../storage/schema'
 import {
   button,
   card,
@@ -43,10 +45,7 @@ import {
   progressDots,
   screenLayout,
   setDisabled,
-  textField,
   toast,
-  type Chips,
-  type TextField,
 } from '../../ui/components'
 import { Disposer, h, type Child } from '../../ui/dom'
 import { fearScale } from '../../ui/fearScale'
@@ -54,11 +53,13 @@ import { goatBubble } from '../../ui/goatBubble'
 import { icon } from '../../ui/icons'
 import { LOG_COPY } from './copy'
 import { SAVED_TOAST_MS, holdBadgesForCairn, notePlanSaved } from './events'
+import { answerField, chipFor, clean, question, quickChips } from './fields'
 import { ideasView } from './ideasView'
 import { OUTCOMES, ticket } from './ticket'
 
 type Step =
   | 'what'
+  | 'who'
   | 'ideas'
   | 'forecast'
   | 'howFinished'
@@ -72,7 +73,7 @@ type Step =
   | 'friend'
   | 'learned'
 
-const BEFORE: readonly Step[] = ['what', 'forecast', 'when']
+const BEFORE: readonly Step[] = ['forecast', 'when']
 const AFTER: readonly Step[] = ['really', 'happened', 'outcome']
 
 /** "How finished does it feel?" 0 (just started) to 10 (all done), one chip each. */
@@ -112,6 +113,7 @@ const ADVANCE_MS = 260
  */
 const PEEK_MOODS: Partial<Record<Step, ArtGoatMood>> = {
   what: 'curious',
+  who: 'nervous',
   forecast: 'nervous',
   howFinished: 'peek',
   willNotice: 'peek',
@@ -127,6 +129,8 @@ const PEEK_BOX = { minX: -17, minY: -47, maxX: 17, maxY: 2 }
 interface Draft {
   text: string
   ideaId?: string
+  /** The project she is showing (Decision 106). */
+  projectId?: string
   oops: boolean
   forecast: number | null
   /** "How finished does it feel?" 0–10, or null (not answered or skipped). */
@@ -146,14 +150,6 @@ interface Draft {
 
 export type FlowMode = { kind: 'new' } | { kind: 'plan'; id: string }
 
-const clean = (s: string): string => s.trim().replace(/\s+/g, ' ')
-
-/** The chip that matches what's in the field (as setSelected's list). */
-const chipFor = (items: readonly string[], value: string): string[] => {
-  const v = clean(value)
-  return items.includes(v) ? [v] : []
-}
-
 export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode): Unmount | void {
   let draft: Draft
   if (mode.kind === 'plan') {
@@ -165,6 +161,7 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
     draft = {
       text: plan.text,
       ideaId: plan.ideaId,
+      projectId: plan.projectId,
       oops: plan.oops,
       forecast: plan.forecast,
       finished: plan.finished ?? null,
@@ -201,17 +198,22 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
     draft.oops = fromCard.oops
   }
 
-  let step: Step = mode.kind === 'plan' ? 'really' : fromCard ? 'forecast' : 'what'
+  // Showing a project: the flow starts at who she'll show it to, and every other question is the same.
+  const project = mode.kind === 'new' ? projectById(save(), ctx.query.get('project') ?? '') : undefined
+  if (project) draft.projectId = project.id
+  const first: Step = project ? 'who' : 'what'
+
+  let step: Step = mode.kind === 'plan' ? 'really' : fromCard ? 'forecast' : first
   /** She chose "I already did it!" (the dots grow to show the after part). */
   let did = mode.kind === 'plan'
   /** This time's one optional question: looking ahead (a plan), and looking back (once she says how it went). */
-  const ahead: AheadQuestion = aheadQuestion(save())
+  const ahead: AheadQuestion = aheadQuestion(save(), !!draft.projectId)
   let back: BackQuestion = 'learned'
   let finished = false
   let stepDisposer = new Disposer()
   let advanceTimer: ReturnType<typeof setTimeout> | null = null
 
-  const leave = () => ctx.back(mode.kind === 'plan' ? '/plans' : '/camp')
+  const leave = () => ctx.back(project ? `/project/${encodeURIComponent(project.id)}` : mode.kind === 'plan' ? '/plans' : '/camp')
 
   // The goat at the foot of the page: one canvas for the whole flow (moved into each step's page,
   // hidden on the steps without it, so its animation loop keeps going).
@@ -244,10 +246,12 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
   function previous(s: Step): Step | null {
     switch (s) {
       case 'what':
+      case 'who':
         return null
       case 'ideas':
-      case 'forecast':
         return 'what'
+      case 'forecast':
+        return first
       case 'when':
         return 'forecast'
       case 'really':
@@ -270,7 +274,8 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
 
   function dots(): HTMLElement {
     const after = [...AFTER, back]
-    const path: readonly Step[] = mode.kind === 'plan' ? after : did ? [...BEFORE, ...after] : [...BEFORE, ahead]
+    const start: readonly Step[] = [first, ...BEFORE]
+    const path: readonly Step[] = mode.kind === 'plan' ? after : did ? [...start, ...after] : [...start, ahead]
     const at = path.indexOf(step === 'ideas' ? 'what' : step)
     return progressDots(path.length, Math.max(0, at))
   }
@@ -302,51 +307,13 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
     })
   }
 
-  function question(text: string, hint?: string): Child[] {
-    return [
-      h('h1', { class: 'ask__q log__q', tabindex: '-1' }, text),
-      hint ? h('p', { class: 'ask__hint' }, hint) : null,
-    ]
-  }
-
-  /** A one-line answer field with an optional Next button kept in step with it. */
-  function answerField(opts: {
-    label: string
-    value: string
-    placeholder: string
-    maxLength: number
-    onInput: (v: string) => void
-    onEnter?: () => void
-  }): TextField {
-    return textField({
-      label: opts.label,
-      hideLabel: true,
-      value: opts.value,
-      placeholder: opts.placeholder,
-      maxLength: opts.maxLength,
-      enterKeyHint: opts.onEnter ? 'next' : 'done',
-      onInput: opts.onInput,
-      onEnter: opts.onEnter,
-    })
-  }
-
-  /**
-   * Suggestion chips for a one-line answer: a tap fills the field (and lights the chip up), tapping
-   * it again empties it; typing something else turns the light off.
-   */
-  function quickChips(items: readonly string[], value: string, label: string, set: (v: string) => void): Chips {
-    const group = chips([...items], (item, _i, on) => set(on ? item : ''), { selected: chipFor(items, value)[0] ?? null, ariaLabel: label })
-    group.classList.add('log-chips')
-    return group
-  }
-
   function layout(body: Child[], footer?: Child[], extraClass = ''): HTMLElement {
     return screenLayout({
       class: `log log--${step}${extraClass ? ' ' + extraClass : ''}`,
       tone: 'coral',
       narrow: step !== 'ideas',
       back: goBack,
-      backLabel: previous(step) ? LOG_COPY.back : mode.kind === 'plan' ? LOG_COPY.toPlans : LOG_COPY.toCamp,
+      backLabel: previous(step) ? LOG_COPY.back : mode.kind === 'plan' ? LOG_COPY.toPlans : project ? LOG_COPY.back : LOG_COPY.toCamp,
       title: step === 'ideas' ? LOG_COPY.ideas.title : undefined,
       top: step === 'ideas' ? undefined : dots(),
       body: [h('div', { class: 'log-step' }, ...body, peek)],
@@ -387,6 +354,47 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
     sync()
     const pick = button(c.pick, { variant: 'secondary', size: 'big', icon: 'idea', onClick: () => go('ideas'), class: 'log-pick' })
     return layout([h('div', { class: 'ask log-ask' }, ...question(c.q), field, pick)], [next])
+  }
+
+  /** Showing a project: who for (someone at home first), or her own words. */
+  function whoStep(p: Project): HTMLElement {
+    const c = LOG_COPY.who
+    const people = [
+      { label: c.home, text: c.text.home(p.text) },
+      { label: c.friend, text: c.text.friend(p.text) },
+      { label: c.few, text: c.text.few(p.text) },
+    ]
+    const next = button(LOG_COPY.next, { size: 'big', iconEnd: 'next', onClick: () => submit() })
+    const sync = () => {
+      setDisabled(next, !clean(draft.text))
+      quick.setSelected(people.filter((x) => x.text === clean(draft.text)).map((x) => x.label))
+    }
+    const submit = () => {
+      draft.text = clean(draft.text)
+      if (!draft.text) return
+      field.input.blur()
+      go('forecast')
+    }
+    const field = answerField({
+      label: c.label,
+      value: draft.text,
+      placeholder: LOG_COPY.what.placeholder,
+      maxLength: MAX_WHAT,
+      onInput: (v) => {
+        draft.text = v
+        sync()
+      },
+      onEnter: () => submit(),
+    })
+    field.classList.add('log-field')
+    const labels = people.map((x) => x.label)
+    const quick = quickChips(labels, '', c.q, (label) => {
+      draft.text = people.find((x) => x.label === label)?.text ?? ''
+      field.setValue(draft.text)
+      sync()
+    })
+    sync()
+    return layout([h('div', { class: 'ask log-ask' }, ...question(c.q, c.hint), quick, field)], [next])
   }
 
   function ideasStep(): HTMLElement {
@@ -564,7 +572,7 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
         onClick: () => {
           if (advanceTimer) return
           draft.outcome = o.id
-          back = backQuestion(save(), { outcome: o.id, willNotice: draft.willNotice, saidFinished: draft.finished !== null && back !== 'howFinished' })
+          back = backQuestion(save(), { outcome: o.id, willNotice: draft.willNotice, saidFinished: draft.finished !== null && back !== 'howFinished', project: !!draft.projectId })
           advance(back)
         },
       }),
@@ -620,14 +628,14 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
     update((dd) => {
       id = addBraveThing(
         dd,
-        { text: draft.text, forecast: draft.forecast ?? 0, finished: draft.finished, willNotice: draft.willNotice, ideaId: draft.ideaId, oops: draft.oops, worry: clean(draft.worry) },
+        { text: draft.text, forecast: draft.forecast ?? 0, finished: draft.finished, willNotice: draft.willNotice, ideaId: draft.ideaId, projectId: draft.projectId, oops: draft.oops, worry: clean(draft.worry) },
         now(),
       ).id
     })
     notePlanSaved(id)
     if (audio.isRunning()) sfx.bleat('happy')
     toast(LOG_COPY.saved, { icon: 'plans', tone: 'sky', durationMs: SAVED_TOAST_MS })
-    ctx.navigate('/plans', { replace: true })
+    ctx.navigate('/plans', { replace: true, orBack: true })
   }
 
   function finish(): void {
@@ -642,7 +650,7 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
       if (mode.kind === 'new') {
         id = addBraveThing(
           dd,
-          { text: draft.text, forecast: draft.forecast ?? 0, finished: draft.finished, willNotice: draft.willNotice, ideaId: draft.ideaId, oops: draft.oops, worry: clean(draft.worry) },
+          { text: draft.text, forecast: draft.forecast ?? 0, finished: draft.finished, willNotice: draft.willNotice, ideaId: draft.ideaId, projectId: draft.projectId, oops: draft.oops, worry: clean(draft.worry) },
           t,
         ).id
       }
@@ -672,6 +680,8 @@ export function runLogFlow(root: HTMLElement, ctx: ScreenContext, mode: FlowMode
     switch (step) {
       case 'what':
         return whatStep()
+      case 'who':
+        return whoStep(project as Project)
       case 'ideas':
         return ideasStep()
       case 'forecast':

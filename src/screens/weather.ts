@@ -173,6 +173,7 @@ export const weatherScreen: Screen = (root, ctx) => {
     audio.tap()
     story?.close()
     story = openStoneStory(id, {
+          goTo: ctx.navigate,
       onClose: () => {
         story = null
       },

@@ -75,6 +75,8 @@ export type GoatMoment =
   | 'betaOffer'
   | 'smaller'
   | 'planSaved'
+  | 'projectStarted'
+  | 'goLogged'
   // The courage update.
   | 'nervesMeter'
   | 'nervesExcited'
@@ -217,6 +219,8 @@ export const MOMENT_MOOD: Record<GoatMoment, GoatMood> = {
   betaOffer: 'calm',
   smaller: 'happy',
   planSaved: 'happy',
+  projectStarted: 'happy',
+  goLogged: 'calm',
   nervesMeter: 'wobbly',
   nervesExcited: 'happy',
   nervesBreath: 'calm',
@@ -646,6 +650,24 @@ export const GOAT_LINES: Record<GoatMoment, GoatLine[]> = {
     { text: "Later is a real time. It'll be right here.", mood: 'calm' },
     { text: 'Into Plans it goes. My knees say thank you.', mood: 'giggly' },
     { text: "Whenever you're ready, so is this plan.", mood: 'calm' },
+  ],
+
+  // She starts a project (Decision 106): something real she keeps coming back to.
+  projectStarted: [
+    { text: "A project. So this is the one we keep coming back to." },
+    { text: 'Climbers stare at projects for weeks. I can do staring.', mood: 'giggly' },
+    { text: "It's allowed to be rough. Mine start with a squeak.", mood: 'giggly' },
+    { text: "New project. I'll save it a seat in the backpack.", pack: true },
+    { text: "Good, something hard. I'll be nervous next to you.", mood: 'wobbly' },
+  ],
+
+  // She wrote down a go. About this go only: never how good it was, never how many or how often.
+  goLogged: [
+    { text: 'Written down. My memory is mostly grass, so that helps.', mood: 'giggly' },
+    { text: 'That go has a mark on the rope now.' },
+    { text: 'You wrote about yours. I usually hide from mine.', mood: 'giggly' },
+    { text: 'Any go makes a mark. I checked.' },
+    { text: 'Noted. The rope remembers where you got to.' },
   ],
 
   // --- The courage update -------------------------------------------------------------------

@@ -1,5 +1,8 @@
 /**
- * Plans (#/plans): the brave things she saved for later, newest first. Each one can go three ways:
+ * Something real (#/plans; Decision 106): what she is working on, then the brave things she saved for later.
+ *
+ * Projects come first (each row opens its page, with the thing she said she'd try next under it). Her plans
+ * follow, newest first. Each plan can go three ways:
  *
  * - "I did it!"       → #/log/did/:id (how scary it really was, what happened, how it went, what she
  *                       learned) → the cairn.
@@ -21,14 +24,17 @@ import { audio } from '../audio/audio'
 import { sfx } from '../audio/sfx'
 import { goatVoice, scriptedLine, type SpokenLine } from '../model/goatVoice'
 import { dayKey } from '../model/clock'
+import { activeProjects, canStartProject, nextToTry } from '../model/projects'
 import { markNotToday, setLockOn } from '../model/stones'
 import type { BraveThing } from '../storage/schema'
-import { button, emptyState, screenLayout, sheet, type OverlayHandle } from '../ui/components'
+import { button, rowButton, screenLayout, sheet, type OverlayHandle } from '../ui/components'
 import { Disposer, clear, h, prefersReducedMotion } from '../ui/dom'
 import { goatBubble, type GoatBubble } from '../ui/goatBubble'
 import { icon, weatherIcon, weatherLabel } from '../ui/icons'
+import { PROJECT_COPY } from './project/copy'
 import { PLANS_COPY } from './log/copy'
 import { SAVED_TOAST_MS, takeJustSaved } from './log/events'
+import { goatSpot } from './log/goatSpot'
 import { openSmallerSheet } from './log/smallerSheet'
 import { showBadgeCards } from './log/ticket'
 
@@ -71,29 +77,25 @@ export const plansScreen: Screen = (root, ctx) => {
   let notTodayId: string | null = null
   let sheetHandle: OverlayHandle | null = null
 
-  const topGoat = goatBubble({ avatar: () => goatAvatar(look), name: goatName })
-  disposer.add(() => topGoat.destroy())
   const say = (bubble: GoatBubble, line: SpokenLine, durationMs?: number) =>
     bubble.say(line.text, { mood: line.mood, durationMs })
-  /** The goat's spot above the list takes room only while it talks. */
-  const goatSpot = h('div', { class: 'plans__goat' }, topGoat.el)
-  let goatTimer: ReturnType<typeof setTimeout> | null = null
-  const quiet = () => {
-    if (goatTimer) clearTimeout(goatTimer)
-    goatTimer = null
-    goatSpot.classList.remove('is-open')
-  }
-  disposer.add(quiet)
-  const talk = (line: SpokenLine, ms = 7000) => {
-    quiet()
-    goatSpot.classList.add('is-open')
-    say(topGoat, line, ms)
-    goatTimer = setTimeout(quiet, ms + 200)
-  }
-  goatSpot.addEventListener('click', quiet)
+  const spot = goatSpot(save().profile)
+  disposer.add(() => spot.destroy())
 
   const list = h('div', { class: 'plans__list', role: 'list' })
-  const intro = h('p', { class: 'plans__intro' }, c.intro)
+  const active = activeProjects(save())
+  const projects = h(
+    'section',
+    { class: 'group plans__projects' },
+    h('h2', { class: 'group__title' }, c.working),
+    ...(active.length
+      ? active.map((p) => {
+          const next = nextToTry(p)
+          return rowButton({ title: p.text, note: next ? c.next(next) : null, class: 'project-row', id: p.id, onClick: () => ctx.navigate(`/project/${encodeURIComponent(p.id)}`) })
+        })
+      : [h('p', { class: 'group__empty' }, c.workingEmpty)]),
+    canStartProject(save()) ? button(c.start, { variant: 'secondary', icon: 'plus', class: 'plans__start', onClick: () => ctx.navigate('/project/new') }) : h('p', { class: 'group__empty plans__full' }, PROJECT_COPY.start.full),
+  )
   const newButton = button(c.newPlan, { variant: 'primary', size: 'big', icon: 'plus', onClick: () => ctx.navigate('/log') })
 
   root.appendChild(
@@ -101,9 +103,10 @@ export const plansScreen: Screen = (root, ctx) => {
       class: 'plans',
       title: c.title,
       tone: 'sky',
-      back: () => ctx.back('/camp'),
+      // Straight to camp, as it says: she may have come here from a project.
+      back: () => ctx.navigate('/camp'),
       backLabel: c.toCamp,
-      body: [intro, goatSpot, list],
+      body: [spot.el, projects, h('section', { class: 'group' }, h('h2', { class: 'group__title' }, c.plans), list)],
       footer: [newButton],
     }),
   )
@@ -127,7 +130,6 @@ export const plansScreen: Screen = (root, ctx) => {
     const paper = h(
       'div',
       { class: 'plan__paper' },
-      h('span', { class: 'plan__icon', 'aria-hidden': 'true' }, icon(plan.oops ? 'oops' : 'stone', 30)),
       h(
         'div',
         { class: 'plan__words' },
@@ -171,37 +173,30 @@ export const plansScreen: Screen = (root, ctx) => {
     } else {
       lower = h(
         'div',
-        { class: 'plan__actions' },
-        button(c.did, {
-          size: 'big',
-          icon: 'check',
-          class: 'plan__did',
-          ariaLabel: `${c.did} ${short}`,
-          onClick: () => ctx.navigate(`/log/did/${encodeURIComponent(plan.id)}`),
-        }),
-        button(c.notToday, {
-          variant: 'secondary',
-          size: 'big',
-          icon: 'moon',
-          class: 'plan__not-today',
-          ariaLabel: `${c.notToday}: ${short}`,
-          onClick: () => notToday(plan.id),
-        }),
-        button(c.smaller, {
-          variant: 'secondary',
-          size: 'big',
-          icon: 'smaller',
-          class: 'plan__smaller',
-          ariaLabel: `${c.smaller}: ${short}`,
-          onClick: () => makeSmaller(plan.id),
-        }),
-        button(plan.lockOn ? c.lock.change : c.lock.set, {
-          variant: 'ghost',
-          icon: 'plans',
-          class: 'plan__lock',
-          ariaLabel: `${plan.lockOn ? c.lock.change : c.lock.set}: ${short}`,
-          onClick: () => openLockSheet(plan),
-        }),
+        { class: 'plan__lower' },
+        h(
+          'div',
+          { class: 'plan__actions' },
+          button(c.did, {
+            variant: 'secondary',
+            icon: 'check',
+            class: 'plan__did',
+            ariaLabel: `${c.did} ${short}`,
+            onClick: () => ctx.navigate(`/log/did/${encodeURIComponent(plan.id)}`),
+          }),
+          button(c.notToday, { variant: 'secondary', class: 'plan__not-today', ariaLabel: `${c.notToday}: ${short}`, onClick: () => notToday(plan.id) }),
+        ),
+        h(
+          'div',
+          { class: 'plan__quiet' },
+          button(c.smaller, { variant: 'ghost', class: 'plan__smaller', ariaLabel: `${c.smaller}: ${short}`, onClick: () => makeSmaller(plan.id) }),
+          button(plan.lockOn ? c.lock.change : c.lock.set, {
+            variant: 'ghost',
+            class: 'plan__lock',
+            ariaLabel: `${plan.lockOn ? c.lock.change : c.lock.set}: ${short}`,
+            onClick: () => openLockSheet(plan),
+          }),
+        ),
       )
     }
 
@@ -254,17 +249,8 @@ export const plansScreen: Screen = (root, ctx) => {
     listDisposer = new Disposer()
     clear(list)
     const plans = plansNewestFirst(save().brave)
-    intro.hidden = plans.length === 0
-    if (footer) footer.hidden = plans.length === 0
     if (!plans.length) {
-      list.appendChild(
-        emptyState({
-          icon: 'plans',
-          title: c.empty.title,
-          text: c.empty.text,
-          action: button(c.empty.action, { size: 'big', icon: 'stone', onClick: () => ctx.navigate('/log') }),
-        }),
-      )
+      list.appendChild(h('p', { class: 'group__empty', role: 'listitem' }, c.plansEmpty))
       return
     }
     for (const plan of plans) list.appendChild(planCard(plan))
@@ -310,7 +296,7 @@ export const plansScreen: Screen = (root, ctx) => {
       render()
       root.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
       if (audio.isRunning()) sfx.bleat('happy')
-      talk(goatVoice().pick('smaller'))
+      spot.talk(goatVoice().pick('smaller'))
       // The goat's words first; a new badge (a smaller step after "Not today") follows gently.
       // (It still shows if she has moved on by then: toasts float over any screen.)
       if (badges.length) setTimeout(() => showBadgeCards(badges), BADGE_AFTER_MS)
@@ -322,7 +308,7 @@ export const plansScreen: Screen = (root, ctx) => {
   if (glowId) {
     // Just saved from the log flow: the goat greets it once "Saved to your Plans." has gone.
     const greet = goatVoice().pick('planSaved')
-    const timer = setTimeout(() => talk(greet), SAVED_TOAST_MS + 150)
+    const timer = setTimeout(() => spot.talk(greet), SAVED_TOAST_MS + 150)
     disposer.add(() => clearTimeout(timer))
   }
 

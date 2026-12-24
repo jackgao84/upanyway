@@ -14,11 +14,13 @@ import { CAMP_COPY, LOOKING_BACK_COPY, THINGS_COPY } from '../src/content/copy'
 import { SIGN_COPY } from '../src/content/courage'
 import { WEATHER_COPY, CAIRN_COPY } from '../src/screens/cairn/copy'
 import { BADGES_COPY, HALL_COPY, LETTERS_COPY } from '../src/screens/flops/copy'
+import { PROJECT_COPY } from '../src/screens/project/copy'
 import { LOG_COPY, PLANS_COPY } from '../src/screens/log/copy'
 import { MAP_COPY } from '../src/screens/map/copy'
 import { PARENT_COPY } from '../src/screens/parent/copy'
 import type { SaveData } from '../src/storage/schema'
 import {
+  buttonNamed,
   checkScreen,
   climberSave,
   expect,
@@ -80,14 +82,16 @@ async function kidScreens(page: Page, d: SaveData, opts: { tabs: number }): Prom
   // Four choices, and only four.
   await expect(page.locator('.camp__tiles .tile')).toHaveCount(4)
   await visit(page, page.locator('.camp__climb'), '/map', MAP_COPY.title)
-  // Something real: her plans when any wait, else straight to the first question.
-  if (d.brave.some((b) => b.status === 'planned')) {
-    await visit(page, page.locator('.camp__real'), '/plans', PLANS_COPY.title, () =>
-      visit(page, page.getByRole('button', { name: PLANS_COPY.newPlan }), '/log', LOG_COPY.what.q, undefined, '/plans'),
-    )
-  } else {
-    await visit(page, page.locator('.camp__real'), '/log', LOG_COPY.what.q)
-  }
+  // Something real: her projects, her plans, and the way to log a brave thing.
+  await visit(page, page.locator('.camp__real'), '/plans', PLANS_COPY.title, async () => {
+    const home = '/plans'
+    const active = d.projects.filter((p) => !p.restingSince)
+    await expect(page.locator('.project-row')).toHaveCount(active.length)
+    await expect(page.locator('.plan')).toHaveCount(d.brave.filter((b) => b.status === 'planned').length)
+    await visit(page, buttonNamed(page, PLANS_COPY.newPlan), '/log', LOG_COPY.what.q, undefined, home)
+    await visit(page, buttonNamed(page, PLANS_COPY.start), '/project/new', PROJECT_COPY.start.q, undefined, home)
+    if (active.length) await visit(page, page.locator('.project-row').first(), `/project/${active[0].id}`, PROJECT_COPY.page.title, undefined, home)
+  })
   await visit(page, page.locator('.camp__back'), '/looking-back', LOOKING_BACK_COPY.title, async () => {
     const home = '/looking-back'
     await expect(page.locator('.lately__row')).toHaveCount(Math.min(3, d.brave.filter((b) => b.status === 'done').length))
@@ -95,6 +99,10 @@ async function kidScreens(page: Page, d: SaveData, opts: { tabs: number }): Prom
     await visit(page, hubTile(page, 'Weather Station'), '/weather', WEATHER_COPY.title, undefined, home)
     await visit(page, hubTile(page, 'Hall of Flops'), '/flops', HALL_COPY.title, () => hallRooms(page), home)
     await visit(page, hubTile(page, 'Letters'), '/letters', LETTERS_COPY.title, undefined, home)
+    // Projects she put away: a quiet link, only when there are any.
+    const away = buttonNamed(page, PROJECT_COPY.away.title)
+    if (d.projects.some((p) => p.restingSince)) await visit(page, away, '/projects', PROJECT_COPY.away.title, undefined, home)
+    else await expect(away).toHaveCount(0)
   })
   await visit(page, page.locator('.camp__things'), '/things', THINGS_COPY.title, async () => {
     const home = '/things'

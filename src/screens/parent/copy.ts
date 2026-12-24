@@ -251,6 +251,12 @@ export const PARENT_COPY = {
           : 'Forecast and real weather, side by side.'
         : `${calmer} of ${total} turned out lower pressure than forecast.`,
     doneTitle: 'Brave things done',
+    /** What they are working on (Decision 106): words only, no dates, no count of goes. */
+    projectsTitle: 'Working on',
+    projectsNote: 'Things they keep coming back to, with what they wrote after each go. A go earns nothing here on purpose. Ask to hear about it; leave the practising to them.',
+    projectNext: 'Next go:',
+    projectGo: 'After a go:',
+    projectAway: 'Put away for now',
     plansTitle: 'Plans',
     plansNote: 'Waiting until they’re ready. No reminders; the only date is a no-more-changes day they picked themselves.',
     forecast: 'Forecast',

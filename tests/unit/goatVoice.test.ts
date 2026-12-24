@@ -109,6 +109,8 @@ const ALL_MOMENTS: GoatMoment[] = [
   'betaOffer',
   'smaller',
   'planSaved',
+  'projectStarted',
+  'goLogged',
 ]
 const SCARY_KINDS: LooksScaryKind[] = ['bigleap', 'eyes', 'rumble', 'bridge', 'shadow']
 const ZONES: ZoneId[] = ['meadow', 'hollow', 'crumble', 'ridge', 'cloud', 'summit']

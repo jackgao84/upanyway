@@ -8,12 +8,14 @@
  */
 import { now, releaseCanvas, save } from '../../app/context'
 import { renderStoneCanvas } from '../../game/art/stones'
+import { projectById } from '../../model/projects'
 import type { BraveThing, Letter } from '../../storage/schema'
-import { sheet, type OverlayHandle } from '../../ui/components'
+import { button, sheet, type OverlayHandle } from '../../ui/components'
 import { h, type Child } from '../../ui/dom'
 import { icon, weatherIcon, weatherLabel, weatherTint } from '../../ui/icons'
 import { OUTCOMES } from '../log/ticket'
 import { dayPhrase } from '../flops/when'
+import { PROJECT_COPY } from '../project/copy'
 import { STORY_COPY } from './copy'
 import { waitingWhen, type WaitingWhen } from './data'
 
@@ -128,7 +130,7 @@ function letterBody(l: Letter, when: WaitingWhen | null, t: Date): Child[] {
 }
 
 /** Open the story of the stone with this id (brave thing or letter). Null if there is no such stone. */
-export function openStoneStory(id: string, opts: { onClose?: () => void } = {}): OverlayHandle | null {
+export function openStoneStory(id: string, opts: { onClose?: () => void; goTo?: (path: string) => void } = {}): OverlayHandle | null {
   const d = save()
   const t = now()
   const b = d.brave.find((x) => x.id === id)
@@ -142,10 +144,16 @@ export function openStoneStory(id: string, opts: { onClose?: () => void } = {}):
     opts.onClose?.()
   }
   if (b) {
+    const project = b.projectId ? projectById(d, b.projectId) : undefined
+    const goTo = opts.goTo
     return sheet({
       title: b.text,
       art,
-      body: braveBody(b, when, t),
+      body: [
+        ...braveBody(b, when, t),
+        // Showing a project: the way back to it, with everything she wrote along the way.
+        project && goTo ? button(PROJECT_COPY.see, { variant: 'ghost', class: 'story__project', onClick: () => goTo(`/project/${encodeURIComponent(project.id)}`) }) : null,
+      ],
       class: 'story story--brave',
       tone: 'leaf',
       onClose,

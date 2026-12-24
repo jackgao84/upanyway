@@ -4,7 +4,7 @@ Every built-in idea card she can pick and everything the goat says, in one place
 
 - 51 brave ideas in 5 groups
 - 24 Oops Missions
-- 286 goat lines in 45 groups
+- 296 goat lines in 47 groups
 - the courage update (section 4): 42 more goat lines and 400 lines on screen, in 9 features
 
 **This file is generated from the game’s content. Don’t edit it by hand.**
@@ -120,7 +120,7 @@ The last group on her ideas screen: small mistakes made on purpose. Under the he
 - Slip once on purpose in a practice at home, then keep going <sub>`oops-practice-slip`</sub>
 - Sing one line wrong on purpose and ask who noticed <sub>`oops-wrong-line`</sub>
 
-## 3. The goat’s lines (286)
+## 3. The goat’s lines (296)
 
 The goat rides in her backpack and is scared of heights: it is the fear, coming along and saying so out loud while the climb goes on anyway. Within a group the goat goes through every line before any comes round again, and never says the same line twice in a row.
 
@@ -584,7 +584,7 @@ After, up close:
 - Bad from far away. Fine up close. Huh.
 - We went anyway. It’s nothing like I imagined.
 
-### 3.6 Camp (65 lines)
+### 3.6 Camp (75 lines)
 
 At camp and the screens around it: logging a brave thing, the cairn and Plans.
 
@@ -631,6 +631,26 @@ At camp and the screens around it: logging a brave thing, the cairn and Plans.
 - Later is a real time. It’ll be right here.
 - Into Plans it goes. My knees say thank you.
 - Whenever you’re ready, so is this plan.
+
+#### Starting a project (5)
+
+*When:* On Something real she taps “Start a project” and says what she’s working on. The goat says one line on its page.
+
+- A project. So this is the one we keep coming back to.
+- Climbers stare at projects for weeks. I can do staring.
+- It’s allowed to be rough. Mine start with a squeak.
+- New project. I’ll save it a seat in the backpack. *(only while the goat is in the backpack)*
+- Good, something hard. I’ll be nervous next to you.
+
+#### Writing down a go (5)
+
+*When:* She writes a line about a go at her project. The goat never says how good it was, how many there have been or how long it’s been.
+
+- Written down. My memory is mostly grass, so that helps.
+- That go has a mark on the rope now.
+- You wrote about yours. I usually hide from mine.
+- Any go makes a mark. I checked.
+- Noted. The rope remembers where you got to.
 
 #### A brave thing that flopped (7)
 

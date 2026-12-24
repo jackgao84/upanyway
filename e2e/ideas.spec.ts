@@ -66,19 +66,11 @@ async function grownupsToCamp(page: Page): Promise<void> {
   await expectRoute(page, '/camp')
 }
 
-/** Does she have a plan waiting? Then Something real opens her Plans first. */
-async function hasPlan(page: Page): Promise<boolean> {
-  return (await readSave(page)).brave.some((b) => b.status === 'planned')
-}
-
-/** From camp: Something real (→ her Plans, when one waits) → Log a brave thing → Pick an idea. */
+/** From camp: Something real → Log a brave thing → Pick an idea. */
 async function openKidIdeas(page: Page): Promise<void> {
-  const plan = await hasPlan(page)
   await tap(page.locator('.camp__real'))
-  if (plan) {
-    await expectRoute(page, '/plans')
-    await tap(buttonNamed(page, PLANS_COPY.newPlan))
-  }
+  await expectRoute(page, '/plans')
+  await tap(buttonNamed(page, PLANS_COPY.newPlan))
   await expectRoute(page, '/log')
   await tap(buttonNamed(page, L.what.pick))
   await expect(mainHeading(page)).toHaveText(L.ideas.title)
@@ -89,15 +81,13 @@ async function openKidIdeas(page: Page): Promise<void> {
   await expect(first).toContainText(L.ideas.care)
 }
 
-/** From her ideas screen back to camp (ideas → the first question → her Plans, when one waits → camp). */
+/** From her ideas screen back to camp (ideas → the first question → Something real → camp). */
 async function kidIdeasToCamp(page: Page): Promise<void> {
   await tap(page.locator('.layout__back'))
   await expect(mainHeading(page)).toHaveText(L.what.q)
   await tap(page.locator('.layout__back'))
-  if (await hasPlan(page)) {
-    await expectRoute(page, '/plans')
-    await tap(page.locator('.layout__back'))
-  }
+  await expectRoute(page, '/plans')
+  await tap(page.locator('.layout__back'))
   await expectRoute(page, '/camp')
 }
 

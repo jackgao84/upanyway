@@ -5,7 +5,7 @@
 .sign__frame {
   border-radius: 18px;
   overflow: hidden;
-  box-shadow: 0 2px 0 rgba(74, 51, 40, 0.25);
+  box-shadow: inset 0 0 0 1.5px var(--edge);
   border: 3px solid #4a3328;
   background: #fffaf0;
 }

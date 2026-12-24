@@ -32,6 +32,20 @@ export function takeJustSaved(): string | null {
   return id
 }
 
+/** A project's page after she starts it or writes down a go: the goat says one line there, once. */
+export type ProjectNews = 'projectStarted' | 'goLogged'
+let projectNews: ProjectNews | null = null
+
+export function noteProject(news: ProjectNews): void {
+  projectNews = news
+}
+
+export function takeProjectNews(): ProjectNews | null {
+  const news = projectNews
+  projectNews = null
+  return news
+}
+
 let pendingArrivals: string[] = []
 
 /** Stones whose arrival the next cairn visit should play (waiting stones placed at camp, a letter's stone). */
