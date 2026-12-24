@@ -6,8 +6,8 @@
 
 ## Status
 
-- **Projects, and the calm look everywhere (owner follow-up, Decision 106): built on branch `projects`, not merged
-  or pushed. The owner looks at it first; the live game stays as it is until they say so.** Schema v7 (additive).
+- **Projects, and the calm look everywhere (owner follow-up, Decision 106): built on branch `projects`; the owner said
+  make it live (2026-12-24).** Schema v7 (additive).
   Something real (`#/plans`) holds projects, plans and the log; every screen outside the climb has the flat, plain
   look. Going live means a copy still on schema v6 (the village's pinned one included) cannot restore a v7 backup.
   Not tested on a real iPad. Checks (2026-12-24): typecheck clean (both configs); check:stubs clean; vitest 749/749
