@@ -83,6 +83,7 @@ async function walkFinale(page: Page, mode: FinaleMode, cardButton: string): Pro
   const started = Date.now()
   let sawGuard = false
   for (let i = 0; i < 80; i++) {
+    const readAt = Date.now()
     const s = await finaleState(page)
     if (!s || s.card) break
     if (guarded && (UNSKIPPABLE_BEATS as readonly string[]).includes(s.beat)) {
@@ -93,7 +94,11 @@ async function walkFinale(page: Page, mode: FinaleMode, cardButton: string): Pro
         await stage.tap({ position })
         await page.waitForTimeout(350)
         const after = await finaleState(page)
-        expect(after?.t ?? end, `a tap during "${s.beat}" skips nothing`).toBeLessThan(end)
+        // The finale's clock never runs faster than real time, so a tap skipped something only if the clock
+        // moved further than the time that passed. (On a busy runner the tap itself can take long enough for
+        // the beat to end by itself.)
+        const passed = (Date.now() - readAt) / 1000
+        expect((after?.t ?? end) - s.t, `a tap during "${s.beat}" skips nothing`).toBeLessThanOrEqual(passed + 0.15)
       } else await page.waitForTimeout(250)
       continue
     }
