@@ -248,6 +248,9 @@ test('a swipe back from the card still asks whether the iPad is back with her', 
   await page.goForward()
   await expect(buttonNamed(page, C.show.returned.yes)).toBeVisible()
   await expect(page.getByText('made-up')).toHaveCount(0)
+  // The question ignores a tap in its first moment (the second tap of a double tap). The last real touch
+  // was before the swipes, so wait as a person would before answering.
+  await page.waitForTimeout(TAP_GAP_MS)
   await tap(buttonNamed(page, C.show.returned.yes))
   await expect(page.locator('.hard__words')).toHaveText(WORDS)
 })
