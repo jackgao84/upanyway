@@ -53,6 +53,14 @@ function createContext(): AudioContext | null {
   }
   try {
     const ctx = new Ctor()
+    if (!(ctx.sampleRate > 0)) {
+      // No working sound output (seen on a test machine with no audio device): every sound would fail,
+      // so play nothing instead, as when the browser has no audio at all.
+      void ctx.close?.().catch(() => undefined)
+      console.warn('[upanyway] AudioContext unavailable', `sample rate ${ctx.sampleRate}`)
+      unsupported = true
+      return null
+    }
     const comp = ctx.createDynamicsCompressor()
     comp.threshold.value = -14
     comp.knee.value = 10
